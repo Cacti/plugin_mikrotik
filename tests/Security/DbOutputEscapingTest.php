@@ -77,3 +77,11 @@ describe('mikrotik_get_timeout (escaped)', function () {
 		expect(mikrotik_get_timeout(90061))->toBe('1d1h1m1s');
 	});
 });
+
+
+it('escapes device-supplied user domain and last-seen cells', function () {
+	$source = plugin_test_read_source('mikrotik_users.php');
+	foreach (['domain', 'last_seen'] as $field) {
+		expect($source)->toContain("html_escape(\$user['" . $field . "'])");
+	}
+});

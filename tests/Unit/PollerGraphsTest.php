@@ -55,12 +55,66 @@ ob_get_clean();
 
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
+	$this->originalConfig = $GLOBALS['config'];
 
 	// poller_graphs.php's debug() prints only when the global $debug is set.
 	$GLOBALS['debug']           = true;
 	$GLOBALS['__mt_tds_calls']  = array();
 	$GLOBALS['__mt_tds_return'] = true;
 });
+
+afterEach(function () {
+	$GLOBALS['config'] = $this->originalConfig;
+	$GLOBALS['__test_config_options'] = [];
+});
+
+it('passes paths and data-query fields as single command arguments', function ($kind) {
+	$directory = sys_get_temp_dir() . '/mikrotik-cli-' . bin2hex(random_bytes(6)) . " space's";
+	mkdir($directory . '/cli', 0700, true);
+	$binary = $directory . '/php executable';
+	symlink(PHP_BINARY, $binary);
+	$log = $directory . '/arguments.jsonl';
+	$fixture = '<?php file_put_contents(' . var_export($log, true) . ', json_encode($argv) . PHP_EOL, FILE_APPEND);';
+	foreach (['add_graphs.php', 'add_device.php', 'poller_reindex_hosts.php'] as $script) {
+		file_put_contents($directory . '/cli/' . $script, $fixture);
+	}
+	$GLOBALS['config']['base_path'] = $directory;
+	$GLOBALS['__test_config_options']['path_php_binary'] = $binary;
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'FROM host_snmp_cache', [
+		['field_value' => 'interface with spaces', 'snmp_index' => '7']
+	]);
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'FROM host_graph', [['graph_template_id' => 11]]);
+	try {
+		ob_start();
+		if ($kind === 'query') {
+			mikrotik_dq_graphs(9, 3, 11, 5, 'ifName ; label');
+		} elseif ($kind === 'template') {
+			mikrotik_gt_graph(9, 11);
+		} else {
+			add_summary_graphs($kind === 'summary-new' ? 0 : 9, 11);
+		}
+		ob_end_clean();
+		$commands = array_map(fn ($line) => json_decode($line, true), file($log, FILE_IGNORE_NEW_LINES));
+		expect($commands)->not->toBeEmpty();
+		foreach ($commands as $arguments) {
+			expect(dirname($arguments[0]))->toBe($directory . '/cli');
+		}
+		if ($kind === 'query') {
+			expect($commands[0])->toContain('--snmp-field=ifName ; label', '--snmp-value=interface with spaces');
+		}
+	} finally {
+		foreach (glob($directory . '/cli/*') as $file) {
+			unlink($file);
+		}
+		foreach (glob($directory . '/*') as $file) {
+			if (!is_dir($file)) {
+				unlink($file);
+			}
+		}
+		rmdir($directory . '/cli');
+		rmdir($directory);
+	}
+})->with(['template', 'query', 'summary-new', 'summary-existing']);
 
 describe('mikrotik_gt_graph() Test Data Source gate', function () {
 	it('skips the graph when the data source test fails', function () {

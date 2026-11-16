@@ -76,6 +76,14 @@ switch (get_request_var('action')) {
 function form_actions(): void {
 	global $colors, $user_actions, $fields_user_edit;
 
+	// Core validates CSRF tokens on POST, before dispatching this page.
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+		header('Allow: POST');
+		http_response_code(405);
+
+		return;
+	}
+
 	// ================= input validation =================
 	get_filter_request_var('drp_action');
 	// ====================================================
@@ -91,6 +99,15 @@ function form_actions(): void {
 			$selected_items = [];
 		}
 
+		foreach ($selected_items as $selected_item) {
+			if (!is_string($selected_item)) {
+				http_response_code(400);
+
+				return;
+			}
+		}
+		$selected_items = array_values($selected_items);
+
 		if (get_request_var('drp_action') == '1') { // delete
 			if (!isset_request_var('delete_type')) {
 				set_request_var('delete_type', 2);
@@ -101,9 +118,8 @@ function form_actions(): void {
 			$devices_to_act_on      = [];
 
 			for ($i = 0; $i < count($selected_items); $i++) {
-				// ================= input validation =================
-				$selected_items[$i] = sanitize_search_string($selected_items[$i]);
-				// ====================================================
+				// Names are data, not search expressions. The SQL builders quote
+				// the validated strings, including punctuation in RouterOS names.
 
 				$data_sources = db_fetch_assoc_prepared('SELECT
 					data_local.id AS local_data_id
@@ -162,7 +178,7 @@ function form_actions(): void {
 			$matches[1] = sanitize_search_string($matches[1]);
 			// ====================================================
 
-			$user_list .= '<li>' . $matches[1] . '</li>';
+			$user_list .= '<li>' . html_escape($matches[1]) . '</li>';
 			$user_array[] = $matches[1];
 		}
 	}
@@ -193,7 +209,7 @@ function form_actions(): void {
 	print "<tr class='saveRow'>
 		<td colspan='2' align='right' bgcolor='#eaeaea'>
 			<input type='hidden' name='action' value='actions'>
-					<input type='hidden' name='selected_items' value='" . serialize($user_array) . "'>
+			<input type='hidden' name='selected_items' value='" . html_escape(serialize($user_array)) . "'>
 			<input type='hidden' name='drp_action' value='" . get_request_var('drp_action') . "'>
 			$save_html
 		</td>
@@ -378,7 +394,7 @@ function mikrotik_user(): void {
 
 	// form the 'where' clause for our main sql query
 	if (strlen(get_request_var('filter'))) {
-		$sql_where = "WHERE (name LIKE '%%" . get_request_var('filter') . "%%') AND name!=''";
+		$sql_where = 'WHERE (name LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ") AND name!=''";
 	} else {
 		$sql_where = "WHERE name!=''";
 	}
@@ -433,9 +449,9 @@ function mikrotik_user(): void {
 		foreach ($users as $user) {
 			form_alternate_row('line' . $user['name'], true);
 			form_selectable_cell("<span class='noLinkEditMain'>" . filter_value($user['name'], get_request_var('filter')) . '</span>', $user['name'], 250);
-			form_selectable_cell(($user['domain'] != '' ? $user['domain'] : 'Not Set'), $user['name']);
+			form_selectable_cell(($user['domain'] != '' ? html_escape($user['domain']) : 'Not Set'), $user['name']);
 			form_selectable_cell(($user['userType'] == '0' ? 'Hotspot' : 'PPPoe'), $user['name']);
-			form_selectable_cell($user['last_seen'], $user['name']);
+			form_selectable_cell(html_escape($user['last_seen']), $user['name']);
 			form_selectable_cell(($user['present'] == 0 ? '<b><i>' . __('Inactive', 'mikrotik') . '</i></b>' : '<b><i>' . __('Active', 'mikrotik') . '</i></b>'), $user['name']);
 			form_checkbox_cell($user['name'], $user['name']);
 			form_end_row();
