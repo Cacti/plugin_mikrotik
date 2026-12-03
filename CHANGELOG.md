@@ -1,5 +1,6 @@
 
 --- develop ---
+* issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
 
 Documentation update (unreleased): Refresh README release/source compatibility,
 installation guidance and source-checked behavior.
