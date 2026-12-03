@@ -78,8 +78,15 @@ beforeEach(function () {
 	$GLOBALS['__mt_tds_calls']         = [];
 	$GLOBALS['__mt_tds_return']        = true;
 	$GLOBALS['__test_exec_background'] = [];
-	$GLOBALS['__test_config_options']  = [
-		'path_php_binary' => dirname(__DIR__) . '/fixtures/argv-echo.sh',
+
+	// Run a private copy so the test does not depend on the checkout keeping
+	// the fixture's executable bit; CI resets every file to mode 664.
+	$this->argv_echo = sys_get_temp_dir() . '/mikrotik-argv-echo-' . getmypid() . '.sh';
+	copy(dirname(__DIR__) . '/fixtures/argv-echo.sh', $this->argv_echo);
+	chmod($this->argv_echo, 0700);
+
+	$GLOBALS['__test_config_options'] = [
+		'path_php_binary' => $this->argv_echo,
 	];
 
 	$this->sentinel = sys_get_temp_dir() . '/mikrotik-shell-' . getmypid();
@@ -90,6 +97,10 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+	if (file_exists($this->argv_echo)) {
+		unlink($this->argv_echo);
+	}
+
 	$GLOBALS['config']['base_path']   = $this->base;
 	$GLOBALS['__test_config_options'] = [];
 });
@@ -144,7 +155,7 @@ describe('graph automation commands', function () {
 		}
 
 		copy(dirname(__DIR__) . '/fixtures/argv-echo.sh', $dir . '/php');
-		chmod($dir . '/php', 0755);
+		chmod($dir . '/php', 0700);
 
 		$GLOBALS['__test_config_options']['path_php_binary'] = $dir . '/php';
 
@@ -236,7 +247,7 @@ describe('collector launch commands', function () {
 		rmdir($root);
 
 		expect($GLOBALS['__test_exec_background'])->toBe([
-			[dirname(__DIR__) . '/fixtures/argv-echo.sh', " -q '" . $root . "/plugins/mikrotik/poller_mikrotik.php' -M"],
+			[$this->argv_echo, " -q '" . $root . "/plugins/mikrotik/poller_mikrotik.php' -M"],
 		]);
 	});
 

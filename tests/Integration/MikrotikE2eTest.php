@@ -538,9 +538,20 @@ describe('web requests', function () {
 		try {
 			$client = new MikrotikE2eClient('http://127.0.0.1:' . $port);
 
-			// The built-in server reports on stderr once it is listening.
+			// The built-in server reports on stderr once it is listening. Start-up
+			// warnings, such as JIT being disabled under Xdebug, can come first.
 			stream_set_timeout($pipes[2], 10);
-			expect((string) fgets($pipes[2]))->toContain('started');
+			$banner = '';
+
+			while (($line = fgets($pipes[2])) !== false) {
+				if (str_contains($line, 'started')) {
+					$banner = $line;
+
+					break;
+				}
+			}
+
+			expect($banner)->toContain('started');
 
 			foreach (['poller_mikrotik.php', 'poller_graphs.php'] as $script) {
 				$page = $client->request('GET', '/plugins/mikrotik/' . $script);
