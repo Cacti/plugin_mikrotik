@@ -25,7 +25,9 @@
 
 chdir(__DIR__);
 chdir('../..');
+// @codeCoverageIgnoreStart
 include('./include/cli_check.php');
+// @codeCoverageIgnoreEnd
 include_once('./lib/poller.php');
 include_once('./lib/snmp.php');
 include_once('./lib/ping.php');
@@ -348,6 +350,9 @@ function debug(string $message): void {
  * @global float $start Declared but not read here.
  */
 function autoDiscoverHosts(): bool {
+	// @codeCoverageIgnoreStart
+	// Exercised through mikrotik_test_load_function() in tests/Unit; Clover
+	// cannot map eval()'d lines back to this file.
 	global $debug, $start;
 
 	$hosts = db_fetch_assoc("SELECT *
@@ -384,6 +389,7 @@ function autoDiscoverHosts(): bool {
 	set_config_option('mikrotik_autodiscovery_lastrun', time());
 
 	return true;
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -410,6 +416,8 @@ function autoDiscoverHosts(): bool {
  *                      during launch.
  */
 function process_hosts(): void {
+	// @codeCoverageIgnoreStart
+	// Runs only inside the CLI poller (see tests/Integration/MikrotikE2eTest.php).
 	global $start, $seed, $key;
 
 	print "NOTE: Processing Hosts Begins\n";
@@ -911,6 +919,7 @@ function process_hosts(): void {
 
 	// launch the graph creation process
 	process_graphs();
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -939,6 +948,9 @@ function process_hosts(): void {
  *                         the worker via '--force'.
  */
 function process_host(int $host_id, $seed, $key): void {
+	// @codeCoverageIgnoreStart
+	// Exercised through mikrotik_test_load_function() in tests/Unit; Clover
+	// cannot map eval()'d lines back to this file.
 	global $config, $debug, $start, $forcerun;
 
 	exec_background(read_config_option('path_php_binary'),' -q ' .
@@ -949,6 +961,7 @@ function process_host(int $host_id, $seed, $key): void {
 		' --key=' . $key .
 		($forcerun ? ' --force' : '') .
 		($debug ? ' --debug' : ''));
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -969,12 +982,16 @@ function process_host(int $host_id, $seed, $key): void {
  *                         '--force'.
  */
 function process_graphs(): void {
+	// @codeCoverageIgnoreStart
+	// Exercised through mikrotik_test_load_function() in tests/Unit; Clover
+	// cannot map eval()'d lines back to this file.
 	global $config, $debug, $start, $forcerun;
 
 	exec_background(read_config_option('path_php_binary'),' -q ' .
 		cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_graphs.php') .
 		($forcerun ? ' --force' : '') .
 		($debug ? ' --debug' : ''));
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -1001,6 +1018,8 @@ function process_graphs(): void {
  *                       this worker registers its own lock.
  */
 function checkHost(int $host_id): void {
+	// @codeCoverageIgnoreStart
+	// Runs only inside the CLI poller (see tests/Integration/MikrotikE2eTest.php).
 	global $config, $start, $seed, $key;
 
 	// All time/dates will be stored in timestamps;
@@ -1042,6 +1061,7 @@ function checkHost(int $host_id): void {
 
 	if (function_exists('snmp_read_mib')) {
 		debug('Function snmp_read_mib() EXISTS!');
+		// @codeCoverageIgnoreEnd
 		// @codeCoverageIgnoreStart
 		// MIB name resolution only; not exercisable in the isolated unit
 		// process. RouterOS 7 is the current default series.
@@ -1153,8 +1173,10 @@ function checkHost(int $host_id): void {
 		}
 	}
 
+	// @codeCoverageIgnoreStart
 	// remove the process lock
 	db_execute_prepared('DELETE FROM plugin_mikrotik_processes WHERE pid = ?', [getmypid()]);
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -1182,6 +1204,9 @@ function checkHost(int $host_id): void {
  *                               here).
  */
 function collect_system(array &$host): bool {
+	// @codeCoverageIgnoreStart
+	// Exercised through mikrotik_test_load_function() in tests/Unit; Clover
+	// cannot map eval()'d lines back to this file.
 	global $mikrotikSystem, $config;
 
 	if (cacti_sizeof($host)) {
@@ -1275,11 +1300,13 @@ function collect_system(array &$host): bool {
 		// the well-known single-instance ones onto the legacy health columns)
 		// and only fall back to the fixed scalars when the gauge table is
 		// unavailable; pre-7.x devices keep using the fixed scalars.
+		// @codeCoverageIgnoreEnd
 		// @codeCoverageIgnoreStart
 		if (mikrotik_version_is_seven_plus($tikInfoData['licVersion'] ?? '') && collect_health_gauge($host)) {
 			return true;
 		}
 		// @codeCoverageIgnoreEnd
+		// @codeCoverageIgnoreStart
 
 		$tikHealthOIDs = [
 			'HlCoreVoltage'            => '.1.3.6.1.4.1.14988.1.1.3.1.0',
@@ -1395,6 +1422,7 @@ function collect_system(array &$host): bool {
 	}
 
 	return false;
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -1750,6 +1778,9 @@ function mikrotik_splitBaseIndex(string $oid, int $depth = 1): array {
  * @return void
  */
 function collectHostIndexedOid(array &$host, array $tree, string $table, string $name, bool $preserve = false, int $depth = 1): void {
+	// @codeCoverageIgnoreStart
+	// Exercised through mikrotik_test_load_function() in tests/Unit; Clover
+	// cannot map eval()'d lines back to this file.
 	static $types;
 
 	debug("Beginning Processing for '" . $host['description'] . '[' . $host['hostname'] . "]', Table '$name'");
@@ -1917,6 +1948,7 @@ function collectHostIndexedOid(array &$host, array $tree, string $table, string 
 				[$host['id']]);
 		}
 	}
+	// @codeCoverageIgnoreEnd
 }
 
 /**
