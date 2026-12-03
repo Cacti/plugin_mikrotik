@@ -567,8 +567,8 @@ function mikrotik_interfaces(): void {
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT mti.*, h.hostname, h.description, h.disabled,
-		(${pref}RxTooShort+${pref}RxTooLong+${pref}RxFCFSError+${pref}RxAlignError+${pref}RxFragment+${pref}RxOverflow+${pref}RxUnknownOp+${pref}RxLengthError+${pref}RxCodeError+${pref}RxCarrierError+${pref}RxJabber+${pref}RxDrop) AS RxErrors,
-		(${pref}TxTooShort+${pref}TxTooLong+${pref}TxUnderrun+${pref}TxCollision+${pref}TxExCollision+${pref}TxMultCollision+${pref}TxSingCollision+${pref}TxLateCollision+${pref}TxDrop+${pref}TxJabber+${pref}TxFCFSError) AS TxErrors
+		({$pref}RxTooShort+{$pref}RxTooLong+{$pref}RxFCFSError+{$pref}RxAlignError+{$pref}RxFragment+{$pref}RxOverflow+{$pref}RxUnknownOp+{$pref}RxLengthError+{$pref}RxCodeError+{$pref}RxCarrierError+{$pref}RxJabber+{$pref}RxDrop) AS RxErrors,
+		({$pref}TxTooShort+{$pref}TxTooLong+{$pref}TxUnderrun+{$pref}TxCollision+{$pref}TxExCollision+{$pref}TxMultCollision+{$pref}TxSingCollision+{$pref}TxLateCollision+{$pref}TxDrop+{$pref}TxJabber+{$pref}TxFCFSError) AS TxErrors
 		FROM plugin_mikrotik_interfaces AS mti
 		INNER JOIN host AS h
 		ON h.id=mti.host_id
@@ -2196,7 +2196,7 @@ function mikrotik_devices(): void {
 			$remainder = $remainder % (60 * 60 * 100);
 			$minutes   = intval($remainder / (60 * 100));
 
-			$found = db_fetch_cell('SELECT COUNT(*) FROM graph_local WHERE host_id=' . $row['host_id']);
+			$found = db_fetch_cell_prepared('SELECT COUNT(*) FROM graph_local WHERE host_id = ?', [$row['host_id']]);
 
 			form_alternate_row();
 
@@ -2419,18 +2419,22 @@ function mikrotik_get_graph_template_url(int $graph_template, int $host_id = 0, 
 	$graph   = $config['url_path'] . 'plugins/mikrotik/images/view_graphs.gif';
 
 	if (!empty($graph_template)) {
+		$params = [$graph_template];
+
 		if ($host_id > 0) {
 			$sql_join  = '';
-			$sql_where = "AND gl.host_id=$host_id";
+			$sql_where = 'AND gl.host_id = ?';
+			$params[]  = $host_id;
 		} else {
 			$sql_join  = '';
 			$sql_where = '';
 		}
 
-		$graphs = db_fetch_assoc("SELECT gl.* FROM graph_local AS gl
+		$graphs = db_fetch_assoc_prepared("SELECT gl.* FROM graph_local AS gl
 			$sql_join
-			WHERE gl.graph_template_id=$graph_template
-			$sql_where");
+			WHERE gl.graph_template_id = ?
+			$sql_where",
+			$params);
 
 		$graph_add = '';
 
@@ -2492,14 +2496,15 @@ function mikrotik_get_graph_url(?int $data_query, int $host_id, string $index, s
 	$hstr = '';
 
 	if (!empty($data_query)) {
-		$sql    = "SELECT DISTINCT gl.id
+		$params = array_merge([$data_query], ($index!='' ? [$index] : []), ($host_id!='' ? [$host_id] : []));
+		$sql    = 'SELECT DISTINCT gl.id
 			FROM graph_local AS gl
-			WHERE gl.snmp_query_id=$data_query " .
-			($index!='' ? " AND gl.snmp_index IN ('$index')" : '') .
-			($host_id!='' ? " AND gl.host_id=$host_id" : '') .
+			WHERE gl.snmp_query_id = ?' .
+			($index!='' ? ' AND gl.snmp_index IN (?)' : '') .
+			($host_id!='' ? ' AND gl.host_id = ?' : '') .
 			($hstr!='' ? " AND gl.host_id IN $hstr" : '');
 
-		$graphs = db_fetch_assoc($sql);
+		$graphs = db_fetch_assoc_prepared($sql, $params);
 
 		$graph_add = '';
 
@@ -2536,9 +2541,15 @@ function mikrotik_get_graph_url(?int $data_query, int $host_id, string $index, s
  * @return array The matching graph_templates ids, keyed by id.
  */
 function mikrotik_graph_templates_from_hashes(array $hashes): array {
-	return array_rekey(db_fetch_assoc('SELECT id
+	// An empty list matches nothing, as the former IN ("") did.
+	if (!cacti_sizeof($hashes)) {
+		return [];
+	}
+
+	return array_rekey(db_fetch_assoc_prepared('SELECT id
 		FROM graph_templates
-		WHERE hash IN ("' . implode('","', $hashes) . '")'), 'id', 'id');
+		WHERE hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ')',
+		array_values($hashes)), 'id', 'id');
 }
 
 /**
@@ -2552,11 +2563,17 @@ function mikrotik_graph_templates_from_hashes(array $hashes): array {
  * @return array The matching host ids, keyed by id.
  */
 function mikrotik_host_ids_from_hashes(array $hashes): array {
-	return array_rekey(db_fetch_assoc('SELECT h.id
+	// An empty list matches nothing, as the former IN ("") did.
+	if (!cacti_sizeof($hashes)) {
+		return [];
+	}
+
+	return array_rekey(db_fetch_assoc_prepared('SELECT h.id
 		FROM host AS h
 		INNER JOIN host_template AS ht
 		ON h.host_template_id=ht.id
-		WHERE hash IN ("' . implode('","', $hashes) . '")'), 'id', 'id');
+		WHERE hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ')',
+		array_values($hashes)), 'id', 'id');
 }
 
 /**

@@ -391,6 +391,40 @@ if (!function_exists('sql_save')) {
 	}
 }
 
+// The Unix branches of Cacti 1.2.x's lib/functions.php, so commands built in
+// the tests are quoted the way a real install quotes them.
+if (!function_exists('cacti_escapeshellcmd')) {
+	function cacti_escapeshellcmd($string) {
+		if ($string == '') {
+			return $string;
+		}
+
+		return escapeshellcmd($string);
+	}
+}
+
+if (!function_exists('cacti_escapeshellarg')) {
+	function cacti_escapeshellarg($string, $quote = true) {
+		if ($string == '') {
+			return $string;
+		}
+
+		$string = str_replace(array("\n", "\r"), array('', ''), $string);
+
+		escapeshellarg($string);
+
+		$string = "'" . str_replace("'", "'\"'\"'", $string) . "'";
+
+		return $quote ? $string : substr($string, 1, (strlen($string) - 2));
+	}
+}
+
+if (!function_exists('exec_background')) {
+	function exec_background($filename, $args = '', $redirect_args = '') {
+		$GLOBALS['__test_exec_background'][] = array($filename, $args);
+	}
+}
+
 if (!function_exists('is_hexadecimal')) {
 	function is_hexadecimal($value) {
 		return (bool) preg_match('/^[0-9a-fA-F]+$/', (string) $value);

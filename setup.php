@@ -338,7 +338,7 @@ function mikrotik_poller_bottom(): void {
 	global $config;
 	include_once($config['base_path'] . '/lib/poller.php');
 
-	exec_background(read_config_option('path_php_binary'), ' -q ' . $config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php -M');
+	exec_background(read_config_option('path_php_binary'), ' -q ' . cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php') . ' -M');
 }
 
 /**
@@ -1031,7 +1031,7 @@ function mikrotik_show_tab(): void {
  *                  found.
  */
 function mikrotik_template_by_hash(string $hash) {
-	return db_fetch_cell("SELECT id FROM graph_templates WHERE hash='$hash'");
+	return db_fetch_cell_prepared('SELECT id FROM graph_templates WHERE hash = ?', [$hash]);
 }
 
 /**
@@ -1043,7 +1043,7 @@ function mikrotik_template_by_hash(string $hash) {
  * @return int|null The matching snmp_query id, or null if not found.
  */
 function mikrotik_data_query_by_hash(string $hash) {
-	return db_fetch_cell("SELECT id FROM snmp_query WHERE hash='$hash'");
+	return db_fetch_cell_prepared('SELECT id FROM snmp_query WHERE hash = ?', [$hash]);
 }
 
 /**
@@ -1072,22 +1072,29 @@ function mikrotik_data_query_by_hash(string $hash) {
 function mikrotik_graphs_url_by_template_hashs(?array $hashes, int $host_id = 0, string $search = ''): string {
 	global $config;
 
-	$sql_where = '';
+	$sql_where  = '';
+	$sql_params = [];
 
 	if ($host_id != 0) {
-		$sql_where .= " AND gl.host_id=$host_id";
+		$sql_where .= ' AND gl.host_id = ?';
+		$sql_params[] = $host_id;
 	}
 
+	// Callers pass '%' for spaces on purpose, so only the value is bound and
+	// LIKE wildcards in it keep their meaning.
 	if ($search != '') {
-		$sql_where .= " AND gl.snmp_index LIKE '%$search%'";
+		$sql_where .= ' AND gl.snmp_index LIKE ?';
+		$sql_params[] = '%' . $search . '%';
 	}
 
 	if (cacti_sizeof($hashes)) {
-		$graphs = array_rekey(db_fetch_assoc("SELECT gl.id
+		$graphs = array_rekey(db_fetch_assoc_prepared('SELECT gl.id
 			FROM graph_local AS gl
 			INNER JOIN graph_templates AS gt
 			ON gl.graph_template_id=gt.id
-			WHERE gt.hash IN ('" . implode("','", $hashes) . "') $sql_where"), 'id', 'id');
+			WHERE gt.hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ")
+			$sql_where",
+			array_merge(array_values($hashes), $sql_params)), 'id', 'id');
 
 		if (cacti_sizeof($graphs)) {
 			return "<a class='pic' href='" . htmlspecialchars($config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=graphs&reset=1&style=selective&graph_list=' . implode(',', $graphs)) . "'><i class='fas fa-chart-line' style='color:orange;' title='" . __esc('View Graphs', 'mikrotik') . "'></i></a>";
@@ -1345,7 +1352,7 @@ function mikrotik_host_save(array $data): array {
  * @return array The unmodified $data array.
  */
 function mikrotik_host_delete(array $data): array {
-	db_execute('DELETE FROM plugin_mikrotik_credentials WHERE host_id IN(' . implode(',', $data) . ')');
+	db_execute_prepared('DELETE FROM plugin_mikrotik_credentials WHERE host_id IN(' . implode(',', array_fill(0, cacti_sizeof($data), '?')) . ')', array_values($data));
 
 	return $data;
 }

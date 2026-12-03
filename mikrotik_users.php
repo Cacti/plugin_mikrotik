@@ -105,11 +105,12 @@ function form_actions(): void {
 				$selected_items[$i] = sanitize_search_string($selected_items[$i]);
 				// ====================================================
 
-				$data_sources = db_fetch_assoc('SELECT
+				$data_sources = db_fetch_assoc_prepared('SELECT
 					data_local.id AS local_data_id
 					FROM data_local
-					WHERE ' . array_to_sql_or($selected_items, 'data_local.snmp_index') . "
-					AND snmp_query_id='" . mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe') . "'");
+					WHERE ' . array_to_sql_or($selected_items, 'data_local.snmp_index') . '
+					AND snmp_query_id = ?',
+					[mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe')]);
 
 				if (cacti_sizeof($data_sources)) {
 					foreach ($data_sources as $data_source) {
@@ -117,11 +118,12 @@ function form_actions(): void {
 					}
 				}
 
-				$graphs = db_fetch_assoc('SELECT
+				$graphs = db_fetch_assoc_prepared('SELECT
 					graph_local.id AS local_graph_id
 					FROM graph_local
-					WHERE ' . array_to_sql_or($selected_items, 'graph_local.snmp_index') . "
-					AND snmp_query_id='" . mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe') . "'");
+					WHERE ' . array_to_sql_or($selected_items, 'graph_local.snmp_index') . '
+					AND snmp_query_id = ?',
+					[mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe')]);
 
 				if (cacti_sizeof($graphs)) {
 					foreach ($graphs as $graph) {
