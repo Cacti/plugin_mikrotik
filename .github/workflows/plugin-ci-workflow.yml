@@ -36,6 +36,14 @@ permissions:
 
 env:
   CACTI: 1.2.x
+  # Where the end-to-end tests reach the Cacti web server and its database
+  MIKROTIK_E2E_SCHEME: http
+  MIKROTIK_E2E_HOST: 127.0.0.1:8080
+  MIKROTIK_E2E_DB_HOST: 127.0.0.1
+  MIKROTIK_E2E_DB_NAME: cacti
+  MIKROTIK_E2E_DB_USER: cactiuser
+  MIKROTIK_E2E_DB_PASS: cactiuser
+  MIKROTIK_E2E_SNMP_HOST: 127.0.0.1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -114,6 +122,14 @@ jobs:
       run: |
         sudo systemctl start snmpd
         sudo snmpwalk -c public -v2c -On localhost .1.3.6.1.2.1.1
+
+    # The end-to-end tests poll the local agent as if it were a RouterOS
+    # device, under a community of their own.
+    - name: Load the MikroTik SNMP fixture
+      run: |
+        sudo install -m 644 cacti/plugins/mikrotik/tests/fixtures/snmpd-mikrotik-e2e.conf /etc/snmp/snmpd.conf.d/mikrotik-e2e.conf
+        sudo systemctl restart snmpd
+        snmpget -v2c -c mikrotik-e2e -On 127.0.0.1 .1.3.6.1.4.1.14988.1.1.4.4.0
 
     - name: Setup Permissions
       run: |
@@ -201,7 +217,37 @@ jobs:
     - name: Set expected Cacti version for unit tests
       run: echo -n "${{ env.CACTI }}" | sudo tee ${{ github.workspace }}/cacti/plugins/mikrotik/tests/.cacti-version > /dev/null
 
+    # The end-to-end tests send real requests to the plugin pages, so serve
+    # the installed Cacti with PHP's built-in server as the web user. The
+    # pollers they start run as the runner user, so both need the log.
+    - name: Serve Cacti for the end-to-end tests
+      run: |
+        p="${{ github.workspace }}"
+        while [ "$p" != "/" ]; do
+          sudo chmod o+x "$p" || true
+          p=$(dirname "$p")
+        done
+
+        cd ${{ github.workspace }}/cacti
+        sudo touch log/cacti.log
+        sudo chown -R runner:www-data log
+        sudo chmod -R g+w log
+        sudo sed -i "s#^\$url_path = .*#\$url_path = '/';#" include/config.php
+        sudo -u www-data nohup php -S "$MIKROTIK_E2E_HOST" -t ${{ github.workspace }}/cacti > "${{ runner.temp }}/cacti-web.log" 2>&1 &
+
+        for i in $(seq 1 30); do
+          if curl -s -o /dev/null --max-time 2 "$MIKROTIK_E2E_SCHEME://$MIKROTIK_E2E_HOST/index.php"; then
+            exit 0
+          fi
+          sleep 1
+        done
+
+        cat "${{ runner.temp }}/cacti-web.log"
+        exit 1
+
     - name: Run Pest Unit Tests
+      env:
+        MIKROTIK_E2E_CACTI: ${{ github.workspace }}/cacti
       run: |
         cd ${{ github.workspace }}/cacti
         "$CACTI_PEST_BIN" --configuration=plugins/mikrotik/phpunit.xml \
