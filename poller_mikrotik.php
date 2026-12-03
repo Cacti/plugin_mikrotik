@@ -363,7 +363,7 @@ function autoDiscoverHosts(): bool {
 	debug("Starting AutoDiscovery for '" . cacti_sizeof($hosts) . "' Hosts");
 
 	// set a process lock
-	db_execute('REPLACE INTO plugin_mikrotik_processes (pid, taskid) VALUES (' . getmypid() . ', 0)');
+	db_execute_prepared('REPLACE INTO plugin_mikrotik_processes (pid, taskid) VALUES (?, 0)', [getmypid()]);
 
 	if (cacti_sizeof($hosts)) {
 		foreach ($hosts as $host) {
@@ -371,16 +371,16 @@ function autoDiscoverHosts(): bool {
 
 			if (strpos($host['snmp_sysDescr'], 'RouterOS') !== false && strpos($host['snmp_sysDescr'], 'SwOS') === false) {
 				debug("Host '" . $host['description'] . '[' . $host['hostname'] . "]' Supports MikroTik Resources");
-				db_execute('INSERT INTO plugin_mikrotik_system (host_id) VALUES (' . $host['id'] . ') ON DUPLICATE KEY UPDATE host_id=VALUES(host_id)');
+				db_execute_prepared('INSERT INTO plugin_mikrotik_system (host_id) VALUES (?) ON DUPLICATE KEY UPDATE host_id=VALUES(host_id)', [$host['id']]);
 			} elseif ($host['host_template_id'] == $template_id) {
 				debug("Host '" . $host['description'] . '[' . $host['hostname'] . "]' Supports MikroTik Resources");
-				db_execute('INSERT INTO plugin_mikrotik_system (host_id) VALUES (' . $host['id'] . ') ON DUPLICATE KEY UPDATE host_id=VALUES(host_id)');
+				db_execute_prepared('INSERT INTO plugin_mikrotik_system (host_id) VALUES (?) ON DUPLICATE KEY UPDATE host_id=VALUES(host_id)', [$host['id']]);
 			}
 		}
 	}
 
 	// remove the process lock
-	db_execute('DELETE FROM plugin_mikrotik_processes WHERE pid=' . getmypid());
+	db_execute_prepared('DELETE FROM plugin_mikrotik_processes WHERE pid = ?', [getmypid()]);
 	set_config_option('mikrotik_autodiscovery_lastrun', time());
 
 	return true;
@@ -554,11 +554,12 @@ function process_hosts(): void {
 		set_config_option('mikrotik_trees_lastrun', $start);
 
 		// for users that are active, increment data
-		db_execute("UPDATE plugin_mikrotik_trees
-			SET curBytes=IF(prevBytes>0 AND bytes>prevBytes,(bytes-prevBytes)/$trees_freq,0),
-			curPackets=IF(prevPackets>0 AND packets>prevPackets,(packets-prevPackets)/$trees_freq,0),
-			curHCBytes=IF(prevHCBytes>0 AND HCBytes>prevHCBytes,(HCBytes-prevHCBytes)/$trees_freq,0)
-			WHERE present=1");
+		db_execute_prepared('UPDATE plugin_mikrotik_trees
+			SET curBytes=IF(prevBytes>0 AND bytes>prevBytes,(bytes-prevBytes)/?,0),
+			curPackets=IF(prevPackets>0 AND packets>prevPackets,(packets-prevPackets)/?,0),
+			curHCBytes=IF(prevHCBytes>0 AND HCBytes>prevHCBytes,(HCBytes-prevHCBytes)/?,0)
+			WHERE present=1',
+			array_fill(0, 3, $trees_freq));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_trees
@@ -579,12 +580,13 @@ function process_hosts(): void {
 		set_config_option('mikrotik_users_lastrun', $start);
 
 		// for users that are active, increment data
-		db_execute("UPDATE plugin_mikrotik_users
-			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/$users_freq,0),
-			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/$users_freq,0),
-			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/$users_freq,0),
-			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/$users_freq,0)
-			WHERE present=1");
+		db_execute_prepared('UPDATE plugin_mikrotik_users
+			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/?,0),
+			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
+			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/?,0),
+			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/?,0)
+			WHERE present=1',
+			array_fill(0, 4, $users_freq));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_users
@@ -607,12 +609,13 @@ function process_hosts(): void {
 		set_config_option('mikrotik_wireless_reg_lastrun', $start);
 
 		// for users that are active, increment data
-		db_execute("UPDATE plugin_mikrotik_wireless_registrations
-			SET curTxBytes=IF(prevTxBytes>0 AND TxBytes>prevTxBytes,(TxBytes-prevTxBytes)/$wireless_reg_freq,0),
-			curRxBytes=IF(prevRxBytes>0 AND RxBytes>prevRxBytes,(RxBytes-prevRxBytes)/$wireless_reg_freq,0),
-			curTxPackets=IF(prevTxPackets>0 AND TxPackets>prevTxPackets,(TxPackets-prevTxPackets)/$wireless_reg_freq,0),
-			curRxPackets=IF(prevRxPackets>0 AND RxPackets>prevRxPackets,(RxPackets-prevRxPackets)/$wireless_reg_freq,0)
-			WHERE present=1");
+		db_execute_prepared('UPDATE plugin_mikrotik_wireless_registrations
+			SET curTxBytes=IF(prevTxBytes>0 AND TxBytes>prevTxBytes,(TxBytes-prevTxBytes)/?,0),
+			curRxBytes=IF(prevRxBytes>0 AND RxBytes>prevRxBytes,(RxBytes-prevRxBytes)/?,0),
+			curTxPackets=IF(prevTxPackets>0 AND TxPackets>prevTxPackets,(TxPackets-prevTxPackets)/?,0),
+			curRxPackets=IF(prevRxPackets>0 AND RxPackets>prevRxPackets,(RxPackets-prevRxPackets)/?,0)
+			WHERE present=1',
+			array_fill(0, 4, $wireless_reg_freq));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_wireless_registrations
@@ -640,7 +643,8 @@ function process_hosts(): void {
 
 		set_config_option('mikrotik_interfaces_lastrun', $start);
 
-		$sql = '';
+		$sql    = '';
+		$params = [];
 
 		foreach ($mikrotikInterfaces as $key => $oid) {
 			if ($key == 'index') {
@@ -651,11 +655,12 @@ function process_hosts(): void {
 				continue;
 			}
 
-			$sql .= (strlen($sql) ? ',' : '') . 'cur' . $key . '=IF(prev' . $key . '>0 AND ' . $key . '>prev' . $key . ',(' . $key . '-prev' . $key . ')/' . $interfaces_freq . ',0)';
+			$sql .= (strlen($sql) ? ',' : '') . 'cur' . $key . '=IF(prev' . $key . '>0 AND ' . $key . '>prev' . $key . ',(' . $key . '-prev' . $key . ')/?,0)';
+			$params[] = $interfaces_freq;
 		}
 
 		// for users that are active, increment data
-		db_execute("UPDATE plugin_mikrotik_interfaces SET $sql WHERE present=1");
+		db_execute_prepared("UPDATE plugin_mikrotik_interfaces SET $sql WHERE present=1", $params);
 
 		$sql = '';
 
@@ -696,16 +701,17 @@ function process_hosts(): void {
 		set_config_option('mikrotik_queues_lastrun', $start);
 
 		// for users that are active, increment data
-		db_execute("UPDATE plugin_mikrotik_queues
-			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/$queues_freq,0),
-			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/$queues_freq,0),
-			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/$queues_freq,0),
-			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/$queues_freq,0),
-			curQueuesIn=IF(prevQueuesIn>0 AND queuesIn>prevQueuesIn,(queuesIn-prevQueuesIn)/$queues_freq,0),
-			curQueuesOut=IF(prevQueuesOut>0 AND queuesOut>prevQueuesOut,(queuesOut-prevQueuesOut)/$queues_freq,0),
-			curDroppedIn=IF(prevDroppedIn>0 AND droppedIn>prevDroppedIn,(droppedIn-prevDroppedIn)/$queues_freq,0),
-			curDroppedOut=IF(prevDroppedOut>0 AND droppedOut>prevDroppedOut,(droppedOut-prevDroppedOut)/$queues_freq,0)
-			WHERE present=1");
+		db_execute_prepared('UPDATE plugin_mikrotik_queues
+			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/?,0),
+			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
+			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/?,0),
+			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/?,0),
+			curQueuesIn=IF(prevQueuesIn>0 AND queuesIn>prevQueuesIn,(queuesIn-prevQueuesIn)/?,0),
+			curQueuesOut=IF(prevQueuesOut>0 AND queuesOut>prevQueuesOut,(queuesOut-prevQueuesOut)/?,0),
+			curDroppedIn=IF(prevDroppedIn>0 AND droppedIn>prevDroppedIn,(droppedIn-prevDroppedIn)/?,0),
+			curDroppedOut=IF(prevDroppedOut>0 AND droppedOut>prevDroppedOut,(droppedOut-prevDroppedOut)/?,0)
+			WHERE present=1',
+			array_fill(0, 8, $queues_freq));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_queues
@@ -737,11 +743,11 @@ function process_hosts(): void {
 
 		if (cacti_sizeof($dead_hosts)) {
 			foreach ($dead_hosts as $host) {
-				db_execute('DELETE FROM plugin_mikrotik_processor WHERE host_id=' . $host['host_id']);
-				db_execute('DELETE FROM plugin_mikrotik_system WHERE host_id=' . $host['host_id']);
-				db_execute('DELETE FROM plugin_mikrotik_trees WHERE host_id=' . $host['host_id']);
-				db_execute('DELETE FROM plugin_mikrotik_users WHERE host_id=' . $host['host_id']);
-				db_execute('DELETE FROM plugin_mikrotik_queues WHERE host_id=' . $host['host_id']);
+				db_execute_prepared('DELETE FROM plugin_mikrotik_processor WHERE host_id = ?', [$host['host_id']]);
+				db_execute_prepared('DELETE FROM plugin_mikrotik_system WHERE host_id = ?', [$host['host_id']]);
+				db_execute_prepared('DELETE FROM plugin_mikrotik_trees WHERE host_id = ?', [$host['host_id']]);
+				db_execute_prepared('DELETE FROM plugin_mikrotik_users WHERE host_id = ?', [$host['host_id']]);
+				db_execute_prepared('DELETE FROM plugin_mikrotik_queues WHERE host_id = ?', [$host['host_id']]);
 				print "Purging Host with ID '" . $host['host_id'] . "'\n";
 			}
 		}
@@ -1022,15 +1028,15 @@ function checkHost(int $host_id): void {
 
 	// remove the key process and insert the set a process lock
 	if (!empty($key)) {
-		db_execute("DELETE FROM plugin_mikrotik_processes WHERE pid=$key");
+		db_execute_prepared('DELETE FROM plugin_mikrotik_processes WHERE pid = ?', [$key]);
 	}
-	db_execute('REPLACE INTO plugin_mikrotik_processes (pid, taskid) VALUES (' . getmypid() . ", $seed)");
+	db_execute_prepared('REPLACE INTO plugin_mikrotik_processes (pid, taskid) VALUES (?, ?)', [getmypid(), $seed]);
 
 	// obtain host information
 	$host = db_fetch_row_prepared('SELECT * FROM host WHERE id = ?', [$host_id]);
 
 	if (!is_array($host)) {
-		db_execute('DELETE FROM plugin_mikrotik_processes WHERE pid=' . getmypid());
+		db_execute_prepared('DELETE FROM plugin_mikrotik_processes WHERE pid = ?', [getmypid()]);
 		return;
 	}
 
@@ -1148,7 +1154,7 @@ function checkHost(int $host_id): void {
 	}
 
 	// remove the process lock
-	db_execute('DELETE FROM plugin_mikrotik_processes WHERE pid=' . getmypid());
+	db_execute_prepared('DELETE FROM plugin_mikrotik_processes WHERE pid = ?', [getmypid()]);
 }
 
 /**
@@ -1200,6 +1206,7 @@ function collect_system(array &$host): bool {
 		$hostMib = array_merge($hostMib, $systemMib);
 
 		$set_string = '';
+		$params     = [];
 
 		// Locate the values names
 		if (cacti_sizeof($hostMib)) {
@@ -1223,14 +1230,17 @@ function collect_system(array &$host): bool {
 				}
 
 				if (!empty($key)) {
-					$set_string .= (strlen($set_string) ? ',' : '') . $key . '=' . db_qstr(trim($mib['value'], ' "'));
+					$set_string .= (strlen($set_string) ? ',' : '') . $key . ' = ?';
+					$params[] = trim($mib['value'], ' "');
 				}
 			}
 		}
 
 		// Update the values
 		if (strlen($set_string)) {
-			db_execute("UPDATE plugin_mikrotik_system SET $set_string WHERE host_id=" . $host['id']);
+			$params[] = $host['id'];
+
+			db_execute_prepared("UPDATE plugin_mikrotik_system SET $set_string WHERE host_id = ?", $params);
 		}
 
 		// system mibs
@@ -1249,7 +1259,7 @@ function collect_system(array &$host): bool {
 				$host['snmp_context'], $host['snmp_port'], $host['snmp_timeout'],
 				read_config_option('snmp_retries'), SNMP_WEBUI, $host['snmp_engine_id']);
 
-			db_execute("UPDATE plugin_mikrotik_system SET $key=" . db_qstr($tikInfoData[$key]) . ' WHERE host_id=' . $host['id']);
+			db_execute_prepared("UPDATE plugin_mikrotik_system SET $key = ? WHERE host_id = ?", [$tikInfoData[$key], $host['id']]);
 		}
 
 		// Load the MikroTik MIB to get good values
@@ -1299,6 +1309,7 @@ function collect_system(array &$host): bool {
 			read_config_option('snmp_retries'), $host['max_oids'], SNMP_WEBUI, $host['snmp_engine_id']);
 
 		$set_string = '';
+		$params     = [];
 
 		// Locate the values names
 		if (cacti_sizeof($healthMibs)) {
@@ -1366,15 +1377,18 @@ function collect_system(array &$host): bool {
 				}
 
 				if (!empty($key)) {
-					$set_string .= (strlen($set_string) ? ',' : '') . $key . '=' . (is_numeric($mib['value']) ? $mib['value'] : db_qstr(trim($mib['value'], ' "')));
+					$set_string .= (strlen($set_string) ? ',' : '') . $key . ' = ?';
+					$params[] = is_numeric($mib['value']) ? $mib['value'] : trim($mib['value'], ' "');
 				}
 			}
 		}
 
 		// Update the values
 		if (strlen($set_string)) {
-			db_execute('INSERT IGNORE INTO plugin_mikrotik_system_health (host_id) VALUES (' . $host['id'] . ')');
-			db_execute("UPDATE plugin_mikrotik_system_health SET $set_string WHERE host_id=" . $host['id']);
+			$params[] = $host['id'];
+
+			db_execute_prepared('INSERT IGNORE INTO plugin_mikrotik_system_health (host_id) VALUES (?)', [$host['id']]);
+			db_execute_prepared("UPDATE plugin_mikrotik_system_health SET $set_string WHERE host_id = ?", $params);
 		}
 
 		return true;
@@ -1573,7 +1587,7 @@ function collect_health_gauge(array &$host): bool {
 		// The first sensor that maps to a given legacy column wins (e.g. a
 		// multi-rail 'voltage'/'psu1-voltage' pair maps to HlVoltage once).
 		if ($column !== null && $scaled !== null && !isset($overlay[$column])) {
-			$overlay[$column] = in_array($column, $varchar_columns, true) ? db_qstr((string) $scaled) : $scaled;
+			$overlay[$column] = in_array($column, $varchar_columns, true) ? (string) $scaled : $scaled;
 		}
 	}
 
@@ -1602,15 +1616,18 @@ function collect_health_gauge(array &$host): bool {
 	];
 
 	$set_string = '';
+	$params     = [];
 
 	foreach ($managed_columns as $column) {
-		$value = $overlay[$column] ?? 'NULL';
-		$set_string .= (strlen($set_string) ? ',' : '') . $column . '=' . $value;
+		$set_string .= (strlen($set_string) ? ',' : '') . $column . ' = ?';
+		$params[] = $overlay[$column] ?? null;
 	}
 
 	if (strlen($set_string)) {
-		db_execute('INSERT IGNORE INTO plugin_mikrotik_system_health (host_id) VALUES (' . $host['id'] . ')');
-		db_execute("UPDATE plugin_mikrotik_system_health SET $set_string WHERE host_id=" . $host['id']);
+		$params[] = $host['id'];
+
+		db_execute_prepared('INSERT IGNORE INTO plugin_mikrotik_system_health (host_id) VALUES (?)', [$host['id']]);
+		db_execute_prepared("UPDATE plugin_mikrotik_system_health SET $set_string WHERE host_id = ?", $params);
 	}
 
 	return true;
@@ -1784,9 +1801,9 @@ function collectHostIndexedOid(array &$host, array $tree, string $table, string 
 
 		// Retain the last complete snapshot when a required walk fails above.
 		if ($name == 'users') {
-			db_execute("UPDATE $table SET present=0 WHERE host_id=" . $host['id'] . ' AND userType=0');
+			db_execute_prepared("UPDATE $table SET present=0 WHERE host_id = ? AND userType=0", [$host['id']]);
 		} else {
-			db_execute("UPDATE $table SET present=0 WHERE host_id=" . $host['id']);
+			db_execute_prepared("UPDATE $table SET present=0 WHERE host_id = ?", [$host['id']]);
 		}
 
 		$set_string = '';
@@ -1872,7 +1889,7 @@ function collectHostIndexedOid(array &$host, array $tree, string $table, string 
 
 		if (cacti_sizeof($new_array)) {
 			foreach ($new_array as $index => $item) {
-				$sql_insert .= (strlen($sql_insert) ? '), (' : '(') . $host['id'] . ", '" . $index . "', " . ($preserve ? 'NOW(), ' : '');
+				$sql_insert .= (strlen($sql_insert) ? '), (' : '(') . $host['id'] . ', ' . db_qstr($index) . ', ' . ($preserve ? 'NOW(), ' : '');
 				$i = 0;
 
 				foreach ($tree as $mname => $oid) {
@@ -2530,8 +2547,8 @@ function collect_pppoe_users_api(array &$host): void {
 						$user['prevBytesOut'] . ',' .
 						$user['prevPacketsIn'] . ',' .
 						$user['prevPacketsOut'] . ',' .
-						$user['limitBytesIn'] . ',' .
-						$user['limitBytesOut'] . ',' .
+						db_qstr($user['limitBytesIn']) . ',' .
+						db_qstr($user['limitBytesOut']) . ',' .
 						$user['radius'] . ',' .
 						$user['present'] . ',' .
 						db_qstr($user['last_seen']) . ')';

@@ -435,9 +435,10 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 
 	if (cacti_sizeof($data_queries)) {
 		foreach ($data_queries as $dq) {
-			$graph_templates = db_fetch_assoc('SELECT *
+			$graph_templates = db_fetch_assoc_prepared('SELECT *
 				FROM snmp_query_graph
-				WHERE snmp_query_id=' . $dq['snmp_query_id']);
+				WHERE snmp_query_id = ?',
+				[$dq['snmp_query_id']]);
 
 			if (cacti_sizeof($graph_templates)) {
 				foreach ($graph_templates as $gt) {
