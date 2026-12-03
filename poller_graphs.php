@@ -30,11 +30,11 @@ if (defined('MIKROTIK_POLLER_GRAPHS_NO_MAIN')) {
 	return;
 }
 
-$no_http_headers = true;
-
 chdir(__DIR__);
 chdir('../..');
-include('./include/global.php');
+// @codeCoverageIgnoreStart
+include('./include/cli_check.php');
+// @codeCoverageIgnoreEnd
 include_once('./lib/poller.php');
 include_once('./lib/utility.php');
 include_once('./lib/data_query.php');

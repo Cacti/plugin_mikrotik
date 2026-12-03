@@ -23,11 +23,9 @@
  +-------------------------------------------------------------------------+
 */
 
-$no_http_headers = true;
-
 chdir(__DIR__);
 chdir('../..');
-include('./include/global.php');
+include('./include/cli_check.php');
 include_once('./lib/poller.php');
 include_once('./lib/snmp.php');
 include_once('./lib/ping.php');
