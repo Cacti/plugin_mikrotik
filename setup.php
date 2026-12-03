@@ -338,7 +338,7 @@ function mikrotik_poller_bottom(): void {
 	global $config;
 	include_once($config['base_path'] . '/lib/poller.php');
 
-	exec_background(read_config_option('path_php_binary'), ' -q ' . $config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php -M');
+	exec_background(read_config_option('path_php_binary'), ' -q ' . cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php') . ' -M');
 }
 
 /**

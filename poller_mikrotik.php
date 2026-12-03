@@ -942,7 +942,7 @@ function process_host(int $host_id, $seed, $key): void {
 	global $config, $debug, $start, $forcerun;
 
 	exec_background(read_config_option('path_php_binary'),' -q ' .
-		$config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php' .
+		cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php') .
 		' --host-id=' . $host_id .
 		' --start=' . $start .
 		' --seed=' . $seed .
@@ -972,7 +972,7 @@ function process_graphs(): void {
 	global $config, $debug, $start, $forcerun;
 
 	exec_background(read_config_option('path_php_binary'),' -q ' .
-		$config['base_path'] . '/plugins/mikrotik/poller_graphs.php' .
+		cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_graphs.php') .
 		($forcerun ? ' --force' : '') .
 		($debug ? ' --debug' : ''));
 }

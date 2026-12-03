@@ -340,7 +340,7 @@ function add_host_dq_graphs(int $host_id, int $dq, string $field = '', string $r
 function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 	global $config;
 
-	$php_bin = read_config_option('path_php_binary');
+	$php_bin = cacti_escapeshellcmd(read_config_option('path_php_binary'));
 	$base    = $config['base_path'];
 
 	$name = db_fetch_cell_prepared('SELECT name
@@ -378,7 +378,7 @@ function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 
 		print "NOTE: Adding Graph: '$name' for Host: " . $host_id . PHP_EOL;
 
-		$command = "$php_bin -q $base/cli/add_graphs.php" .
+		$command = "$php_bin -q " . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
 			" --graph-template-id=$graph_template_id" .
 			' --graph-type=cg' .
 			' --host-id=' . $host_id;
@@ -406,7 +406,7 @@ function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 function add_summary_graphs(int $host_id, int $host_template): void {
 	global $config;
 
-	$php_bin = read_config_option('path_php_binary');
+	$php_bin = cacti_escapeshellcmd(read_config_option('path_php_binary'));
 	$base    = $config['base_path'];
 
 	$return_code = 0;
@@ -415,13 +415,13 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 		// add the host
 		debug('Adding Host');
 
-		$command = "$php_bin -q $base/cli/add_device.php --description='Summary Device' --ip=summary --template=$host_template --version=0 --avail=none";
+		$command = "$php_bin -q " . cacti_escapeshellarg($base . '/cli/add_device.php') . " --description='Summary Device' --ip=summary --template=$host_template --version=0 --avail=none";
 
 		execute_automation($command, 'Device Creation', 'Summary Device');
 	} else {
 		debug('Reindexing Host');
 
-		$command = "$php_bin -q $base/cli/poller_reindex_hosts.php -id=$host_id -qid=All";
+		$command = "$php_bin -q " . cacti_escapeshellarg($base . '/cli/poller_reindex_hosts.php') . " -id=$host_id -qid=All";
 
 		execute_automation($command, 'Device Re-Index', 'Summary Device');
 	}
@@ -472,7 +472,7 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 
 				print "NOTE: Adding item for Graph Template: '$name' for Host: '$host_id'" . PHP_EOL;
 
-				$command = "$php_bin -q $base/cli/add_graphs.php" .
+				$command = "$php_bin -q " . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
 					' --graph-template-id=' . $gt['graph_template_id'] .
 					' --graph-type=cg' .
 					' --host-id=' . $host_id;
@@ -521,7 +521,7 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 function mikrotik_dq_graphs(int $host_id, int $query_id, int $graph_template_id, int $query_type_id, string $field = '', string $regex = '', bool $include = true): void {
 	global $config, $php_bin, $path_grid;
 
-	$php_bin = read_config_option('path_php_binary');
+	$php_bin = cacti_escapeshellcmd(read_config_option('path_php_binary'));
 	$base    = $config['base_path'];
 
 	if ($field == '') {
@@ -574,10 +574,10 @@ function mikrotik_dq_graphs(int $host_id, int $query_id, int $graph_template_id,
 					continue;
 				}
 
-				$command = "$php_bin -q $base/cli/add_graphs.php" .
+				$command = "$php_bin -q " . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
 					" --graph-template-id=$graph_template_id --graph-type=ds" .
 					" --snmp-query-type-id=$query_type_id --host-id=" . $host_id .
-					" --snmp-query-id=$query_id --snmp-field=$field" .
+					" --snmp-query-id=$query_id --snmp-field=" . cacti_escapeshellarg($field) .
 					' --snmp-value=' . cacti_escapeshellarg($field_value);
 
 				execute_automation($command, 'Data Query Graph', $field_value);
