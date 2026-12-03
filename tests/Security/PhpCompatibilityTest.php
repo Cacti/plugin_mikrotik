@@ -165,3 +165,26 @@ it('does not use create_function() (removed in PHP 8.0)', function () use ($file
         }
 });
 
+it('does not use ${} string interpolation (deprecated in PHP 8.2)', function () use ($files) {
+        foreach ($files as $relativeFile) {
+                $lines = [];
+
+                foreach (token_get_all(plugin_test_read_source_file($relativeFile)) as $token) {
+                        if (is_array($token) && $token[0] === T_DOLLAR_OPEN_CURLY_BRACES) {
+                                $lines[] = $token[2];
+                        }
+                }
+
+                expect($lines)->toBe([], "{$relativeFile} uses \${} interpolation");
+        }
+});
+
+it('does not use the ereg, split or mysql_ functions (removed in PHP 7.0)', function () use ($files) {
+        foreach ($files as $relativeFile) {
+                $contents = plugin_test_read_source_file($relativeFile);
+
+                expect(preg_match('/(?<![\w>:$])(ereg|eregi|ereg_replace|eregi_replace|split|spliti|mysql_\w+)\s*\(/', $contents))->toBe(0,
+                        "{$relativeFile} calls a function removed in PHP 7.0"
+                );
+        }
+});

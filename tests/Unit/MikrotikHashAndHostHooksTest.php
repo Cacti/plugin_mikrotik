@@ -29,9 +29,11 @@ it('requires administrator opt-in before disabling API certificate verification'
 });
 
 it('looks up a graph template id by its hash', function () {
-	mikrotik_test_mock_db('db_fetch_cell', 'graph_templates', '42');
+	mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
+		return strpos($sql, 'graph_templates WHERE hash = ?') !== false && $params === array("abc'123");
+	}, '42');
 
-	expect(mikrotik_template_by_hash('abc123'))->toBe('42');
+	expect(mikrotik_template_by_hash("abc'123"))->toBe('42');
 });
 
 it('reports the ssl port unavailable when the hostname is empty', function () {
@@ -40,9 +42,11 @@ it('reports the ssl port unavailable when the hostname is empty', function () {
 });
 
 it('looks up a data query id by its hash', function () {
-	mikrotik_test_mock_db('db_fetch_cell', 'snmp_query', '7');
+	mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
+		return strpos($sql, 'snmp_query WHERE hash = ?') !== false && $params === array("abc'123");
+	}, '7');
 
-	expect(mikrotik_data_query_by_hash('abc123'))->toBe('7');
+	expect(mikrotik_data_query_by_hash("abc'123"))->toBe('7');
 });
 
 it('saves credentials only when the mikrotik_user field was submitted', function () {
@@ -101,6 +105,8 @@ it('deletes credentials for every host id passed', function () {
 	$data = mikrotik_host_delete(array(3, 4));
 
 	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
-	expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('WHERE host_id IN(3,4)');
+	expect($GLOBALS['__test_db_calls'][0]['fn'])->toBe('db_execute_prepared');
+	expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('WHERE host_id IN(?,?)');
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(3, 4));
 	expect($data)->toBe(array(3, 4));
 });
