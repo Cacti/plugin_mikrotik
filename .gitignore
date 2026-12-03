@@ -4,3 +4,5 @@ locales/LC_MESSAGES/*.mo
 .omc/
 locales/po/*.po
 coverage/
+
+/locales/po/.ar-SA.po.swp

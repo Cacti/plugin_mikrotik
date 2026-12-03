@@ -241,7 +241,6 @@ class RouterosAPI {
 		if (is_array($response)) {
 			$PARSED      = [];
 			$CURRENT     = null;
-			$singlevalue = null;
 
 			foreach ($response as $x) {
 				if (in_array($x, ['!fatal', '!re', '!trap'], true)) {
@@ -254,9 +253,6 @@ class RouterosAPI {
 					$MATCHES = [];
 
 					if (preg_match_all('/[^=]+/i', $x, $MATCHES)) {
-						if ($MATCHES[0][0] == 'ret') {
-							$singlevalue = $MATCHES[0][1];
-						}
 						$CURRENT[$MATCHES[0][0]] = ($MATCHES[0][1] ?? '');
 					}
 				}
@@ -267,10 +263,6 @@ class RouterosAPI {
 			}
 
 			return $PARSED;
-
-			if (empty($PARSED) && !is_null($singlevalue)) {
-				$PARSED = $singlevalue;
-			}
 		} else {
 			return [];
 		}
