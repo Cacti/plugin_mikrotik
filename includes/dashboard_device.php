@@ -656,7 +656,7 @@ function mikrotik_dash_body_users(int $host_id, int $user_type): string {
 		. '</tr></thead><tbody>';
 
 	foreach ($rows as $row) {
-		$html .= '<tr><td>' . html_escape((string) $row['name']) . ((int) $row['radius'] === 1 ? ' <span class="ccPill ccPill--none">' . __esc('RADIUS', 'mikrotik') . '</span>' : '') . '</td>'
+		$html .= '<tr><td>' . html_escape((string) $row['name']) . ((int) $row['radius'] === 1 ? ' ' . mikrotik_dash_pill(__('RADIUS', 'mikrotik'), '') : '') . '</td>'
 			. '<td>' . html_escape((string) $row['ip']) . '</td>'
 			. '<td>' . html_escape((string) $row['mac']) . '</td>'
 			. mikrotik_dash_num_td(mikrotik_dash_duration($row['connectTime']), (int) $row['connectTime'])

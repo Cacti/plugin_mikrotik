@@ -143,9 +143,58 @@ describe('layout persistence', function () {
 
 		$stored = json_decode($GLOBALS['__test_user_settings']['mikrotik_dash_layout'], true);
 
-		expect($stored['order'])->toBe(['status', 'overview', 'graph_1'])
+		expect($stored['order'])->toBe(['status', 'graph_1', 'overview'])
 			->and($stored['removed'])->toBe(['graph_2', 'graph_9']);
 	});
+
+	it('keeps an unavailable card in its saved position with its expanded state', function () {
+		$merged = mikrotik_dash_layout_merge(
+			['order' => ['status', 'overview'], 'expanded' => [], 'removed' => []],
+			['order' => ['overview', 'dhcp', 'status'], 'expanded' => ['dhcp' => true, 'overview' => true], 'removed' => []],
+			['overview', 'status']
+		);
+
+		expect($merged['order'])->toBe(['status', 'dhcp', 'overview'])
+			->and($merged['expanded'])->toBe(['dhcp' => true]);
+	});
+
+	it('drops only other scopes\' positions, never their removals, when the layout outgrows its setting', function () {
+		$others = array_map(function ($i) {
+			return 'graph_' . (100000 + $i);
+		}, range(1, 150));
+
+		$GLOBALS['__test_user_settings']['mikrotik_fleet_layout'] = json_encode(['order' => $others, 'expanded' => [], 'removed' => ['wireless']]);
+		test_set_request(['layout' => json_encode(['order' => ['overview'], 'expanded' => []])]);
+
+		expect(mikrotik_dash_layout_store('mikrotik_fleet_layout', ['overview', 'status']))->toBe('{"ok":true}');
+
+		$stored = json_decode($GLOBALS['__test_user_settings']['mikrotik_fleet_layout'], true);
+
+		expect($stored['order'])->toBe(['overview'])
+			->and($stored['removed'])->toBe(['status', 'wireless']);
+	});
+
+	it('refuses to save rather than forget removals that no longer fit', function () {
+		$removed = array_map(function ($i) {
+			return 'graph_' . (100000 + $i);
+		}, range(1, 150));
+
+		$GLOBALS['__test_user_settings']['mikrotik_dash_layout'] = json_encode(['order' => [], 'expanded' => [], 'removed' => $removed]);
+		test_set_request(['layout' => json_encode(['order' => ['overview'], 'expanded' => []])]);
+
+		expect(mikrotik_dash_layout_store('mikrotik_dash_layout', ['overview']))->toContain('too many cards');
+		expect(json_decode($GLOBALS['__test_user_settings']['mikrotik_dash_layout'], true)['removed'])->toBe($removed);
+	});
+});
+
+it('emits the plugin pill modifier the theme stylesheets colour', function () {
+	expect(mikrotik_dash_pill('Up', 'up'))->toContain('ccPill--up mikrotikDashPill mikrotikDashPill--up')
+		->and(mikrotik_dash_pill('Warn', 'recovering'))->toContain('mikrotikDashPill--warn')
+		->and(mikrotik_dash_pill('<b>', ''))->toContain('mikrotikDashPill--unknown">&lt;b&gt;</span>');
+
+	foreach (['classic', 'dark', 'deepness', 'midwinter', 'modern', 'paper-plane', 'paw', 'sunrise'] as $theme) {
+		expect(file_get_contents(dirname(__DIR__, 2) . '/css/' . $theme . '.css'))->toContain('.mikrotikDashPill--unknown');
+	}
 });
 
 it('parses the poller statistics summary', function () {

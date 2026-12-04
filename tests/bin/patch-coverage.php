@@ -177,6 +177,14 @@ $unmeasured_allowlist = [
 	// mikrotik_test_load_function(); their render output is asserted by the UI.
 	'mikrotik.php',
 	'mikrotik_users.php',
+	// Fleet/Device Dashboard render modules, loaded only by mikrotik.php's
+	// dashboard actions. Their pages and card endpoint are exercised end to end
+	// by MikrotikE2eTest through the built-in web server, a separate process
+	// Clover does not instrument; their pure helpers (formatting, sensors,
+	// layout persistence) are asserted by tests/Unit/DashboardTest.php.
+	'includes/dashboard_common.php',
+	'includes/dashboard_device.php',
+	'includes/dashboard_fleet.php',
 	// Vendored third-party RouterOS API client (Denis Basta et al.); a thin
 	// socket/SSL transport whose connect()/read()/write() only exercise live
 	// TCP/TLS to a device and cannot run in the isolated unit process.

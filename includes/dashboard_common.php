@@ -291,7 +291,10 @@ function mikrotik_dash_device_status($status, ?string $disabled): array {
  * @return string
  */
 function mikrotik_dash_pill(string $label, string $severity): string {
-	return '<span class="ccPill ccPill--' . mikrotik_dash_sev_class($severity) . '">' . html_escape($label) . '</span>';
+	$sev = mikrotik_dash_sev_class($severity);
+
+	// The plugin's own modifier carries the per-theme pill colours (css/<theme>.css).
+	return '<span class="ccPill ccPill--' . $sev . ' mikrotikDashPill mikrotikDashPill--' . ($sev === 'none' ? 'unknown' : $sev) . '">' . html_escape($label) . '</span>';
 }
 
 /**
@@ -745,24 +748,16 @@ function mikrotik_dash_layout_posted(array $available): array {
  * @return string A JSON status document.
  */
 function mikrotik_dash_layout_store(string $setting, array $available): string {
-	$layout   = mikrotik_dash_layout_posted($available);
-	$previous = json_decode((string) read_user_setting($setting, '', true), true);
-	$merged   = $layout;
+	$merged = mikrotik_dash_layout_merge(mikrotik_dash_layout_posted($available), json_decode((string) read_user_setting($setting, '', true), true), $available);
+	$value  = (string) json_encode($merged);
 
-	if (is_array($previous)) {
-		foreach (['order', 'removed'] as $list) {
-			foreach ((isset($previous[$list]) && is_array($previous[$list]) ? $previous[$list] : []) as $key) {
-				if (is_string($key) && !in_array($key, $available, true) && !in_array($key, $merged[$list], true)) {
-					$merged[$list][] = $key;
-				}
-			}
-		}
-	}
-
-	$value = (string) json_encode($merged);
-
+	// settings_user values are capped, so when the other scopes' cards no longer
+	// fit, forget only their positions and expanded state; their removals are
+	// always kept so a removed card never reappears.
 	if (strlen($value) > 2000) {
-		$value = (string) json_encode($layout);
+		$merged['order']    = array_values(array_intersect($merged['order'], $available));
+		$merged['expanded'] = array_intersect_key($merged['expanded'], array_flip($available));
+		$value              = (string) json_encode($merged);
 	}
 
 	if (strlen($value) > 2000) {
@@ -772,6 +767,59 @@ function mikrotik_dash_layout_store(string $setting, array $available): string {
 	set_user_setting($setting, $value);
 
 	return mikrotik_dash_json(['ok' => true]);
+}
+
+/**
+ * Merge a layout posted for one scope into the saved layout shared by every
+ * scope. The current scope's cards take, in their new order, the positions
+ * its cards held in the saved order, so cards of other scopes keep both their
+ * positions and their expanded state; extra current-scope cards are appended.
+ *
+ * @param array{order: string[], expanded: array<string, bool>, removed: string[]} $layout    The posted layout.
+ * @param mixed                                                                    $previous  The decoded saved layout.
+ * @param string[]                                                                 $available The current scope's card keys.
+ *
+ * @return array{order: string[], expanded: array<string, bool>, removed: string[]}
+ */
+function mikrotik_dash_layout_merge(array $layout, $previous, array $available): array {
+	if (!is_array($previous)) {
+		return $layout;
+	}
+
+	$list = function (string $name) use ($previous): array {
+		return array_values(array_filter(isset($previous[$name]) && is_array($previous[$name]) ? $previous[$name] : [], 'is_string'));
+	};
+
+	$order = [];
+	$next  = 0;
+
+	foreach (array_unique($list('order')) as $key) {
+		if (!in_array($key, $available, true)) {
+			$order[] = $key;
+		} elseif ($next < cacti_sizeof($layout['order'])) {
+			$order[] = $layout['order'][$next++];
+		}
+	}
+
+	$order = array_merge($order, array_slice($layout['order'], $next));
+
+	$expanded = $layout['expanded'];
+
+	foreach ((isset($previous['expanded']) && is_array($previous['expanded']) ? $previous['expanded'] : []) as $key => $on) {
+		if ($on && !in_array((string) $key, $available, true) && in_array((string) $key, $order, true)) {
+			$expanded[(string) $key] = true;
+		}
+	}
+
+	$removed = $layout['removed'];
+
+	foreach ($list('removed') as $key) {
+		if (!in_array($key, $available, true) && !in_array($key, $removed, true)) {
+			$removed[] = $key;
+		}
+	}
+
+	return ['order' => $order, 'expanded' => $expanded, 'removed' => $removed];
 }
 
 /**
