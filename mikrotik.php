@@ -32,6 +32,29 @@ if (isset_request_var('action') && get_request_var('action') == 'ajax_hosts') {
 	exit;
 }
 
+$mikrotik_dashboard_ajax = [
+	'fleet_card'        => 'mikrotik_fleet_card_ajax',
+	'fleet_layout'      => 'mikrotik_fleet_layout_save',
+	'dashboard_card'    => 'mikrotik_dash_card_ajax',
+	'dashboard_layout'  => 'mikrotik_dash_layout_save',
+];
+
+if (in_array(get_request_var('action'), ['fleet', 'dashboard', 'fleet_card', 'fleet_layout', 'fleet_refresh', 'dashboard_card', 'dashboard_layout', 'dashboard_refresh'], true)) {
+	include_once('./plugins/mikrotik/includes/dashboard_device.php');
+}
+
+if (isset($mikrotik_dashboard_ajax[get_request_var('action')])) {
+	header('Content-Type: application/json');
+	print $mikrotik_dashboard_ajax[get_request_var('action')]();
+	exit;
+}
+
+if (get_request_var('action') == 'fleet_refresh' || get_request_var('action') == 'dashboard_refresh') {
+	header('Content-Type: application/json');
+	print mikrotik_dash_refresh_save(get_request_var('action') == 'fleet_refresh' ? 'mikrotik_fleet_refresh' : 'mikrotik_dash_refresh');
+	exit;
+}
+
 if (strpos(get_request_var('action'), 'export') === false) {
 	general_header();
 	mikrotik_tabs();
@@ -47,6 +70,14 @@ $mikrotik_hrDeviceStatus = [
 ];
 
 switch(get_request_var('action')) {
+	case 'fleet':
+		mikrotik_fleet_dashboard();
+
+		break;
+	case 'dashboard':
+		mikrotik_device_dashboard();
+
+		break;
 	case 'devices':
 		mikrotik_devices();
 
@@ -261,7 +292,14 @@ function mikrotik_tabs(): void {
 	global $config;
 
 	// present a tabbed interface
+	$tabs['fleet']   = __('Fleet Dashboard', 'mikrotik');
 	$tabs['devices'] = __('Devices', 'mikrotik');
+
+	$dashboard_device = (int) read_user_setting('mikrotik_dash_device', 0);
+
+	if (get_request_var('action') == 'dashboard' || ($dashboard_device > 0 && db_fetch_cell_prepared('SELECT COUNT(*) FROM plugin_mikrotik_system WHERE host_id = ?', [$dashboard_device]))) {
+		$tabs['dashboard'] = __('Device Dashboard', 'mikrotik');
+	}
 
 	if (mikrotik_users_exist()) {
 		$tabs['users'] = __('Users', 'mikrotik');
@@ -2202,7 +2240,8 @@ function mikrotik_devices(): void {
 
 			print "<td class='nowrap left'>";
 
-			// print "<a class='padding:1px;' href='" . htmlspecialchars("$url?action=dashboard&reset=1&device=" . $row["host_id"]) . "'><img src='$dashboard' title='View Dashboard'></a>";
+			print "<a class='pic' href='" . html_escape("$url?action=dashboard&device=" . $row['host_id']) . "'><i class='fas fa-tachometer-alt' style='padding:3px;color:#3c9a5f;' title='" . __esc('Open Device Dashboard', 'mikrotik') . "'></i></a>";
+
 			if ($row['users'] > 0) {
 				print "<a class='pic' href='" . htmlspecialchars("$url?action=users&reset=1&device=" . $row['host_id']) . "'><i class='fas fa-users' style='color:lightblue;' title='" . __esc('View Users', 'mikrotik') . "'></i></a>";
 			} elseif (read_config_option('mikrotik_users_freq') != '-1') {

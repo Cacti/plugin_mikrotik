@@ -592,4 +592,44 @@ describe('web requests', function () {
 		expect($page['body'])->toContain(htmlspecialchars($name, ENT_QUOTES))
 			->and($page['body'])->toContain('graph_list=' . $graph);
 	});
+
+	it('renders the Fleet and Device Dashboards and links each device to its dashboard', function () {
+		$state  = mikrotik_e2e_state();
+		$client = new MikrotikE2eClient(mikrotik_e2e_config()['base']);
+
+		expect($client->login(mikrotik_e2e_admin(), MIKROTIK_E2E_PASS))->toBeTrue();
+
+		$devices = $client->request('GET', '/plugins/mikrotik/mikrotik.php?action=devices&clear=1');
+
+		expect($devices['status'])->toBe(200);
+		expect($devices['body'])->toContain('action=dashboard&amp;device=' . $state['host_id']);
+
+		$fleet = $client->request('GET', '/plugins/mikrotik/mikrotik.php?action=fleet&site=-1');
+
+		expect($fleet['status'])->toBe(200);
+		expect($fleet['body'])->toContain('id="mikrotik_dashboard"')
+			->and($fleet['body'])->toContain('data-card="overview"')
+			->and($fleet['body'])->toContain('data-card="devices"')
+			->and($fleet['body'])->not->toContain('SQL Backtrace');
+
+		$device = $client->request('GET', '/plugins/mikrotik/mikrotik.php?action=dashboard&device=' . $state['host_id']);
+
+		expect($device['status'])->toBe(200);
+		expect($device['body'])->toContain('data-scope="' . $state['host_id'] . '"')
+			->and($device['body'])->toContain('data-card="identity"')
+			->and($device['body'])->toContain('data-card="polling"')
+			->and($device['body'])->not->toContain('SQL Backtrace');
+
+		preg_match('/csrfMagicToken\s*=\s*"([^"]+)"/', $device['body'], $token);
+
+		$card = $client->request('POST', '/plugins/mikrotik/mikrotik.php', [
+			'action'       => 'dashboard_card',
+			'card'         => 'identity',
+			'device'       => $state['host_id'],
+			'__csrf_magic' => $token[1] ?? '',
+		]);
+
+		expect(json_decode($card['body'], true)['card'] ?? null)->toBe('identity');
+		expect(preg_match('/FATAL:|ERROR:|WARNING:|SQL Backtrace/', mikrotik_e2e_log()))->toBe(0, mikrotik_e2e_log());
+	});
 });
