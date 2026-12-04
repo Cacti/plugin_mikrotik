@@ -259,14 +259,15 @@ if (!function_exists('html_escape')) {
 	}
 }
 
+// Variadic like Cacti's own __()/__esc(): sprintf arguments, then the text domain.
 if (!function_exists('__')) {
-	function __($text, $domain = '') {
+	function __($text, ...$args) {
 		return $text;
 	}
 }
 
 if (!function_exists('__esc')) {
-	function __esc($text, $domain = '') {
+	function __esc($text, ...$args) {
 		return htmlspecialchars((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	}
 }
