@@ -1,5 +1,6 @@
 
 --- develop ---
+* issue: Right-justify the Unit column on the Health tab
 * issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
 
 Documentation update (unreleased): Refresh README release/source compatibility,

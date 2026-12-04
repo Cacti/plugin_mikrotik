@@ -3261,7 +3261,7 @@ function mikrotik_health(): void {
 		'description' => ['display' => __('Device', 'mikrotik'),    'sort' => 'ASC',  'align' => 'left'],
 		'name'        => ['display' => __('Sensor', 'mikrotik'),    'sort' => 'ASC',  'align' => 'left'],
 		'value'       => ['display' => __('Value', 'mikrotik'),     'sort' => 'DESC', 'align' => 'right'],
-		'unit'        => ['display' => __('Unit', 'mikrotik'),      'sort' => 'ASC',  'align' => 'left'],
+		'unit'        => ['display' => __('Unit', 'mikrotik'),      'sort' => 'ASC',  'align' => 'right'],
 		'last_seen'   => ['display' => __('Last Seen', 'mikrotik'), 'sort' => 'ASC',  'align' => 'right']
 	];
 
@@ -3286,7 +3286,7 @@ function mikrotik_health(): void {
 			print "<td class='left nowrap'>" . $host_url . '</td>';
 			print "<td class='left'>" . filter_value($row['name'], get_request_var('filter')) . '</td>';
 			print "<td class='right'>" . html_escape($row['value']) . '</td>';
-			print "<td class='left'>" . html_escape($row['unit']) . '</td>';
+			print "<td class='right'>" . html_escape($row['unit']) . '</td>';
 			print "<td class='right'>" . html_escape($row['last_seen']) . '</td>';
 
 			form_end_row();
