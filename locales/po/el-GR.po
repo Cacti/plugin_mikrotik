@@ -4,19 +4,1222 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-11-12 15:08-0500\nPO-Revision-Date: 2026-11-26 05:53+0000\nLast-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\nLanguage-Team: Greek <https://translate.cacti.net/projects/cacti/mikrotik/el/>\nLanguage: el-GR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-03 21:49-0500\n"
+"PO-Revision-Date: 2026-11-26 05:53+0000\n"
+"Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
+"Language-Team: Greek <https://translate.cacti.net/projects/cacti/mikrotik/el/>\n"
+"Language: el-GR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "N/A"
+msgstr "Μη Εφαρμόσιμο"
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dd %dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dm %ds"
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Up"
+msgstr "Πάνω"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Recovering"
+msgstr "αναληπτικό"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Down"
+msgstr "Πεσμένος"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Unknown"
+msgstr "Άγνωστο"
+
+#: includes/dashboard_common.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Refresh"
+msgstr "Ανανέωση"
+
+#: includes/dashboard_common.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "now %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "min %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "avg %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "max %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Average"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Open Device Dashboard"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "This dashboard has too many cards to save its layout."
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d Λεπτό"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%s Seconds"
+msgid "30 Seconds"
+msgstr "%s δευτερόλεπτα"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 Minutes"
+msgstr "%d λεπτά"
+
+#: includes/dashboard_common.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add card"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add a card…"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "Ανανέωση"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php
+msgid "OK"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Failed"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Auto Discovery Settings"
+msgid "Auto Discovery"
+msgstr "Ρυθμίσεις αυτόματης ανακάλυψης"
+
+#: includes/dashboard_common.php includes/dashboard_device.php setup.php
+msgid "Storage"
+msgstr "Αποθήκη"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processor"
+msgstr "Διαδικασίες"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Interfaces"
+msgstr "Διεπαφές"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Simple Queues / PPPoE"
+msgstr "Απλές ουρές"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queue Trees"
+msgstr "Δέντρα ουρών"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+#, fuzzy
+msgid "HotSpot Users"
+msgstr "Hot Spots"
+
+#: includes/dashboard_common.php includes/dashboard_device.php mikrotik.php
+msgid "Wireless Registrations"
+msgstr "Ασύρματες εγγραφές"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Address Lists"
+msgid "DNS / DHCP / Address Lists"
+msgstr "Λίστες διευθύνσεων"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device Graph Automation"
+msgid "Device Information"
+msgstr "Αυτοματοποίηση γραφημάτων συσκευής"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "CPUs"
+msgid "CPU"
+msgstr "CPUs"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Memory"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Used Disk"
+msgid "Disk"
+msgstr "Χρησιμοποιημένος δίσκος"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensor"
+msgstr "Αισθητήρες υγείας"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processors"
+msgstr "Διαδικασίες"
+
+#: includes/dashboard_device.php
+msgid "Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "DHCP Addresses"
+msgstr "IP Address"
+
+#: includes/dashboard_device.php
+msgid "DHCP Leases"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Clients"
+msgid "PPPoE Clients"
+msgstr "Πελάτες"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
+msgid "Simple Queues"
+msgstr "Απλές ουρές"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Wireless Aps"
+msgid "Wireless"
+msgstr "Ασύρματα σημεία πρόσβασης (APs)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperatures"
+msgstr "Πρότυπο"
+
+#: includes/dashboard_device.php
+msgid "Power"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Fans"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "Polling Status"
+msgstr "Κατάσταση"
+
+#: includes/dashboard_device.php
+msgid "No information has been collected for this device yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (%s available)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (upgrade to %s pending)"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Device"
+msgstr "Συσκευή"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Hostname"
+msgstr "Νέο όνομα φιλοξενίας"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Site"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "User Name"
+msgid "System Name"
+msgstr "Όνομα Χρήστη"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Description"
+msgstr "Περιγραφή"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RouterBOOT Firmware"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Serial Number"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Software ID"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "CPUs"
+msgstr "CPUs"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Frequency"
+msgid "CPU Frequency"
+msgstr "Συχνότητα"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Uptime(d:h:m)"
+msgid "Uptime"
+msgstr "Χρόνος λειτουργίας (η:ω:λ)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Actions"
+msgid "Location"
+msgstr "Ενέργειες"
+
+#: includes/dashboard_device.php
+msgid "Contact"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "This device reports no temperatures."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "The device is not reachable."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "cores %s – %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No processor readings have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "Core %d"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No storage has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Size"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used"
+msgstr "Χρησιμοποιημένη μνήμη"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used %"
+msgstr "Χρησιμοποιημένη μνήμη"
+
+#: includes/dashboard_device.php
+msgid "No interfaces have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Inbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Outbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Received"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Sent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Drops"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Summed across every interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Interfaces"
+msgid "Interface"
+msgstr "Διεπαφές"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "In"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Qs Out"
+msgid "Out"
+msgstr "Εξερχόμενες ουρές"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Errors"
+msgstr "Σφάλματα Rx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Errors"
+msgstr "Σφάλματα Tx"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Last Seen"
+msgstr "Τελευταία Σύνδεση"
+
+#: includes/dashboard_device.php
+msgid "No DHCP leases have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Type"
+msgstr "Τύπος"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Address"
+msgstr "Διεύθυνση"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "MAC Address"
+msgstr "Διεύθυνση MAC"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Server"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+#: mikrotik_users.php
+msgid "Status"
+msgstr "Κατάσταση"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Expired"
+msgid "Expires"
+msgstr "Έληξε"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Blocked"
+msgstr "Αποκλεισμένοι"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Dynamic"
+msgstr "Δυναμικό"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Static"
+msgstr "Στατικό"
+
+#: includes/dashboard_device.php setup.php
+msgid "Never"
+msgstr "Ποτέ"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "No HotSpot users are connected."
+msgstr "Συχνότητα χρηστών HotSpot"
+
+#: includes/dashboard_device.php
+msgid "No PPPoE clients are connected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Clients"
+msgstr "Χρόνος σύνδεσης"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Users"
+msgstr "Χρόνος σύνδεσης"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "User"
+msgstr "Χρήστης"
+
+#: includes/dashboard_device.php
+msgid "Caller / MAC"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RADIUS"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "No Simple Queues Found"
+msgid "No Simple Queues have been collected yet."
+msgstr "Δεν βρέθηκαν απλές ουρές"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queues"
+msgid "Queue"
+msgstr "Ουρές"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Target"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No Queue Trees have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queue Trees"
+msgid "Queue Tree"
+msgstr "Δέντρα ουρών"
+
+#: includes/dashboard_device.php
+msgid "Parent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Flow"
+msgstr "Ροή"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Tx Rate"
+msgid "Rate"
+msgstr "Ρυθμός Tx"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Packets"
+msgid "Packets/s"
+msgstr "Πακέτα Rx"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Total Bytes"
+msgstr "Συνολικά Bytes"
+
+#: includes/dashboard_device.php
+msgid "No wireless data has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Access Point Frequency"
+msgid "Access Points"
+msgstr "Συχνότητα σημείου πρόσβασης"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "SSID"
+msgstr "SSID"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Band"
+msgstr "Ζώνη"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Frequency"
+msgstr "Συχνότητα"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Clients"
+msgstr "Πελάτες"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Noise Floor"
+msgstr "Κατώφλι θορύβου"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "CCQ"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Registrations"
+msgstr "Εγγραφές"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Clients"
+msgid "Client"
+msgstr "Πελάτες"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Signal (dBm)"
+msgid "Signal"
+msgstr "Σήμα (dBm)"
+
+#: includes/dashboard_device.php
+msgid "SNR"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Rate"
+msgstr "Ρυθμός Tx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Rate"
+msgstr "Ρυθμός Rx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Running"
+msgstr "Τρέχουσες"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Stop"
+msgid "Stopped"
+msgstr "Διακοπή"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Active"
+msgid "Active Fan"
+msgstr "Ενεργό"
+
+#: includes/dashboard_device.php
+msgid "This device reports no readings in this category."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled globally"
+msgstr "Απενεργοποιημένο"
+
+#: includes/dashboard_device.php
+msgid "Configured"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Configured (SSL)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "MikroTik Credentials"
+msgid "No credentials"
+msgstr "Διαπιστευτήρια MikroTik"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Status"
+msgid "Cacti Status"
+msgstr "Κατάσταση"
+
+#: includes/dashboard_device.php
+msgid "Availability"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Response"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Avg Response"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "SNMP Version"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS API"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Failed Polls"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Last Failure"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Recovery"
+msgstr "Τελευταία Σύνδεση"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Errors"
+msgid "Last Error"
+msgstr "Σφάλματα Rx"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device Clock"
+msgstr "Συσκευή"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Health Sensors"
+msgstr "Αισθητήρες υγείας"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php setup.php
+msgid "Users"
+msgstr "Χρήστες"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "DNS Cache"
+msgstr "Προσωρινή μνήμη DNS"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Address Lists"
+msgstr "Λίστες διευθύνσεων"
+
+#: includes/dashboard_device.php
+msgid "Data Freshness"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Data"
+msgstr "Δεδομένα"
+
+#: includes/dashboard_device.php
+msgid "Items"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Last Updated"
+msgstr "Τελευταία ενημέρωση"
+
+#: includes/dashboard_device.php
+msgid "This graph is no longer available."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device graph"
+msgstr "Συσκευή"
+
+#: includes/dashboard_device.php
+msgid "No device selected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown card."
+msgstr "Άγνωστο"
+
+#: includes/dashboard_device.php mikrotik.php setup.php
+#, fuzzy
+#| msgid "Devices"
+msgid "Device Dashboard"
+msgstr "Συσκευές"
+
+#: includes/dashboard_device.php
+msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by clicking the device's dashboard glyph. The Device Dashboard remembers the last device you opened."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "All Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Site"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Overview"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Status Distribution"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Resources"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Gauges"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "Busiest Interfaces"
+msgstr "Προβολή διεπαφών"
+
+#: includes/dashboard_fleet.php
+msgid "DHCP Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Temperatures"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Power Supplies"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Fans"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Versions"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Devices"
+msgstr "Συσκευές"
+
+#: includes/dashboard_fleet.php
+msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Average availability %s, average response %s."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No reachable devices are reporting resources yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Disk Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Memory Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Across %s reachable devices, from the latest poll."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg CPU"
+msgstr "Μ.Ο. Εισόδου"
+
+#: includes/dashboard_fleet.php
+msgid "Avg Disk"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Avg Memory"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "min %s · max %s"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total In"
+msgid "Total"
+msgstr "Σύνολο εισερχομένων"
+
+#: includes/dashboard_fleet.php
+msgid "Summed across every monitored interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No DHCP leases have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "Total Addresses"
+msgstr "IP Address"
+
+#: includes/dashboard_fleet.php mikrotik.php mikrotik_users.php
+msgid "Active"
+msgstr "Ενεργό"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Blocked / Disabled"
+msgstr "Απενεργοποιημένο"
+
+#: includes/dashboard_fleet.php
+msgid "Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Type"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Activity"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik_users.php
+msgid "Inactive"
+msgstr "Ανενεργό"
+
+#: includes/dashboard_fleet.php
+msgid "No HotSpot users are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No PPPoE clients are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Busiest Sessions"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No sessions are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Simple Queues have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queues"
+msgstr "Ουρές"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Busiest Queues"
+msgstr "Απλές ουρές"
+
+#: includes/dashboard_fleet.php
+msgid "No queues are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Throughput"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "Busiest Queue Trees"
+msgstr "Προβολή δέντρων ουράς (Queue Trees)"
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg Signal"
+msgstr "Μ.Ο. Εισόδου"
+
+#: includes/dashboard_fleet.php
+msgid "Weakest Signal"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg SNR"
+msgstr "Μ.Ο. Εισόδου"
+
+#: includes/dashboard_fleet.php
+msgid "PSUs OK"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "PSUs Failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total Mem"
+msgid "Total Power"
+msgstr "Συνολική μνήμη"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s: %s has failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fans Reporting"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensors"
+msgstr "Αισθητήρες υγείας"
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Sensor"
+msgstr "Αισθητήρας"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperature"
+msgstr "Πρότυπο"
+
+#: includes/dashboard_fleet.php
+msgid "No health readings are available for this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Latest RouterOS"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Current"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterBOOT Upgrades"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Version"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Scheduled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Not Run Yet"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Overdue"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Enabled"
+msgstr "Ενεργοποιημένος Poller"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Poller"
+msgstr "Ενεργοποιημένος Poller"
+
+#: includes/dashboard_fleet.php
+msgid "Last Run Time"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Hosts Polled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Maximum Concurrent Collectors"
+msgid "Max Collectors"
+msgstr "Μέγιστος αριθμός ταυτόχρονων συλλεκτών"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Running"
+msgid "Running Now"
+msgstr "Τρέχουσες"
+
+#: includes/dashboard_fleet.php
+msgid "Slowest Response"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Collector"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Run"
+msgstr "Τελευταία Σύνδεση"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "State"
+msgstr "Κατάσταση"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "DHCP"
+msgstr "DHCP"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "PPPoe"
+msgid "PPPoE"
+msgstr "PPPoe"
 
 #: mikrotik.php
 msgid "Present"
 msgstr "Παρόν"
-
-#: mikrotik.php
-msgid "Unknown"
-msgstr "Άγνωστο"
-
-#: mikrotik.php
-msgid "Running"
-msgstr "Τρέχουσες"
 
 #: mikrotik.php
 msgid "Warning"
@@ -26,49 +1229,13 @@ msgstr "Προσοχή"
 msgid "Testing"
 msgstr "Δοκιμή"
 
-#: mikrotik.php
-msgid "Down"
-msgstr "Πεσμένος"
-
 #: mikrotik.php setup.php
-msgid "Devices"
-msgstr "Συσκευές"
-
-#: mikrotik.php mikrotik_users.php setup.php
-msgid "Users"
-msgstr "Χρήστες"
-
-#: mikrotik.php
-msgid "Queues"
-msgstr "Ουρές"
-
-#: mikrotik.php
-msgid "Queue Trees"
-msgstr "Δέντρα ουρών"
-
-#: mikrotik.php setup.php
-msgid "Interfaces"
-msgstr "Διεπαφές"
-
-#: mikrotik.php
-msgid "DHCP"
-msgstr "DHCP"
-
-#: mikrotik.php
-msgid "DNS Cache"
-msgstr "Προσωρινή μνήμη DNS"
-
-#: mikrotik.php
-msgid "Address Lists"
-msgstr "Λίστες διευθύνσεων"
+msgid "Fleet Dashboard"
+msgstr ""
 
 #: mikrotik.php setup.php
 msgid "Wireless Aps"
 msgstr "Ασύρματα σημεία πρόσβασης (APs)"
-
-#: mikrotik.php
-msgid "Wireless Registrations"
-msgstr "Ασύρματες εγγραφές"
 
 #: mikrotik.php setup.php
 msgid "Health"
@@ -86,10 +1253,6 @@ msgstr "Στατιστικά διεπαφής"
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: mikrotik.php
-msgid "Device"
-msgstr "Συσκευή"
-
 #: mikrotik.php mikrotik_users.php
 msgid "All"
 msgstr "Όλα"
@@ -97,10 +1260,6 @@ msgstr "Όλα"
 #: mikrotik.php mikrotik_users.php
 msgid "Default"
 msgstr "Προεπιλογή"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Active"
-msgstr "Ενεργό"
 
 #: mikrotik.php
 msgid "Since Reset"
@@ -117,10 +1276,6 @@ msgstr "Καθαρισμός"
 #: mikrotik.php setup.php
 msgid "Actions"
 msgstr "Ενέργειες"
-
-#: mikrotik.php
-msgid "Hostname"
-msgstr "Νέο όνομα φιλοξενίας"
 
 #: mikrotik.php
 msgid "Name"
@@ -141,18 +1296,6 @@ msgstr "Πακέτα Rx"
 #: mikrotik.php
 msgid "Tx Packets"
 msgstr "Πακέτα Tx"
-
-#: mikrotik.php
-msgid "Rx Errors"
-msgstr "Σφάλματα Rx"
-
-#: mikrotik.php
-msgid "Tx Errors"
-msgstr "Σφάλματα Tx"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Last Seen"
-msgstr "Τελευταία Σύνδεση"
 
 #: mikrotik.php
 msgid "Edit Device"
@@ -219,20 +1362,12 @@ msgid "Trees"
 msgstr "Δέντρα"
 
 #: mikrotik.php
-msgid "Flow"
-msgstr "Ροή"
-
-#: mikrotik.php
 msgid "Cur Bytes"
 msgstr "Τρέχοντα Bytes"
 
 #: mikrotik.php
 msgid "Cur Packets"
 msgstr "Τρέχοντα πακέτα"
-
-#: mikrotik.php
-msgid "Total Bytes"
-msgstr "Συνολικά Bytes"
 
 #: mikrotik.php
 msgid "Total Packets"
@@ -251,40 +1386,12 @@ msgid "Aps"
 msgstr "Σημεία πρόσβασης (APs)"
 
 #: mikrotik.php
-msgid "SSID"
-msgstr "SSID"
-
-#: mikrotik.php
 msgid "BSSID"
 msgstr "BSSID"
 
 #: mikrotik.php
-msgid "Tx Rate"
-msgstr "Ρυθμός Tx"
-
-#: mikrotik.php
-msgid "Rx Rate"
-msgstr "Ρυθμός Rx"
-
-#: mikrotik.php
-msgid "Clients"
-msgstr "Πελάτες"
-
-#: mikrotik.php
 msgid "Auth Clients"
 msgstr "Πελάτες ταυτοποίησης"
-
-#: mikrotik.php
-msgid "Frequency"
-msgstr "Συχνότητα"
-
-#: mikrotik.php
-msgid "Band"
-msgstr "Ζώνη"
-
-#: mikrotik.php
-msgid "Noise Floor"
-msgstr "Κατώφλι θορύβου"
 
 #: mikrotik.php
 msgid "Tx CQQ"
@@ -293,10 +1400,6 @@ msgstr "Tx CQQ"
 #: mikrotik.php
 msgid "User Statistics"
 msgstr "Στατιστικά χρήστη"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Type"
-msgstr "Τύπος"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Hotspot"
@@ -309,10 +1412,6 @@ msgstr "PPPoe"
 #: mikrotik.php
 msgid "Active Users"
 msgstr "Ενεργοί Χρήστες"
-
-#: mikrotik.php
-msgid "User"
-msgstr "Χρήστης"
 
 #: mikrotik.php
 msgid "IP Address"
@@ -350,10 +1449,6 @@ msgstr "Σύνολο εισερχομένων"
 msgid "Total Out"
 msgstr "Σύνολο εξερχομένων"
 
-#: mikrotik.php
-msgid "N/A"
-msgstr "Μη Εφαρμόσιμο"
-
 #: mikrotik.php mikrotik_users.php
 msgid "No Users Found"
 msgstr "Δεν βρέθηκαν χρήστες"
@@ -376,26 +1471,6 @@ msgstr "Φίλτρο συσκευής (Η τελευταία έκδοση MikroT
 msgid "ChangeLog"
 msgstr "Αρχείο αλλαγών"
 
-#: mikrotik.php mikrotik_users.php
-msgid "Status"
-msgstr "Κατάσταση"
-
-#: mikrotik.php
-msgid "Recovering"
-msgstr "αναληπτικό"
-
-#: mikrotik.php
-msgid "Up"
-msgstr "Πάνω"
-
-#: mikrotik.php setup.php
-msgid "Disabled"
-msgstr "Απενεργοποιημένο"
-
-#: mikrotik.php
-msgid "Description"
-msgstr "Περιγραφή"
-
 #: mikrotik.php
 msgid "FW Ver"
 msgstr "Έκδοση FW"
@@ -411,10 +1486,6 @@ msgstr "Χρόνος λειτουργίας (η:ω:λ)"
 #: mikrotik.php
 msgid "CPU %%%"
 msgstr "CPU %%%"
-
-#: mikrotik.php
-msgid "CPUs"
-msgstr "CPUs"
 
 #: mikrotik.php
 msgid "Processes"
@@ -575,10 +1646,6 @@ msgid "Shift Time Forward"
 msgstr "Μετατόπιση χρόνου προς τα εμπρός"
 
 #: mikrotik.php
-msgid "Refresh"
-msgstr "Ανανέωση"
-
-#: mikrotik.php
 msgid "Refresh selected time span"
 msgstr "Ανανέωση επιλεγμένου χρονικού διαστήματος"
 
@@ -607,16 +1674,8 @@ msgid "Graph Preview Filters"
 msgstr "Φίλτρα προεπισκόπησης γραφήματος"
 
 #: mikrotik.php
-msgid "Health Sensors"
-msgstr "Αισθητήρες υγείας"
-
-#: mikrotik.php
 msgid "Sensors"
 msgstr "Αισθητήρες"
-
-#: mikrotik.php
-msgid "Sensor"
-msgstr "Αισθητήρας"
 
 #: mikrotik.php
 msgid "Value"
@@ -635,16 +1694,8 @@ msgid "Wireless Registration Stats"
 msgstr "Στατιστικά ασύρματων εγγραφών"
 
 #: mikrotik.php
-msgid "Registrations"
-msgstr "Εγγραφές"
-
-#: mikrotik.php
 msgid "Client Name"
 msgstr "Επωνυμία"
-
-#: mikrotik.php
-msgid "MAC Address"
-msgstr "Διεύθυνση MAC"
 
 #: mikrotik.php
 msgid "Signal (dBm)"
@@ -667,25 +1718,9 @@ msgid "Expires in"
 msgstr "Λήγει σε"
 
 #: mikrotik.php
-msgid "Blocked"
-msgstr "Αποκλεισμένοι"
-
-#: mikrotik.php
-msgid "Last Updated"
-msgstr "Τελευταία ενημέρωση"
-
-#: mikrotik.php
 #, php-format
 msgid "%s Seconds"
 msgstr "%s δευτερόλεπτα"
-
-#: mikrotik.php
-msgid "Dynamic"
-msgstr "Δυναμικό"
-
-#: mikrotik.php
-msgid "Static"
-msgstr "Στατικό"
 
 #: mikrotik.php
 msgid "No DHCP Entries Found"
@@ -704,10 +1739,6 @@ msgid "Export"
 msgstr "Εξαγωγή"
 
 #: mikrotik.php
-msgid "Data"
-msgstr "Δεδομένα"
-
-#: mikrotik.php
 msgid "TTL"
 msgstr "TTL"
 
@@ -718,10 +1749,6 @@ msgstr "Δεν βρέθηκαν καταχωρήσεις DNS"
 #: mikrotik.php
 msgid "List"
 msgstr "Λίστα"
-
-#: mikrotik.php
-msgid "Address"
-msgstr "Διεύθυνση"
 
 #: mikrotik.php
 msgid "Timeout"
@@ -764,10 +1791,6 @@ msgid "MikroTik Users"
 msgstr "Χρήστες MikroTik"
 
 #: mikrotik_users.php
-msgid "Inactive"
-msgstr "Ανενεργό"
-
-#: mikrotik_users.php
 msgid "User Name"
 msgstr "Όνομα Χρήστη"
 
@@ -792,12 +1815,12 @@ msgid "General Settings"
 msgstr "Γενικές Ρυθμίσεις"
 
 #: setup.php
-msgid "Poller Enabled"
-msgstr "Ενεργοποιημένος Poller"
-
-#: setup.php
 msgid "Check this box, if you want MikroTik polling to be enabled.  Otherwise, the poller will not function."
 msgstr "Επιλέξτε αυτό το πλαίσιο εάν θέλετε να είναι ενεργοποιημένη η συλλογή δεδομένων MikroTik. Διαφορετικά, ο Poller δεν θα λειτουργήσει."
+
+#: setup.php
+msgid "Poller Enabled"
+msgstr "Ενεργοποιημένος Poller"
 
 #: setup.php
 msgid "API Polling Enabled"
@@ -806,6 +1829,14 @@ msgstr "Ενεργοποιημένο API Polling"
 #: setup.php
 msgid "Check this box, if you want Cacti to poll various settings using the MikroTik API.  If for some reason you don't have access to the MikroTik API, uncheck this option."
 msgstr "Επιλέξτε αυτό το πλαίσιο εάν θέλετε το Cacti να συλλέγει διάφορες ρυθμίσεις χρησιμοποιώντας το MikroTik API. Εάν για κάποιο λόγο δεν έχετε πρόσβαση στο MikroTik API, αποεπιλέξτε αυτήν την επιλογή."
+
+#: setup.php
+msgid "Allow Unverified API TLS Certificates"
+msgstr "Αποδοχή μη επαληθευμένων πιστοποιητικών TLS API"
+
+#: setup.php
+msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
+msgstr "Απενεργοποίηση επαλήθευσης πιστοποιητικού και ονόματος κεντρικού υπολογιστή για συνδέσεις RouterOS API. Αυτό μπορεί να εκθέσει τα διαπιστευτήρια API σε μια συσκευή που προσποιείται ταυτότητα. Αφήστε το αποεπιλεγμένο και εγκαταστήστε αξιόπιστα πιστοποιητικά συσκευών όποτε είναι δυνατό."
 
 #: setup.php
 msgid "Automatically Discover Cacti Devices"
@@ -882,12 +1913,12 @@ msgid "How long would you like to retain Address List history?"
 msgstr "Πόσο χρόνο θέλετε να διατηρείται το ιστορικό της λίστας διευθύνσεων;"
 
 #: setup.php
-msgid "Wireless Registration Retention"
-msgstr "Διατήρηση ασύρματων εγγραφών"
-
-#: setup.php
 msgid "How long would you like to retain Wireless Registrations that are no longer seen?  When a registration is removed, its Graphs and Data Sources are removed as well."
 msgstr "Πόσο καιρό θέλετε να διατηρούνται οι ασύρματες εγγραφές που δεν είναι πλέον ορατές; Όταν αφαιρείται μια εγγραφή, αφαιρούνται επίσης τα γραφήματα και οι πηγές δεδομένων της."
+
+#: setup.php
+msgid "Wireless Registration Retention"
+msgstr "Διατήρηση ασύρματων εγγραφών"
 
 #: setup.php
 msgid "Device Graph Automation"
@@ -900,10 +1931,6 @@ msgstr "Αυτόματη προσθήκη νέων γραφημάτων"
 #: setup.php
 msgid "How often do you want to check for new objects to graph?"
 msgstr "Πόσο συχνά θέλετε να γίνεται έλεγχος για νέα αντικείμενα προς δημιουργία γραφήματος;"
-
-#: setup.php
-msgid "Never"
-msgstr "Ποτέ"
 
 #: setup.php
 #, php-format
@@ -951,28 +1978,28 @@ msgid "Device Collection Frequencies"
 msgstr "Συχνότητες συλλογής συσκευών"
 
 #: setup.php
-msgid "Storage Frequency"
-msgstr "Συχνότητα αποθήκευσης"
-
-#: setup.php
 msgid "How often do you want to scan Storage Statistics?"
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των στατιστικών αποθήκευσης;"
 
 #: setup.php
-msgid "Processor Frequency"
-msgstr "Συχνότητα επεξεργαστή"
+msgid "Storage Frequency"
+msgstr "Συχνότητα αποθήκευσης"
 
 #: setup.php
 msgid "How often do you want to scan Device Processor Statistics?"
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των στατιστικών επεξεργαστή συσκευών;"
 
 #: setup.php
-msgid "Interfaces Frequency"
-msgstr "Συχνότητα διεπαφών"
+msgid "Processor Frequency"
+msgstr "Συχνότητα επεξεργαστή"
 
 #: setup.php
 msgid "How often do you want to scan the Interfaces?"
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των διεπαφών;"
+
+#: setup.php
+msgid "Interfaces Frequency"
+msgstr "Συχνότητα διεπαφών"
 
 #: setup.php
 msgid "DNS/DHCP/List Frequency"
@@ -987,20 +2014,20 @@ msgid "Queue/Tree Collection Frequencies"
 msgstr "Συχνότητες συλλογής ουρών/δέντρων"
 
 #: setup.php
-msgid "Simple Queue/PPPoe Frequency"
-msgstr "Συχνότητα απλής ουράς/PPPoe"
-
-#: setup.php
 msgid "How often do you want to scan Simple Queue Statistics?  Select <b>Disabled</b> to remove this feature."
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των στατιστικών Simple Queue; Επιλέξτε <b>Απενεργοποιημένο</b> για να καταργήσετε αυτή τη λειτουργία."
 
 #: setup.php
-msgid "Queue Trees Frequency"
-msgstr "Συχνότητα δέντρων ουρών"
+msgid "Simple Queue/PPPoe Frequency"
+msgstr "Συχνότητα απλής ουράς/PPPoe"
 
 #: setup.php
 msgid "How often do you want to scan the Queue Trees?  Select <b>Disabled</b> to remove this feature."
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των Queue Trees; Επιλέξτε <b>Απενεργοποιημένο</b> για να καταργήσετε αυτή τη λειτουργία."
+
+#: setup.php
+msgid "Queue Trees Frequency"
+msgstr "Συχνότητα δέντρων ουρών"
 
 #: setup.php
 msgid "Wireless Collection Frequencies"
@@ -1023,20 +2050,20 @@ msgid "How often do you want to scan the Wireless Access Points?  Select <b>Disa
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των ασύρματων σημείων πρόσβασης; Επιλέξτε <b>Απενεργοποιημένο</b> για να καταργήσετε αυτή τη λειτουργία."
 
 #: setup.php
-msgid "Registrations Frequency"
-msgstr "Συχνότητα εγγραφών"
-
-#: setup.php
 msgid "How often do you want to scan the Wireless Registrations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των ασύρματων καταχωρίσεων; Επιλέξτε <b>Απενεργοποιημένο</b> για να καταργήσετε αυτή τη λειτουργία."
 
 #: setup.php
-msgid "Stations Frequency"
-msgstr "Συχνότητα σταθμών"
+msgid "Registrations Frequency"
+msgstr "Συχνότητα εγγραφών"
 
 #: setup.php
 msgid "How often do you want to scan the Wireless Stations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Πόσο συχνά θέλετε να γίνεται σάρωση των ασύρματων σταθμών; Επιλέξτε <b>Απενεργοποιημένο</b> για να καταργήσετε αυτή τη λειτουργία."
+
+#: setup.php
+msgid "Stations Frequency"
+msgstr "Συχνότητα σταθμών"
 
 #: setup.php
 msgid "Management"
@@ -1078,14 +2105,6 @@ msgstr "%d Μήνες"
 #, php-format
 msgid "%d Year"
 msgstr "%d Έτος"
-
-#: setup.php
-msgid "Simple Queues"
-msgstr "Απλές ουρές"
-
-#: setup.php
-msgid "Storage"
-msgstr "Αποθήκη"
 
 #: setup.php
 msgid "(edit)"
@@ -1163,14 +2182,6 @@ msgstr "Επιτυχής σύνδεση"
 msgid "Connection Failed"
 msgstr "Η σύνδεση απέτυχε"
 
-#: setup.php
-msgid "Allow Unverified API TLS Certificates"
-msgstr "Αποδοχή μη επαληθευμένων πιστοποιητικών TLS API"
-
-#: setup.php
-msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
-msgstr "Απενεργοποίηση επαλήθευσης πιστοποιητικού και ονόματος κεντρικού υπολογιστή για συνδέσεις RouterOS API. Αυτό μπορεί να εκθέσει τα διαπιστευτήρια API σε μια συσκευή που προσποιείται ταυτότητα. Αφήστε το αποεπιλεγμένο και εγκαταστήστε αξιόπιστα πιστοποιητικά συσκευών όποτε είναι δυνατό."
-
 #, fuzzy
 #~ msgid "Signal to Noise"
 #~ msgstr "Σήμα για θόρυβο"
@@ -1186,10 +2197,6 @@ msgstr "Απενεργοποίηση επαλήθευσης πιστοποιητ
 #, fuzzy
 #~ msgid "MikroTik Auto Discovery Frequency"
 #~ msgstr "MikroTik Auto Discovery Συχνότητα"
-
-#, fuzzy
-#~ msgid "Hot Spots"
-#~ msgstr "Hot Spots"
 
 #, fuzzy
 #~ msgid "Wireless Routes"
