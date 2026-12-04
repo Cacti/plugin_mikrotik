@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-11-12 15:08-0500\n"
+"POT-Creation-Date: 2026-12-03 21:49-0500\n"
 "PO-Revision-Date: 2026-11-24 19:00+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Yoruba\n"
@@ -17,17 +17,1209 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: mikrotik.php
-msgid "Present"
-msgstr "Wà níbẹ̀"
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "N/A"
+msgstr "Kò Sí"
 
-#: mikrotik.php
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dd %dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dm %ds"
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Disabled"
+msgstr "Àìṣiṣẹ́"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Up"
+msgstr "Ń Ṣiṣẹ́"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Recovering"
+msgstr "Ń Bọ̀ sípò"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Down"
+msgstr "Kò Ṣiṣẹ́"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
 msgid "Unknown"
 msgstr "Àìmọ̀"
 
-#: mikrotik.php
+#: includes/dashboard_common.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Refresh"
+msgstr "Sọdọ̀tun"
+
+#: includes/dashboard_common.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "now %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "min %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "avg %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "max %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Average"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Open Device Dashboard"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "This dashboard has too many cards to save its layout."
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%s Seconds"
+msgid "30 Seconds"
+msgstr "Ìṣẹ́jú-àáyá %s"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 Minutes"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard_common.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add card"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add a card…"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "Sọdọ̀tun"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php
+msgid "OK"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Failed"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Auto Discovery Settings"
+msgid "Auto Discovery"
+msgstr "Àwọn Ètò Ìwárí Aládàáṣe"
+
+#: includes/dashboard_common.php includes/dashboard_device.php setup.php
+msgid "Storage"
+msgstr "Ìpamọ́"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processor"
+msgstr "Àwọn Ìṣiṣẹ́"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Interfaces"
+msgstr "Àwọn Ìsopọ̀"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Simple Queues / PPPoE"
+msgstr "Àwọn Simple Queue"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queue Trees"
+msgstr "Àwọn Igi Ìlà"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "HotSpot Users"
+msgstr "Ìgbàgbà Àwọn Olùlò HotSpot"
+
+#: includes/dashboard_common.php includes/dashboard_device.php mikrotik.php
+msgid "Wireless Registrations"
+msgstr "Àwọn Ìforúkọsílẹ̀ Aláilókùn"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Address Lists"
+msgid "DNS / DHCP / Address Lists"
+msgstr "Àwọn Àtòjọ Àdírẹ́sì"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device Graph Automation"
+msgid "Device Information"
+msgstr "Ìṣiṣẹ́-fúnraẹni Gíráfù Ẹ̀rọ"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "CPUs"
+msgid "CPU"
+msgstr "Àwọn CPU"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Memory"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Used Disk"
+msgid "Disk"
+msgstr "Dísíkì Tí A Lò"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensor"
+msgstr "Àwọn Sẹ́ńsọ̀ Ìlera"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processors"
+msgstr "Àwọn Ìṣiṣẹ́"
+
+#: includes/dashboard_device.php
+msgid "Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "DHCP Addresses"
+msgstr "Àdírẹ́ẹ̀sì IP"
+
+#: includes/dashboard_device.php
+msgid "DHCP Leases"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Clients"
+msgid "PPPoE Clients"
+msgstr "Àwọn Oníbàárà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
+msgid "Simple Queues"
+msgstr "Àwọn Simple Queue"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Wireless Aps"
+msgid "Wireless"
+msgstr "Àwọn AP Aláilókùn"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperatures"
+msgstr "Àdàkọ"
+
+#: includes/dashboard_device.php
+msgid "Power"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Fans"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "Polling Status"
+msgstr "Ipò"
+
+#: includes/dashboard_device.php
+msgid "No information has been collected for this device yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (%s available)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (upgrade to %s pending)"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Device"
+msgstr "Ẹ̀rọ"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Hostname"
+msgstr "Orúkọ Olùgbàlejò"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Site"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "User Name"
+msgid "System Name"
+msgstr "Orúkọ Olùlò"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Description"
+msgstr "Àpèjúwe"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RouterBOOT Firmware"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Serial Number"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Software ID"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "CPUs"
+msgstr "Àwọn CPU"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Frequency"
+msgid "CPU Frequency"
+msgstr "Ìgbàgbà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Uptime(d:h:m)"
+msgid "Uptime"
+msgstr "Àkókò Ìṣiṣẹ́(d:h:m)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Actions"
+msgid "Location"
+msgstr "Àwọn Ìgbésẹ̀"
+
+#: includes/dashboard_device.php
+msgid "Contact"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "This device reports no temperatures."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "The device is not reachable."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "cores %s – %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No processor readings have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "Core %d"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No storage has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Size"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used"
+msgstr "Ìrántí Tí A Lò"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used %"
+msgstr "Ìrántí Tí A Lò"
+
+#: includes/dashboard_device.php
+msgid "No interfaces have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Inbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Outbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Received"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Sent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Drops"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Summed across every interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Interfaces"
+msgid "Interface"
+msgstr "Àwọn Ìsopọ̀"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "In"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Qs Out"
+msgid "Out"
+msgstr "Àwọn Ìlà Jáde"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Errors"
+msgstr "Àwọn Àṣìṣe Rx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Errors"
+msgstr "Àwọn Àṣìṣe Tx"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Last Seen"
+msgstr "Ìgbà Tí A Rí I Kẹ́yìn"
+
+#: includes/dashboard_device.php
+msgid "No DHCP leases have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Type"
+msgstr "Irú"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Address"
+msgstr "Àdírẹ́sì"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "MAC Address"
+msgstr "Àdírẹ́ẹ̀sì MAC"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Server"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+#: mikrotik_users.php
+msgid "Status"
+msgstr "Ipò"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Expired"
+msgid "Expires"
+msgstr "Ti parí àkókò"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Blocked"
+msgstr "Tí A Dènà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Dynamic"
+msgstr "Aláyípadà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Static"
+msgstr "Àìyípadà"
+
+#: includes/dashboard_device.php setup.php
+msgid "Never"
+msgstr "Kò ṣẹlẹ̀ rí"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "No HotSpot users are connected."
+msgstr "Ìgbàgbà Àwọn Olùlò HotSpot"
+
+#: includes/dashboard_device.php
+msgid "No PPPoE clients are connected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Clients"
+msgstr "Àkókò Ìsopọ̀"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Users"
+msgstr "Àkókò Ìsopọ̀"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "User"
+msgstr "Olùlò"
+
+#: includes/dashboard_device.php
+msgid "Caller / MAC"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RADIUS"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "No Simple Queues Found"
+msgid "No Simple Queues have been collected yet."
+msgstr "Kò sí Àwọn Ìlà Rọrùn kankan tí a rí"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queues"
+msgid "Queue"
+msgstr "Àwọn Ìlà Ìdúró"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Target"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No Queue Trees have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queue Trees"
+msgid "Queue Tree"
+msgstr "Àwọn Igi Ìlà"
+
+#: includes/dashboard_device.php
+msgid "Parent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Flow"
+msgstr "Ìṣàn"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Tx Rate"
+msgid "Rate"
+msgstr "Ìwọ̀n Tx"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Packets"
+msgid "Packets/s"
+msgstr "Àwọn Páákẹ́ẹ̀tì Rx"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Total Bytes"
+msgstr "Àpapọ̀ Báìtì"
+
+#: includes/dashboard_device.php
+msgid "No wireless data has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Access Point Frequency"
+msgid "Access Points"
+msgstr "Ìgbohùn Ojú Ìwọlé"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "SSID"
+msgstr "SSID"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Band"
+msgstr "Ìgbì"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Frequency"
+msgstr "Ìgbàgbà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Clients"
+msgstr "Àwọn Oníbàárà"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Noise Floor"
+msgstr "Ìpele Ariwo Ìpìlẹ̀"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "CCQ"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Registrations"
+msgstr "Àwọn Ìforúkọsílẹ̀"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Clients"
+msgid "Client"
+msgstr "Àwọn Oníbàárà"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Signal (dBm)"
+msgid "Signal"
+msgstr "Àmì (dBm)"
+
+#: includes/dashboard_device.php
+msgid "SNR"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Rate"
+msgstr "Ìwọ̀n Tx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Rate"
+msgstr "Ìwọ̀n Rx"
+
+#: includes/dashboard_device.php mikrotik.php
 msgid "Running"
 msgstr "Ń ṣiṣẹ́"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Stop"
+msgid "Stopped"
+msgstr "Dúró"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Active"
+msgid "Active Fan"
+msgstr "Ń ṣiṣẹ́"
+
+#: includes/dashboard_device.php
+msgid "This device reports no readings in this category."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled globally"
+msgstr "Àìṣiṣẹ́"
+
+#: includes/dashboard_device.php
+msgid "Configured"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Configured (SSL)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "MikroTik Credentials"
+msgid "No credentials"
+msgstr "Ìwé-ẹ̀rí Ìwọlé MikroTik"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Status"
+msgid "Cacti Status"
+msgstr "Ipò"
+
+#: includes/dashboard_device.php
+msgid "Availability"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Response"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Avg Response"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "SNMP Version"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS API"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Failed Polls"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Last Failure"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Recovery"
+msgstr "Ìgbà Tí A Rí I Kẹ́yìn"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Errors"
+msgid "Last Error"
+msgstr "Àwọn Àṣìṣe Rx"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device Clock"
+msgstr "Ẹ̀rọ"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Health Sensors"
+msgstr "Àwọn Sẹ́ńsọ̀ Ìlera"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php setup.php
+msgid "Users"
+msgstr "Àwọn Olùlò"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "DNS Cache"
+msgstr "Ìpamọ́ Ìgbàdíẹ̀ DNS"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Address Lists"
+msgstr "Àwọn Àtòjọ Àdírẹ́sì"
+
+#: includes/dashboard_device.php
+msgid "Data Freshness"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Data"
+msgstr "Dátà"
+
+#: includes/dashboard_device.php
+msgid "Items"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Last Updated"
+msgstr "Ìmúdójúìwọ̀n Ìkẹyìn"
+
+#: includes/dashboard_device.php
+msgid "This graph is no longer available."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device graph"
+msgstr "Ẹ̀rọ"
+
+#: includes/dashboard_device.php
+msgid "No device selected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown card."
+msgstr "Àìmọ̀"
+
+#: includes/dashboard_device.php mikrotik.php setup.php
+#, fuzzy
+#| msgid "Devices"
+msgid "Device Dashboard"
+msgstr "Àwọn Ẹ̀rọ"
+
+#: includes/dashboard_device.php
+msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by clicking the device's dashboard glyph. The Device Dashboard remembers the last device you opened."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "All Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Site"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Overview"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Status Distribution"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Resources"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Gauges"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "Busiest Interfaces"
+msgstr "Wo Àwọn Ìsopọ̀"
+
+#: includes/dashboard_fleet.php
+msgid "DHCP Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Temperatures"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Power Supplies"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Fans"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Versions"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Devices"
+msgstr "Àwọn Ẹ̀rọ"
+
+#: includes/dashboard_fleet.php
+msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Average availability %s, average response %s."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No reachable devices are reporting resources yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Disk Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Memory Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Across %s reachable devices, from the latest poll."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg CPU"
+msgstr "Ìpíndọ́gba Wíwọlé"
+
+#: includes/dashboard_fleet.php
+msgid "Avg Disk"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Avg Memory"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "min %s · max %s"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total In"
+msgid "Total"
+msgstr "Àpapọ̀ Wíwọlé"
+
+#: includes/dashboard_fleet.php
+msgid "Summed across every monitored interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No DHCP leases have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "Total Addresses"
+msgstr "Àdírẹ́ẹ̀sì IP"
+
+#: includes/dashboard_fleet.php mikrotik.php mikrotik_users.php
+msgid "Active"
+msgstr "Ń ṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Blocked / Disabled"
+msgstr "Àìṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+msgid "Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Type"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Activity"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik_users.php
+msgid "Inactive"
+msgstr "Kò ṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+msgid "No HotSpot users are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No PPPoE clients are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Busiest Sessions"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No sessions are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Simple Queues have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queues"
+msgstr "Àwọn Ìlà Ìdúró"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Busiest Queues"
+msgstr "Àwọn Simple Queue"
+
+#: includes/dashboard_fleet.php
+msgid "No queues are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Throughput"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "Busiest Queue Trees"
+msgstr "Wo Àwọn Igi Ìlà"
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg Signal"
+msgstr "Ìpíndọ́gba Wíwọlé"
+
+#: includes/dashboard_fleet.php
+msgid "Weakest Signal"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg SNR"
+msgstr "Ìpíndọ́gba Wíwọlé"
+
+#: includes/dashboard_fleet.php
+msgid "PSUs OK"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "PSUs Failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total Mem"
+msgid "Total Power"
+msgstr "Àpapọ̀ Ìrántí"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s: %s has failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fans Reporting"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensors"
+msgstr "Àwọn Sẹ́ńsọ̀ Ìlera"
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Sensor"
+msgstr "Sensọ̀"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperature"
+msgstr "Àdàkọ"
+
+#: includes/dashboard_fleet.php
+msgid "No health readings are available for this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Latest RouterOS"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Current"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterBOOT Upgrades"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Version"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Scheduled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Not Run Yet"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Overdue"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Enabled"
+msgstr "Olùṣàyẹ̀wò Ṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Poller"
+msgstr "Olùṣàyẹ̀wò Ṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+msgid "Last Run Time"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Hosts Polled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Maximum Concurrent Collectors"
+msgid "Max Collectors"
+msgstr "Àwọn Olùkójọ Lẹ́ẹ̀kan Náà Tó Pọ̀ Jù Lọ"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Running"
+msgid "Running Now"
+msgstr "Ń ṣiṣẹ́"
+
+#: includes/dashboard_fleet.php
+msgid "Slowest Response"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Collector"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Run"
+msgstr "Ìgbà Tí A Rí I Kẹ́yìn"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "State"
+msgstr "Ipò"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "DHCP"
+msgstr "DHCP"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "PPPoe"
+msgid "PPPoE"
+msgstr "PPPoe"
+
+#: mikrotik.php
+msgid "Present"
+msgstr "Wà níbẹ̀"
 
 #: mikrotik.php
 msgid "Warning"
@@ -37,49 +1229,13 @@ msgstr "Ìkìlọ̀"
 msgid "Testing"
 msgstr "Ìdánwò"
 
-#: mikrotik.php
-msgid "Down"
-msgstr "Kò Ṣiṣẹ́"
-
 #: mikrotik.php setup.php
-msgid "Devices"
-msgstr "Àwọn Ẹ̀rọ"
-
-#: mikrotik.php mikrotik_users.php setup.php
-msgid "Users"
-msgstr "Àwọn Olùlò"
-
-#: mikrotik.php
-msgid "Queues"
-msgstr "Àwọn Ìlà Ìdúró"
-
-#: mikrotik.php
-msgid "Queue Trees"
-msgstr "Àwọn Igi Ìlà"
-
-#: mikrotik.php setup.php
-msgid "Interfaces"
-msgstr "Àwọn Ìsopọ̀"
-
-#: mikrotik.php
-msgid "DHCP"
-msgstr "DHCP"
-
-#: mikrotik.php
-msgid "DNS Cache"
-msgstr "Ìpamọ́ Ìgbàdíẹ̀ DNS"
-
-#: mikrotik.php
-msgid "Address Lists"
-msgstr "Àwọn Àtòjọ Àdírẹ́sì"
+msgid "Fleet Dashboard"
+msgstr ""
 
 #: mikrotik.php setup.php
 msgid "Wireless Aps"
 msgstr "Àwọn AP Aláilókùn"
-
-#: mikrotik.php
-msgid "Wireless Registrations"
-msgstr "Àwọn Ìforúkọsílẹ̀ Aláilókùn"
 
 #: mikrotik.php setup.php
 msgid "Health"
@@ -97,10 +1253,6 @@ msgstr "Ìṣirò Ìsopọ̀"
 msgid "Search"
 msgstr "Ṣàwárí"
 
-#: mikrotik.php
-msgid "Device"
-msgstr "Ẹ̀rọ"
-
 #: mikrotik.php mikrotik_users.php
 msgid "All"
 msgstr "Gbogbo"
@@ -108,10 +1260,6 @@ msgstr "Gbogbo"
 #: mikrotik.php mikrotik_users.php
 msgid "Default"
 msgstr "Àìyípadà"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Active"
-msgstr "Ń ṣiṣẹ́"
 
 #: mikrotik.php
 msgid "Since Reset"
@@ -128,10 +1276,6 @@ msgstr "Nu Kúrò"
 #: mikrotik.php setup.php
 msgid "Actions"
 msgstr "Àwọn Ìgbésẹ̀"
-
-#: mikrotik.php
-msgid "Hostname"
-msgstr "Orúkọ Olùgbàlejò"
 
 #: mikrotik.php
 msgid "Name"
@@ -152,18 +1296,6 @@ msgstr "Àwọn Páákẹ́ẹ̀tì Rx"
 #: mikrotik.php
 msgid "Tx Packets"
 msgstr "Àwọn Pákẹ́ẹ̀tì Tx"
-
-#: mikrotik.php
-msgid "Rx Errors"
-msgstr "Àwọn Àṣìṣe Rx"
-
-#: mikrotik.php
-msgid "Tx Errors"
-msgstr "Àwọn Àṣìṣe Tx"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Last Seen"
-msgstr "Ìgbà Tí A Rí I Kẹ́yìn"
 
 #: mikrotik.php
 msgid "Edit Device"
@@ -230,20 +1362,12 @@ msgid "Trees"
 msgstr "Àwọn Igi"
 
 #: mikrotik.php
-msgid "Flow"
-msgstr "Ìṣàn"
-
-#: mikrotik.php
 msgid "Cur Bytes"
 msgstr "Báìtì Lọ́wọ́lọ́wọ́"
 
 #: mikrotik.php
 msgid "Cur Packets"
 msgstr "Àwọn Pákẹ́ẹ̀tì Lọ́wọ́lọ́wọ́"
-
-#: mikrotik.php
-msgid "Total Bytes"
-msgstr "Àpapọ̀ Báìtì"
 
 #: mikrotik.php
 msgid "Total Packets"
@@ -262,40 +1386,12 @@ msgid "Aps"
 msgstr "Àwọn AP"
 
 #: mikrotik.php
-msgid "SSID"
-msgstr "SSID"
-
-#: mikrotik.php
 msgid "BSSID"
 msgstr "BSSID"
 
 #: mikrotik.php
-msgid "Tx Rate"
-msgstr "Ìwọ̀n Tx"
-
-#: mikrotik.php
-msgid "Rx Rate"
-msgstr "Ìwọ̀n Rx"
-
-#: mikrotik.php
-msgid "Clients"
-msgstr "Àwọn Oníbàárà"
-
-#: mikrotik.php
 msgid "Auth Clients"
 msgstr "Àwọn Oníbàárà Ìdánimọ̀"
-
-#: mikrotik.php
-msgid "Frequency"
-msgstr "Ìgbàgbà"
-
-#: mikrotik.php
-msgid "Band"
-msgstr "Ìgbì"
-
-#: mikrotik.php
-msgid "Noise Floor"
-msgstr "Ìpele Ariwo Ìpìlẹ̀"
 
 #: mikrotik.php
 msgid "Tx CQQ"
@@ -304,10 +1400,6 @@ msgstr "Tx CQQ"
 #: mikrotik.php
 msgid "User Statistics"
 msgstr "Àwọn Àkójọpọ̀ Ìṣirò Olùlò"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Type"
-msgstr "Irú"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Hotspot"
@@ -320,10 +1412,6 @@ msgstr "PPPoe"
 #: mikrotik.php
 msgid "Active Users"
 msgstr "Àwọn Olùlò Tí Ó Ń Ṣiṣẹ́"
-
-#: mikrotik.php
-msgid "User"
-msgstr "Olùlò"
 
 #: mikrotik.php
 msgid "IP Address"
@@ -361,10 +1449,6 @@ msgstr "Àpapọ̀ Wíwọlé"
 msgid "Total Out"
 msgstr "Àpapọ̀ Jíjáde"
 
-#: mikrotik.php
-msgid "N/A"
-msgstr "Kò Sí"
-
 #: mikrotik.php mikrotik_users.php
 msgid "No Users Found"
 msgstr "Kò Sí Olùṣàmúlò Tí A Rí"
@@ -387,26 +1471,6 @@ msgstr "Àlẹ̀mọ́ Ẹ̀rọ (Ẹ̀yà MikroTik Tuntun Jùlọ ni: %s, Tí A
 msgid "ChangeLog"
 msgstr "Àkọsílẹ̀ Àyípadà"
 
-#: mikrotik.php mikrotik_users.php
-msgid "Status"
-msgstr "Ipò"
-
-#: mikrotik.php
-msgid "Recovering"
-msgstr "Ń Bọ̀ sípò"
-
-#: mikrotik.php
-msgid "Up"
-msgstr "Ń Ṣiṣẹ́"
-
-#: mikrotik.php setup.php
-msgid "Disabled"
-msgstr "Àìṣiṣẹ́"
-
-#: mikrotik.php
-msgid "Description"
-msgstr "Àpèjúwe"
-
 #: mikrotik.php
 msgid "FW Ver"
 msgstr "Ẹ̀yà FW"
@@ -422,10 +1486,6 @@ msgstr "Àkókò Ìṣiṣẹ́(d:h:m)"
 #: mikrotik.php
 msgid "CPU %%%"
 msgstr "CPU %%%"
-
-#: mikrotik.php
-msgid "CPUs"
-msgstr "Àwọn CPU"
 
 #: mikrotik.php
 msgid "Processes"
@@ -586,10 +1646,6 @@ msgid "Shift Time Forward"
 msgstr "Sún Àkókò Síwájú"
 
 #: mikrotik.php
-msgid "Refresh"
-msgstr "Sọdọ̀tun"
-
-#: mikrotik.php
 msgid "Refresh selected time span"
 msgstr "Tún ààlà àkókò tí a yàn ṣe"
 
@@ -618,16 +1674,8 @@ msgid "Graph Preview Filters"
 msgstr "Àwọn Ajọ̀ Àkọ́wò Àwòrán-ìtọ́ka"
 
 #: mikrotik.php
-msgid "Health Sensors"
-msgstr "Àwọn Sẹ́ńsọ̀ Ìlera"
-
-#: mikrotik.php
 msgid "Sensors"
 msgstr "Àwọn Sensọ̀"
-
-#: mikrotik.php
-msgid "Sensor"
-msgstr "Sensọ̀"
 
 #: mikrotik.php
 msgid "Value"
@@ -646,16 +1694,8 @@ msgid "Wireless Registration Stats"
 msgstr "Àwọn Ìṣirò Ìforúkọsílẹ̀ Aláilókùn"
 
 #: mikrotik.php
-msgid "Registrations"
-msgstr "Àwọn Ìforúkọsílẹ̀"
-
-#: mikrotik.php
 msgid "Client Name"
 msgstr "Orúkọ Oníbàárà"
-
-#: mikrotik.php
-msgid "MAC Address"
-msgstr "Àdírẹ́ẹ̀sì MAC"
 
 #: mikrotik.php
 msgid "Signal (dBm)"
@@ -678,25 +1718,9 @@ msgid "Expires in"
 msgstr "Yóò parí àkókò ní"
 
 #: mikrotik.php
-msgid "Blocked"
-msgstr "Tí A Dènà"
-
-#: mikrotik.php
-msgid "Last Updated"
-msgstr "Ìmúdójúìwọ̀n Ìkẹyìn"
-
-#: mikrotik.php
 #, php-format
 msgid "%s Seconds"
 msgstr "Ìṣẹ́jú-àáyá %s"
-
-#: mikrotik.php
-msgid "Dynamic"
-msgstr "Aláyípadà"
-
-#: mikrotik.php
-msgid "Static"
-msgstr "Àìyípadà"
 
 #: mikrotik.php
 msgid "No DHCP Entries Found"
@@ -715,10 +1739,6 @@ msgid "Export"
 msgstr "Kó Jáde"
 
 #: mikrotik.php
-msgid "Data"
-msgstr "Dátà"
-
-#: mikrotik.php
 msgid "TTL"
 msgstr "TTL"
 
@@ -729,10 +1749,6 @@ msgstr "Kò Sí Àwọn Àkọsílẹ̀ DNS Tí A Rí"
 #: mikrotik.php
 msgid "List"
 msgstr "Àtòjọ"
-
-#: mikrotik.php
-msgid "Address"
-msgstr "Àdírẹ́sì"
 
 #: mikrotik.php
 msgid "Timeout"
@@ -775,10 +1791,6 @@ msgid "MikroTik Users"
 msgstr "Àwọn Olùlò MikroTik"
 
 #: mikrotik_users.php
-msgid "Inactive"
-msgstr "Kò ṣiṣẹ́"
-
-#: mikrotik_users.php
 msgid "User Name"
 msgstr "Orúkọ Olùlò"
 
@@ -803,12 +1815,12 @@ msgid "General Settings"
 msgstr "Àwọn Ètò Gbogbogbòò"
 
 #: setup.php
-msgid "Poller Enabled"
-msgstr "Olùṣàyẹ̀wò Ṣiṣẹ́"
-
-#: setup.php
 msgid "Check this box, if you want MikroTik polling to be enabled.  Otherwise, the poller will not function."
 msgstr "Fi àmì sí àpótí yìí, tí o bá fẹ́ kí ìṣàyẹ̀wò MikroTik wà ní Ṣiṣẹ́. Bí bẹ́ẹ̀ kọ́, Olùṣàyẹ̀wò náà kò ní ṣiṣẹ́."
+
+#: setup.php
+msgid "Poller Enabled"
+msgstr "Olùṣàyẹ̀wò Ṣiṣẹ́"
 
 #: setup.php
 msgid "API Polling Enabled"
@@ -817,6 +1829,14 @@ msgstr "Ìṣàyẹ̀wò API Ṣiṣẹ́"
 #: setup.php
 msgid "Check this box, if you want Cacti to poll various settings using the MikroTik API.  If for some reason you don't have access to the MikroTik API, uncheck this option."
 msgstr "Fi àmì sí àpótí yìí, tí o bá fẹ́ kí Cacti ṣàyẹ̀wò onírúurú àwọn ètò nípa lílo MikroTik API. Tí o kò bá ní àǹfààní sí MikroTik API fún ìdí kan, yọ àmì kúrò ní àṣàyàn yìí."
+
+#: setup.php
+msgid "Allow Unverified API TLS Certificates"
+msgstr "Gba Àwọn Ìwé-ẹ̀rí API TLS Tí A Kò Fìdí Rẹ̀ Múlẹ̀ Láàyè"
+
+#: setup.php
+msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
+msgstr "Ṣe àìṣiṣẹ́ ìdánilójú ìwé-ẹ̀rí àti orúkọ olùgbàlejò fún àwọn ìsopọ̀ RouterOS API. Èyí lè ṣí àwọn ẹ̀rí ìdánimọ̀ API sílẹ̀ fún ẹ̀rọ afọwọ́dáná. Fi sílẹ̀ láìfọwọ́sí kí o sì fi àwọn ìwé-ẹ̀rí ẹ̀rọ tí ó ṣeé gbẹ́kẹ̀lé sí i nígbàkígbà tí ó bá ṣeé ṣe."
 
 #: setup.php
 msgid "Automatically Discover Cacti Devices"
@@ -893,12 +1913,12 @@ msgid "How long would you like to retain Address List history?"
 msgstr "Ìgbà wo ni o fẹ́ láti pa ìtàn Àkójọ Àdírẹ́sì mọ́?"
 
 #: setup.php
-msgid "Wireless Registration Retention"
-msgstr "Ìpamọ́ Ìforúkọsílẹ̀ Aláilókùn"
-
-#: setup.php
 msgid "How long would you like to retain Wireless Registrations that are no longer seen?  When a registration is removed, its Graphs and Data Sources are removed as well."
 msgstr "Ìgbà wo ni o fẹ́ láti pa Àwọn Ìforúkọsílẹ̀ Aláìlókùn tí a kò rí mọ́ mọ́?  Nígbà tí a bá yọ ìforúkọsílẹ̀ kan kúrò, Àwọn Gíráàfù àti Àwọn Orísun Dátà rẹ̀ náà ni a ó yọ kúrò pẹ̀lú."
+
+#: setup.php
+msgid "Wireless Registration Retention"
+msgstr "Ìpamọ́ Ìforúkọsílẹ̀ Aláilókùn"
 
 #: setup.php
 msgid "Device Graph Automation"
@@ -911,10 +1931,6 @@ msgstr "Fi Àwọn Gíráàfù Tuntun Kún Un Aládàáṣe"
 #: setup.php
 msgid "How often do you want to check for new objects to graph?"
 msgstr "Ìgbàgbà wo ni o fẹ́ máa ṣàyẹ̀wò fún àwọn ohun tuntun láti ṣe gíráàfù?"
-
-#: setup.php
-msgid "Never"
-msgstr "Kò ṣẹlẹ̀ rí"
 
 #: setup.php
 #, php-format
@@ -962,28 +1978,28 @@ msgid "Device Collection Frequencies"
 msgstr "Àwọn Ìgbà Ìkójọpọ̀ Ẹ̀rọ"
 
 #: setup.php
-msgid "Storage Frequency"
-msgstr "Ìgbà Ìpamọ́"
-
-#: setup.php
 msgid "How often do you want to scan Storage Statistics?"
 msgstr "Ìgbàgbà wo ni o fẹ́ máa ṣàyẹ̀wò Àwọn Àkójọpọ̀ Ibi Ìpamọ́?"
 
 #: setup.php
-msgid "Processor Frequency"
-msgstr "Ìgbàgbọ̀n Olùṣiṣẹ́"
+msgid "Storage Frequency"
+msgstr "Ìgbà Ìpamọ́"
 
 #: setup.php
 msgid "How often do you want to scan Device Processor Statistics?"
 msgstr "Ìgbàgbà wo ni o fẹ́ máa ṣàyẹ̀wò Àwọn Àkójọpọ̀ Èròjà Ìṣiṣẹ́ Ẹ̀rọ?"
 
 #: setup.php
-msgid "Interfaces Frequency"
-msgstr "Ìgbàgbogbo Àwọn Ìsopọ̀"
+msgid "Processor Frequency"
+msgstr "Ìgbàgbọ̀n Olùṣiṣẹ́"
 
 #: setup.php
 msgid "How often do you want to scan the Interfaces?"
 msgstr "Ìgbà mélòó ni o fẹ́ láti ṣàyẹ̀wò Àwọn Ojú-ọ̀nà Àsopọ̀?"
+
+#: setup.php
+msgid "Interfaces Frequency"
+msgstr "Ìgbàgbogbo Àwọn Ìsopọ̀"
 
 #: setup.php
 msgid "DNS/DHCP/List Frequency"
@@ -998,20 +2014,20 @@ msgid "Queue/Tree Collection Frequencies"
 msgstr "Àwọn Ìgbàgbọ̀n Ìkójọpọ̀ Ìlà/Igi"
 
 #: setup.php
-msgid "Simple Queue/PPPoe Frequency"
-msgstr "Ìwọ̀n ìgbà Simple Queue/PPPoe"
-
-#: setup.php
 msgid "How often do you want to scan Simple Queue Statistics?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ìgbàgbà wo ni o fẹ́ máa ṣàyẹ̀wò Àwọn Àkójọpọ̀ Ìlà Rírọrùn?  Yan <b>Àìṣiṣẹ́</b> láti yọ ẹ̀yà yìí kúrò."
 
 #: setup.php
-msgid "Queue Trees Frequency"
-msgstr "Ìgbàgbọ̀n Àwọn Igi Ìlà"
+msgid "Simple Queue/PPPoe Frequency"
+msgstr "Ìwọ̀n ìgbà Simple Queue/PPPoe"
 
 #: setup.php
 msgid "How often do you want to scan the Queue Trees?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ìgbà mélòó ni o fẹ́ láti ṣàyẹ̀wò Àwọn Igi Ìlà?  Yan <b>Àìṣiṣẹ́</b> láti mú ẹ̀yà yìí kúrò."
+
+#: setup.php
+msgid "Queue Trees Frequency"
+msgstr "Ìgbàgbọ̀n Àwọn Igi Ìlà"
 
 #: setup.php
 msgid "Wireless Collection Frequencies"
@@ -1034,20 +2050,20 @@ msgid "How often do you want to scan the Wireless Access Points?  Select <b>Disa
 msgstr "Ìgbà mélòó ni o fẹ́ láti ṣàyẹ̀wò Àwọn Ibùdó Ìráyèsí Aláìlókùn?  Yan <b>Àìṣiṣẹ́</b> láti mú ẹ̀yà yìí kúrò."
 
 #: setup.php
-msgid "Registrations Frequency"
-msgstr "Ìgbàgbogbo Àwọn Ìforúkọsílẹ̀"
-
-#: setup.php
 msgid "How often do you want to scan the Wireless Registrations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ìgbà mélòó ni o fẹ́ láti ṣàyẹ̀wò Àwọn Ìforúkọsílẹ̀ Aláìlókùn?  Yan <b>Àìṣiṣẹ́</b> láti mú ẹ̀yà yìí kúrò."
 
 #: setup.php
-msgid "Stations Frequency"
-msgstr "Ìgbohùn Àwọn Ibùdó"
+msgid "Registrations Frequency"
+msgstr "Ìgbàgbogbo Àwọn Ìforúkọsílẹ̀"
 
 #: setup.php
 msgid "How often do you want to scan the Wireless Stations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ìgbà mélòó ni o fẹ́ láti ṣàyẹ̀wò Àwọn Ibùdó Aláìlókùn?  Yan <b>Àìṣiṣẹ́</b> láti mú ẹ̀yà yìí kúrò."
+
+#: setup.php
+msgid "Stations Frequency"
+msgstr "Ìgbohùn Àwọn Ibùdó"
 
 #: setup.php
 msgid "Management"
@@ -1089,14 +2105,6 @@ msgstr "Oṣù %d"
 #, php-format
 msgid "%d Year"
 msgstr "Ọdún %d"
-
-#: setup.php
-msgid "Simple Queues"
-msgstr "Àwọn Simple Queue"
-
-#: setup.php
-msgid "Storage"
-msgstr "Ìpamọ́"
 
 #: setup.php
 msgid "(edit)"
@@ -1173,12 +2181,3 @@ msgstr "Sopọ̀ Lọ́nà Àṣeyọrí"
 #: setup.php
 msgid "Connection Failed"
 msgstr "Àsopọ̀ Kùnà"
-
-#: setup.php
-msgid "Allow Unverified API TLS Certificates"
-msgstr "Gba Àwọn Ìwé-ẹ̀rí API TLS Tí A Kò Fìdí Rẹ̀ Múlẹ̀ Láàyè"
-
-#: setup.php
-msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
-msgstr "Ṣe àìṣiṣẹ́ ìdánilójú ìwé-ẹ̀rí àti orúkọ olùgbàlejò fún àwọn ìsopọ̀ RouterOS API. Èyí lè ṣí àwọn ẹ̀rí ìdánimọ̀ API sílẹ̀ fún ẹ̀rọ afọwọ́dáná. Fi sílẹ̀ láìfọwọ́sí kí o sì fi àwọn ìwé-ẹ̀rí ẹ̀rọ tí ó ṣeé gbẹ́kẹ̀lé sí i nígbàkígbà tí ó bá ṣeé ṣe."
-
