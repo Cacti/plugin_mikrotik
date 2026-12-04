@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-11-12 15:08-0500\n"
+"POT-Creation-Date: 2026-12-03 21:49-0500\n"
 "PO-Revision-Date: 2026-11-24 19:00+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Kinyarwanda\n"
@@ -17,17 +17,1209 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: mikrotik.php
-msgid "Present"
-msgstr "Bihari"
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "N/A"
+msgstr "Ntibihari"
 
-#: mikrotik.php
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dd %dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dm %ds"
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Disabled"
+msgstr "Byahagaritswe"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Up"
+msgstr "Kirakora"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Recovering"
+msgstr "Kirimo gusubira mu buryo"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Down"
+msgstr "Ntigikora"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
 msgid "Unknown"
 msgstr "Ntibizwi"
 
-#: mikrotik.php
+#: includes/dashboard_common.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Refresh"
+msgstr "Vugurura"
+
+#: includes/dashboard_common.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "now %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "min %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "avg %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "max %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Average"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Open Device Dashboard"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "This dashboard has too many cards to save its layout."
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "Umunota %d"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%s Seconds"
+msgid "30 Seconds"
+msgstr "Amasegonda %s"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 Minutes"
+msgstr "Iminota %d"
+
+#: includes/dashboard_common.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add card"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add a card…"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "Vugurura"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php
+msgid "OK"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Failed"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Auto Discovery Settings"
+msgid "Auto Discovery"
+msgstr "Amagenamiterere yo kuvumbura mu buryo bwikora"
+
+#: includes/dashboard_common.php includes/dashboard_device.php setup.php
+msgid "Storage"
+msgstr "Ububiko"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processor"
+msgstr "Porosesi"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Interfaces"
+msgstr "Impuza"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Simple Queues / PPPoE"
+msgstr "Imirongo yoroshye"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queue Trees"
+msgstr "Ibiti by'imirongo"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "HotSpot Users"
+msgstr "Inshuro z'Abakoresha ba HotSpot"
+
+#: includes/dashboard_common.php includes/dashboard_device.php mikrotik.php
+msgid "Wireless Registrations"
+msgstr "Iyandikisha rya murandasi idakoresha insinga"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Address Lists"
+msgid "DNS / DHCP / Address Lists"
+msgstr "Urutonde rw'Aderesi"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device Graph Automation"
+msgid "Device Information"
+msgstr "Ikorwa ryikora ry'Igishushanyo cy'Igikoresho"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "CPUs"
+msgid "CPU"
+msgstr "Ama-CPU"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Memory"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Used Disk"
+msgid "Disk"
+msgstr "Disiki yakoreshejwe"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensor"
+msgstr "Ibipima ubuzima"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processors"
+msgstr "Porosesi"
+
+#: includes/dashboard_device.php
+msgid "Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "DHCP Addresses"
+msgstr "Aderesi ya IP"
+
+#: includes/dashboard_device.php
+msgid "DHCP Leases"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Clients"
+msgid "PPPoE Clients"
+msgstr "Abakiliya"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
+msgid "Simple Queues"
+msgstr "Imirongo yoroshye"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Wireless Aps"
+msgid "Wireless"
+msgstr "Ibyuma bitanga murandasi idakoresha insinga (APs)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperatures"
+msgstr "Inyandikorugero"
+
+#: includes/dashboard_device.php
+msgid "Power"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Fans"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "Polling Status"
+msgstr "Imiterere"
+
+#: includes/dashboard_device.php
+msgid "No information has been collected for this device yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (%s available)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (upgrade to %s pending)"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Device"
+msgstr "Igikoresho"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Hostname"
+msgstr "Izina ku muyoboro"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Site"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "User Name"
+msgid "System Name"
+msgstr "Izina ry'ukoresha"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Description"
+msgstr "Ibisobanuro"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RouterBOOT Firmware"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Serial Number"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Software ID"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "CPUs"
+msgstr "Ama-CPU"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Frequency"
+msgid "CPU Frequency"
+msgstr "Inshuro"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Uptime(d:h:m)"
+msgid "Uptime"
+msgstr "Igihe bikora(d:h:m)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Actions"
+msgid "Location"
+msgstr "Ibikorwa"
+
+#: includes/dashboard_device.php
+msgid "Contact"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "This device reports no temperatures."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "The device is not reachable."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "cores %s – %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No processor readings have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "Core %d"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No storage has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Size"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used"
+msgstr "Ububiko (Mem) bwakoreshejwe"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used %"
+msgstr "Ububiko (Mem) bwakoreshejwe"
+
+#: includes/dashboard_device.php
+msgid "No interfaces have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Inbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Outbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Received"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Sent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Drops"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Summed across every interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Interfaces"
+msgid "Interface"
+msgstr "Impuza"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "In"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Qs Out"
+msgid "Out"
+msgstr "Imirongo isohoka"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Errors"
+msgstr "Amakosa ya Rx"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Errors"
+msgstr "Amakosa ya Tx"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Last Seen"
+msgstr "Igihe cya nyuma byagaragaye"
+
+#: includes/dashboard_device.php
+msgid "No DHCP leases have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Type"
+msgstr "Ubwoko"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Address"
+msgstr "Aderesi"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "MAC Address"
+msgstr "Aderesi ya MAC"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Server"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+#: mikrotik_users.php
+msgid "Status"
+msgstr "Imiterere"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Expired"
+msgid "Expires"
+msgstr "Byarangiye"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Blocked"
+msgstr "Byakumiriwe"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Dynamic"
+msgstr "Bihindagurika"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Static"
+msgstr "Kidahinduka"
+
+#: includes/dashboard_device.php setup.php
+msgid "Never"
+msgstr "Nta na rimwe"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "No HotSpot users are connected."
+msgstr "Inshuro z'Abakoresha ba HotSpot"
+
+#: includes/dashboard_device.php
+msgid "No PPPoE clients are connected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Clients"
+msgstr "Igihe cyo Guhuza"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Users"
+msgstr "Igihe cyo Guhuza"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "User"
+msgstr "Umukoresha"
+
+#: includes/dashboard_device.php
+msgid "Caller / MAC"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RADIUS"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "No Simple Queues Found"
+msgid "No Simple Queues have been collected yet."
+msgstr "Nta mirongo yoroheje yabonetse"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queues"
+msgid "Queue"
+msgstr "Imirongo y'ibitegereje"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Target"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No Queue Trees have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queue Trees"
+msgid "Queue Tree"
+msgstr "Ibiti by'imirongo"
+
+#: includes/dashboard_device.php
+msgid "Parent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Flow"
+msgstr "Urujya n'uruza"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Tx Rate"
+msgid "Rate"
+msgstr "Umuvuduko wo Kohereza (Tx)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Packets"
+msgid "Packets/s"
+msgstr "Paketi za Rx"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Total Bytes"
+msgstr "Bayiti zose"
+
+#: includes/dashboard_device.php
+msgid "No wireless data has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Access Point Frequency"
+msgid "Access Points"
+msgstr "Inshuro y'ingingo yo kwinjiriraho"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "SSID"
+msgstr "SSID"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Band"
+msgstr "Umurongo"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Frequency"
+msgstr "Inshuro"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Clients"
+msgstr "Abakiliya"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Noise Floor"
+msgstr "Urwego rw'urusaku rwo hasi"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "CCQ"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Registrations"
+msgstr "Kwiyandikisha"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Clients"
+msgid "Client"
+msgstr "Abakiliya"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Signal (dBm)"
+msgid "Signal"
+msgstr "Ikimenyetso (dBm)"
+
+#: includes/dashboard_device.php
+msgid "SNR"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Rate"
+msgstr "Umuvuduko wo Kohereza (Tx)"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Rate"
+msgstr "Umuvuduko wa Rx"
+
+#: includes/dashboard_device.php mikrotik.php
 msgid "Running"
 msgstr "Biri gukora"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Stop"
+msgid "Stopped"
+msgstr "Hagarika"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Active"
+msgid "Active Fan"
+msgstr "Irakora"
+
+#: includes/dashboard_device.php
+msgid "This device reports no readings in this category."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled globally"
+msgstr "Byahagaritswe"
+
+#: includes/dashboard_device.php
+msgid "Configured"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Configured (SSL)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "MikroTik Credentials"
+msgid "No credentials"
+msgstr "Imyirondoro yo kwinjira muri MikroTik"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Status"
+msgid "Cacti Status"
+msgstr "Imiterere"
+
+#: includes/dashboard_device.php
+msgid "Availability"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Response"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Avg Response"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "SNMP Version"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS API"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Failed Polls"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Last Failure"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Recovery"
+msgstr "Igihe cya nyuma byagaragaye"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Errors"
+msgid "Last Error"
+msgstr "Amakosa ya Rx"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device Clock"
+msgstr "Igikoresho"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Health Sensors"
+msgstr "Ibipima ubuzima"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php setup.php
+msgid "Users"
+msgstr "Abakoresha"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "DNS Cache"
+msgstr "Ububiko bw'agateganyo bwa DNS"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Address Lists"
+msgstr "Urutonde rw'Aderesi"
+
+#: includes/dashboard_device.php
+msgid "Data Freshness"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Data"
+msgstr "Amakuru"
+
+#: includes/dashboard_device.php
+msgid "Items"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Last Updated"
+msgstr "Biheruka Kuvugururwa"
+
+#: includes/dashboard_device.php
+msgid "This graph is no longer available."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device graph"
+msgstr "Igikoresho"
+
+#: includes/dashboard_device.php
+msgid "No device selected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown card."
+msgstr "Ntibizwi"
+
+#: includes/dashboard_device.php mikrotik.php setup.php
+#, fuzzy
+#| msgid "Devices"
+msgid "Device Dashboard"
+msgstr "Ibikoresho"
+
+#: includes/dashboard_device.php
+msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by clicking the device's dashboard glyph. The Device Dashboard remembers the last device you opened."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "All Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Site"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Overview"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Status Distribution"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Resources"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Gauges"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "Busiest Interfaces"
+msgstr "Reba imiyoboro"
+
+#: includes/dashboard_fleet.php
+msgid "DHCP Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Temperatures"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Power Supplies"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Fans"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Versions"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Devices"
+msgstr "Ibikoresho"
+
+#: includes/dashboard_fleet.php
+msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Average availability %s, average response %s."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No reachable devices are reporting resources yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Disk Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Memory Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Across %s reachable devices, from the latest poll."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg CPU"
+msgstr "Impuzandengo y'Ibyinjira"
+
+#: includes/dashboard_fleet.php
+msgid "Avg Disk"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Avg Memory"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "min %s · max %s"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total In"
+msgid "Total"
+msgstr "Byinjiye byose"
+
+#: includes/dashboard_fleet.php
+msgid "Summed across every monitored interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No DHCP leases have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "Total Addresses"
+msgstr "Aderesi ya IP"
+
+#: includes/dashboard_fleet.php mikrotik.php mikrotik_users.php
+msgid "Active"
+msgstr "Irakora"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Blocked / Disabled"
+msgstr "Byahagaritswe"
+
+#: includes/dashboard_fleet.php
+msgid "Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Type"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Activity"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik_users.php
+msgid "Inactive"
+msgstr "Ntibikora"
+
+#: includes/dashboard_fleet.php
+msgid "No HotSpot users are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No PPPoE clients are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Busiest Sessions"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No sessions are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Simple Queues have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queues"
+msgstr "Imirongo y'ibitegereje"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Busiest Queues"
+msgstr "Imirongo yoroshye"
+
+#: includes/dashboard_fleet.php
+msgid "No queues are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Throughput"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "Busiest Queue Trees"
+msgstr "Reba ibiti by'imirongo (Queue)"
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg Signal"
+msgstr "Impuzandengo y'Ibyinjira"
+
+#: includes/dashboard_fleet.php
+msgid "Weakest Signal"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg SNR"
+msgstr "Impuzandengo y'Ibyinjira"
+
+#: includes/dashboard_fleet.php
+msgid "PSUs OK"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "PSUs Failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total Mem"
+msgid "Total Power"
+msgstr "Ububiko bwose"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s: %s has failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fans Reporting"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensors"
+msgstr "Ibipima ubuzima"
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Sensor"
+msgstr "Senseri"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperature"
+msgstr "Inyandikorugero"
+
+#: includes/dashboard_fleet.php
+msgid "No health readings are available for this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Latest RouterOS"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Current"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterBOOT Upgrades"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Version"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Scheduled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Not Run Yet"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Overdue"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Enabled"
+msgstr "Ikusanyamakuru Byafunguwe"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Poller"
+msgstr "Ikusanyamakuru Byafunguwe"
+
+#: includes/dashboard_fleet.php
+msgid "Last Run Time"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Hosts Polled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Maximum Concurrent Collectors"
+msgid "Max Collectors"
+msgstr "Ibikusanyamakuru bikorera rimwe ntarengwa"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Running"
+msgid "Running Now"
+msgstr "Biri gukora"
+
+#: includes/dashboard_fleet.php
+msgid "Slowest Response"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Collector"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Run"
+msgstr "Igihe cya nyuma byagaragaye"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "State"
+msgstr "Imiterere"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "DHCP"
+msgstr "DHCP"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "PPPoe"
+msgid "PPPoE"
+msgstr "PPPoe"
+
+#: mikrotik.php
+msgid "Present"
+msgstr "Bihari"
 
 #: mikrotik.php
 msgid "Warning"
@@ -37,49 +1229,13 @@ msgstr "Iburira"
 msgid "Testing"
 msgstr "Mu isuzuma"
 
-#: mikrotik.php
-msgid "Down"
-msgstr "Ntigikora"
-
 #: mikrotik.php setup.php
-msgid "Devices"
-msgstr "Ibikoresho"
-
-#: mikrotik.php mikrotik_users.php setup.php
-msgid "Users"
-msgstr "Abakoresha"
-
-#: mikrotik.php
-msgid "Queues"
-msgstr "Imirongo y'ibitegereje"
-
-#: mikrotik.php
-msgid "Queue Trees"
-msgstr "Ibiti by'imirongo"
-
-#: mikrotik.php setup.php
-msgid "Interfaces"
-msgstr "Impuza"
-
-#: mikrotik.php
-msgid "DHCP"
-msgstr "DHCP"
-
-#: mikrotik.php
-msgid "DNS Cache"
-msgstr "Ububiko bw'agateganyo bwa DNS"
-
-#: mikrotik.php
-msgid "Address Lists"
-msgstr "Urutonde rw'Aderesi"
+msgid "Fleet Dashboard"
+msgstr ""
 
 #: mikrotik.php setup.php
 msgid "Wireless Aps"
 msgstr "Ibyuma bitanga murandasi idakoresha insinga (APs)"
-
-#: mikrotik.php
-msgid "Wireless Registrations"
-msgstr "Iyandikisha rya murandasi idakoresha insinga"
 
 #: mikrotik.php setup.php
 msgid "Health"
@@ -97,10 +1253,6 @@ msgstr "Imibare y'impuza"
 msgid "Search"
 msgstr "Shakisha"
 
-#: mikrotik.php
-msgid "Device"
-msgstr "Igikoresho"
-
 #: mikrotik.php mikrotik_users.php
 msgid "All"
 msgstr "Byose"
@@ -108,10 +1260,6 @@ msgstr "Byose"
 #: mikrotik.php mikrotik_users.php
 msgid "Default"
 msgstr "Mburabuzi"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Active"
-msgstr "Irakora"
 
 #: mikrotik.php
 msgid "Since Reset"
@@ -128,10 +1276,6 @@ msgstr "Siba"
 #: mikrotik.php setup.php
 msgid "Actions"
 msgstr "Ibikorwa"
-
-#: mikrotik.php
-msgid "Hostname"
-msgstr "Izina ku muyoboro"
 
 #: mikrotik.php
 msgid "Name"
@@ -152,18 +1296,6 @@ msgstr "Paketi za Rx"
 #: mikrotik.php
 msgid "Tx Packets"
 msgstr "Paketi za Tx"
-
-#: mikrotik.php
-msgid "Rx Errors"
-msgstr "Amakosa ya Rx"
-
-#: mikrotik.php
-msgid "Tx Errors"
-msgstr "Amakosa ya Tx"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Last Seen"
-msgstr "Igihe cya nyuma byagaragaye"
 
 #: mikrotik.php
 msgid "Edit Device"
@@ -230,20 +1362,12 @@ msgid "Trees"
 msgstr "Ibiti"
 
 #: mikrotik.php
-msgid "Flow"
-msgstr "Urujya n'uruza"
-
-#: mikrotik.php
 msgid "Cur Bytes"
 msgstr "Bayiti z'ubu"
 
 #: mikrotik.php
 msgid "Cur Packets"
 msgstr "Paketi z'ubu"
-
-#: mikrotik.php
-msgid "Total Bytes"
-msgstr "Bayiti zose"
 
 #: mikrotik.php
 msgid "Total Packets"
@@ -262,40 +1386,12 @@ msgid "Aps"
 msgstr "Aho kwinjirira (APs)"
 
 #: mikrotik.php
-msgid "SSID"
-msgstr "SSID"
-
-#: mikrotik.php
 msgid "BSSID"
 msgstr "BSSID"
 
 #: mikrotik.php
-msgid "Tx Rate"
-msgstr "Umuvuduko wo Kohereza (Tx)"
-
-#: mikrotik.php
-msgid "Rx Rate"
-msgstr "Umuvuduko wa Rx"
-
-#: mikrotik.php
-msgid "Clients"
-msgstr "Abakiliya"
-
-#: mikrotik.php
 msgid "Auth Clients"
 msgstr "Abakiriya b'iyemeza"
-
-#: mikrotik.php
-msgid "Frequency"
-msgstr "Inshuro"
-
-#: mikrotik.php
-msgid "Band"
-msgstr "Umurongo"
-
-#: mikrotik.php
-msgid "Noise Floor"
-msgstr "Urwego rw'urusaku rwo hasi"
 
 #: mikrotik.php
 msgid "Tx CQQ"
@@ -304,10 +1400,6 @@ msgstr "CQQ ya Tx"
 #: mikrotik.php
 msgid "User Statistics"
 msgstr "Imibare y'abakoresha"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Type"
-msgstr "Ubwoko"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Hotspot"
@@ -320,10 +1412,6 @@ msgstr "PPPoe"
 #: mikrotik.php
 msgid "Active Users"
 msgstr "Abakoresha bakora"
-
-#: mikrotik.php
-msgid "User"
-msgstr "Umukoresha"
 
 #: mikrotik.php
 msgid "IP Address"
@@ -361,10 +1449,6 @@ msgstr "Byinjiye byose"
 msgid "Total Out"
 msgstr "Byasohotse byose"
 
-#: mikrotik.php
-msgid "N/A"
-msgstr "Ntibihari"
-
 #: mikrotik.php mikrotik_users.php
 msgid "No Users Found"
 msgstr "Nta bakoresha babonetse"
@@ -387,26 +1471,6 @@ msgstr "Akayunguruzo k'Igikoresho (Verisiyo ya MikroTik iheruka ni: %s, Yasohots
 msgid "ChangeLog"
 msgstr "Urutonde rw'impinduka"
 
-#: mikrotik.php mikrotik_users.php
-msgid "Status"
-msgstr "Imiterere"
-
-#: mikrotik.php
-msgid "Recovering"
-msgstr "Kirimo gusubira mu buryo"
-
-#: mikrotik.php
-msgid "Up"
-msgstr "Kirakora"
-
-#: mikrotik.php setup.php
-msgid "Disabled"
-msgstr "Byahagaritswe"
-
-#: mikrotik.php
-msgid "Description"
-msgstr "Ibisobanuro"
-
 #: mikrotik.php
 msgid "FW Ver"
 msgstr "Verisiyo ya FW"
@@ -422,10 +1486,6 @@ msgstr "Igihe bikora(d:h:m)"
 #: mikrotik.php
 msgid "CPU %%%"
 msgstr "CPU %%%"
-
-#: mikrotik.php
-msgid "CPUs"
-msgstr "Ama-CPU"
 
 #: mikrotik.php
 msgid "Processes"
@@ -586,10 +1646,6 @@ msgid "Shift Time Forward"
 msgstr "Imura igihe imbere"
 
 #: mikrotik.php
-msgid "Refresh"
-msgstr "Vugurura"
-
-#: mikrotik.php
 msgid "Refresh selected time span"
 msgstr "Vugurura igihe cyahiswemo"
 
@@ -618,16 +1674,8 @@ msgid "Graph Preview Filters"
 msgstr "Muyunguruzi zo kureba mbere ibishushanyo"
 
 #: mikrotik.php
-msgid "Health Sensors"
-msgstr "Ibipima ubuzima"
-
-#: mikrotik.php
 msgid "Sensors"
 msgstr "Amasenseri"
-
-#: mikrotik.php
-msgid "Sensor"
-msgstr "Senseri"
 
 #: mikrotik.php
 msgid "Value"
@@ -646,16 +1694,8 @@ msgid "Wireless Registration Stats"
 msgstr "Imibare y'iyandikisha rya murandasi idakoresha insinga"
 
 #: mikrotik.php
-msgid "Registrations"
-msgstr "Kwiyandikisha"
-
-#: mikrotik.php
 msgid "Client Name"
 msgstr "Izina ry'Umukiliya"
-
-#: mikrotik.php
-msgid "MAC Address"
-msgstr "Aderesi ya MAC"
 
 #: mikrotik.php
 msgid "Signal (dBm)"
@@ -678,25 +1718,9 @@ msgid "Expires in"
 msgstr "Bizarangira mu"
 
 #: mikrotik.php
-msgid "Blocked"
-msgstr "Byakumiriwe"
-
-#: mikrotik.php
-msgid "Last Updated"
-msgstr "Biheruka Kuvugururwa"
-
-#: mikrotik.php
 #, php-format
 msgid "%s Seconds"
 msgstr "Amasegonda %s"
-
-#: mikrotik.php
-msgid "Dynamic"
-msgstr "Bihindagurika"
-
-#: mikrotik.php
-msgid "Static"
-msgstr "Kidahinduka"
 
 #: mikrotik.php
 msgid "No DHCP Entries Found"
@@ -715,10 +1739,6 @@ msgid "Export"
 msgstr "Sohora"
 
 #: mikrotik.php
-msgid "Data"
-msgstr "Amakuru"
-
-#: mikrotik.php
 msgid "TTL"
 msgstr "TTL"
 
@@ -729,10 +1749,6 @@ msgstr "Nta Makuru ya DNS Yabonetse"
 #: mikrotik.php
 msgid "List"
 msgstr "Urutonde"
-
-#: mikrotik.php
-msgid "Address"
-msgstr "Aderesi"
 
 #: mikrotik.php
 msgid "Timeout"
@@ -775,10 +1791,6 @@ msgid "MikroTik Users"
 msgstr "Abakoresha ba MikroTik"
 
 #: mikrotik_users.php
-msgid "Inactive"
-msgstr "Ntibikora"
-
-#: mikrotik_users.php
 msgid "User Name"
 msgstr "Izina ry'ukoresha"
 
@@ -803,12 +1815,12 @@ msgid "General Settings"
 msgstr "Igenamiterere rusange"
 
 #: setup.php
-msgid "Poller Enabled"
-msgstr "Ikusanyamakuru Byafunguwe"
-
-#: setup.php
 msgid "Check this box, if you want MikroTik polling to be enabled.  Otherwise, the poller will not function."
 msgstr "Hitamo aka gasanduku, niba wifuza ko ikusanyamakuru rya MikroTik rifungurwa. Bitabaye ibyo, ikusanyamakuru ntirizakora."
+
+#: setup.php
+msgid "Poller Enabled"
+msgstr "Ikusanyamakuru Byafunguwe"
 
 #: setup.php
 msgid "API Polling Enabled"
@@ -817,6 +1829,14 @@ msgstr "Ikusanyamakuru rya API Ryafunguwe"
 #: setup.php
 msgid "Check this box, if you want Cacti to poll various settings using the MikroTik API.  If for some reason you don't have access to the MikroTik API, uncheck this option."
 msgstr "Hitamo aka gasanduku, niba wifuza ko Cacti ikusanya amagenamiterere atandukanye ikoresheje MikroTik API. Niba ku mpamvu runaka udafite uburenganzira kuri MikroTik API, kura akamenyetso kuri aya mahitamo."
+
+#: setup.php
+msgid "Allow Unverified API TLS Certificates"
+msgstr "Emera impamyabushobozi za TLS za API zitagenzuwe"
+
+#: setup.php
+msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
+msgstr "Hagarika igenzura ry'icyemezo (certificate) n'izina rya mwakirizi ku mihuza ya RouterOS API. Ibi bishobora gushyira amakuru y'injira ya API mu kaga k'igikoresho cyiyitirira ikindi. Bireke bitatoranyijwe kandi ushyiremo ibyemezo byizewe by'igikoresho igihe cyose bishoboka."
 
 #: setup.php
 msgid "Automatically Discover Cacti Devices"
@@ -893,12 +1913,12 @@ msgid "How long would you like to retain Address List history?"
 msgstr "Wifuza kubika amateka y'Urutonde rwa Aderesi igihe kingana iki?"
 
 #: setup.php
-msgid "Wireless Registration Retention"
-msgstr "Kubika iyandikisha rya murandasi idakoresha insinga"
-
-#: setup.php
 msgid "How long would you like to retain Wireless Registrations that are no longer seen?  When a registration is removed, its Graphs and Data Sources are removed as well."
 msgstr "Wifuza kubika Ibyandikishijwe bya Wireless bitakigaragara igihe kingana iki?  Iyo iyandikwa rikuweho, Ibishushanyo byaryo n'Inkomoko z'Amakuru na byo bikurwaho."
+
+#: setup.php
+msgid "Wireless Registration Retention"
+msgstr "Kubika iyandikisha rya murandasi idakoresha insinga"
 
 #: setup.php
 msgid "Device Graph Automation"
@@ -911,10 +1931,6 @@ msgstr "Ongeraho ibishushanyo bishya mu buryo bwikora"
 #: setup.php
 msgid "How often do you want to check for new objects to graph?"
 msgstr "Wifuza kugenzura inshuro zingahe ibintu bishya byo gushyira mu gishushanyo?"
-
-#: setup.php
-msgid "Never"
-msgstr "Nta na rimwe"
 
 #: setup.php
 #, php-format
@@ -962,28 +1978,28 @@ msgid "Device Collection Frequencies"
 msgstr "Inshuro z'ikusanya ku Gikoresho"
 
 #: setup.php
-msgid "Storage Frequency"
-msgstr "Inshuro zo kubika"
-
-#: setup.php
 msgid "How often do you want to scan Storage Statistics?"
 msgstr "Wifuza gusikana Imibare y'Ububiko inshuro zingahe?"
 
 #: setup.php
-msgid "Processor Frequency"
-msgstr "Umuvuduko wa poroseseri"
+msgid "Storage Frequency"
+msgstr "Inshuro zo kubika"
 
 #: setup.php
 msgid "How often do you want to scan Device Processor Statistics?"
 msgstr "Wifuza gusikana Imibare ya Poroseseri y'Igikoresho inshuro zingahe?"
 
 #: setup.php
-msgid "Interfaces Frequency"
-msgstr "Inshuro z'impuza"
+msgid "Processor Frequency"
+msgstr "Umuvuduko wa poroseseri"
 
 #: setup.php
 msgid "How often do you want to scan the Interfaces?"
 msgstr "Ni kangahe wifuza gusikana Interefasi?"
+
+#: setup.php
+msgid "Interfaces Frequency"
+msgstr "Inshuro z'impuza"
 
 #: setup.php
 msgid "DNS/DHCP/List Frequency"
@@ -998,20 +2014,20 @@ msgid "Queue/Tree Collection Frequencies"
 msgstr "Inshuro zo gukusanya Umurongo/Igiti"
 
 #: setup.php
-msgid "Simple Queue/PPPoe Frequency"
-msgstr "Inshuro za Simple Queue/PPPoe"
-
-#: setup.php
 msgid "How often do you want to scan Simple Queue Statistics?  Select <b>Disabled</b> to remove this feature."
 msgstr "Wifuza gusikana Imibare y'Umurongo Woroshye inshuro zingahe?  Hitamo <b>Byahagaritswe</b> kugira ngo ukureho iki gikorwa."
 
 #: setup.php
-msgid "Queue Trees Frequency"
-msgstr "Inshuro z'Ibiti by'imirongo"
+msgid "Simple Queue/PPPoe Frequency"
+msgstr "Inshuro za Simple Queue/PPPoe"
 
 #: setup.php
 msgid "How often do you want to scan the Queue Trees?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ni kangahe wifuza gusikana Ibiti by'Imirongo (Queue Trees)?  Hitamo <b>Byahagaritswe</b> kugira ngo ukureho iyi mikorere."
+
+#: setup.php
+msgid "Queue Trees Frequency"
+msgstr "Inshuro z'Ibiti by'imirongo"
 
 #: setup.php
 msgid "Wireless Collection Frequencies"
@@ -1034,20 +2050,20 @@ msgid "How often do you want to scan the Wireless Access Points?  Select <b>Disa
 msgstr "Ni kangahe wifuza gusikana Ahantu ho Kwinjirira ha Wireless (Access Points)?  Hitamo <b>Byahagaritswe</b> kugira ngo ukureho iyi mikorere."
 
 #: setup.php
-msgid "Registrations Frequency"
-msgstr "Inshuro zo Kwiyandikisha"
-
-#: setup.php
 msgid "How often do you want to scan the Wireless Registrations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ni kangahe wifuza gusikana Iyandikisha rya Wireless?  Hitamo <b>Byahagaritswe</b> kugira ngo ukureho iyi mikorere."
 
 #: setup.php
-msgid "Stations Frequency"
-msgstr "Inshuro z'amastasiyo"
+msgid "Registrations Frequency"
+msgstr "Inshuro zo Kwiyandikisha"
 
 #: setup.php
 msgid "How often do you want to scan the Wireless Stations?  Select <b>Disabled</b> to remove this feature."
 msgstr "Ni kangahe wifuza gusikana Sitasiyo za Wireless?  Hitamo <b>Byahagaritswe</b> kugira ngo ukureho iyi mikorere."
+
+#: setup.php
+msgid "Stations Frequency"
+msgstr "Inshuro z'amastasiyo"
 
 #: setup.php
 msgid "Management"
@@ -1089,14 +2105,6 @@ msgstr "Amezi %d"
 #, php-format
 msgid "%d Year"
 msgstr "Umwaka %d"
-
-#: setup.php
-msgid "Simple Queues"
-msgstr "Imirongo yoroshye"
-
-#: setup.php
-msgid "Storage"
-msgstr "Ububiko"
 
 #: setup.php
 msgid "(edit)"
@@ -1173,12 +2181,3 @@ msgstr "Byahujwe Neza"
 #: setup.php
 msgid "Connection Failed"
 msgstr "Ihuza ryananiranye"
-
-#: setup.php
-msgid "Allow Unverified API TLS Certificates"
-msgstr "Emera impamyabushobozi za TLS za API zitagenzuwe"
-
-#: setup.php
-msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
-msgstr "Hagarika igenzura ry'icyemezo (certificate) n'izina rya mwakirizi ku mihuza ya RouterOS API. Ibi bishobora gushyira amakuru y'injira ya API mu kaga k'igikoresho cyiyitirira ikindi. Bireke bitatoranyijwe kandi ushyiremo ibyemezo byizewe by'igikoresho igihe cyose bishoboka."
-
