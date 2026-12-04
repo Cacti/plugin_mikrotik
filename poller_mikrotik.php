@@ -2411,7 +2411,7 @@ function collect_dhcp_details(array &$host): void {
 				$dhcp['status']             = $row['status'] ?? 'N/A';
 				$dhcp['expires_after']      = isset($row['expires-after']) ? uptimeToSeconds($row['expires-after']) : 0;
 				$dhcp['last_seen']          = isset($row['last-seen']) ? uptimeToSeconds($row['last-seen']) : 0;
-				$dhcp['active_address']     = isset($row['active_address']) ? $row['active-address'] : '';
+				$dhcp['active_address']     = $row['active-address'] ?? '';
 				$dhcp['active_mac_address'] = $row['active-mac-address'] ?? '';
 				$dhcp['active_client_id']   = $row['active-client-id'] ?? '';
 				$dhcp['active_server']      = $row['active-server'] ?? '';

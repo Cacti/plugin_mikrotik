@@ -982,6 +982,8 @@ function mikrotik_config_arrays(): void {
 function mikrotik_draw_navigation_text($nav): array {
 	$nav['mikrotik.php:']              = ['title' => __('MikroTik', 'mikrotik'), 'mapping' => '', 'url' => 'mikrotik.php', 'level' => '0'];
 	$nav['mikrotik.php:devices']       = ['title' => __('Devices', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php', 'level' => '1'];
+	$nav['mikrotik.php:fleet']         = ['title' => __('Fleet Dashboard', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php?action=fleet', 'level' => '1'];
+	$nav['mikrotik.php:dashboard']     = ['title' => __('Device Dashboard', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php?action=dashboard', 'level' => '1'];
 	$nav['mikrotik.php:trees']         = ['title' => __('Trees', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php', 'level' => '1'];
 	$nav['mikrotik.php:queues']        = ['title' => __('Simple Queues', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php', 'level' => '1'];
 	$nav['mikrotik.php:users']         = ['title' => __('Users', 'mikrotik'), 'mapping' => 'mikrotik.php:', 'url' => 'mikrotik.php', 'level' => '1'];

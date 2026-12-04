@@ -1,0 +1,40 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Classic-theme MikroTik Dashboard overrides: light status pills with dark, colour-
+ * matched labels drawn from this theme's device-status hues so the Dashboard
+ * status pill reads correctly on the light Classic surface.
+ */
+
+.mikrotikDashboard { color: #0074a2; }
+
+.mikrotikDashPill--up {
+	background-color: rgba(46, 125, 50, 0.16);
+	color: #1b5e20;
+}
+
+.mikrotikDashPill--warn {
+	background-color: rgba(170, 120, 7, 0.16);
+	color: #86600a;
+}
+
+.mikrotikDashPill--down {
+	background-color: rgba(198, 40, 40, 0.16);
+	color: #b71c1c;
+}
+
+.mikrotikDashPill--unknown {
+	background-color: rgba(97, 97, 97, 0.16);
+	color: #424242;
+}

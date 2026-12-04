@@ -18,6 +18,15 @@ Graphs for multiple MikroTik features including, but not limited to:
 * Viewing of Devices and summary statistics, Users, Queue Trees, Access Points,
   HotSpots, Interfaces, Wireless Station, and Health (sensor) information
 
+* A Fleet Dashboard across every MikroTik device (or one Cacti Site) and a
+  per-device Device Dashboard, opened from the dashboard glyph in the Devices
+  tab's Actions column. Both use the shared Cacti Card API: cards can be
+  reordered, removed, re-added, expanded, maximized and refreshed, and the
+  layout and auto-refresh interval are remembered per user. Cards for optional
+  collectors (DHCP, PPPoE, HotSpot, Simple Queues, Queue Trees, Wireless) and
+  for each health category (temperature, power supplies, fans) appear only
+  when that data has been collected
+
 ## Versions and compatibility
 
 This README describes the `develop` source branch.

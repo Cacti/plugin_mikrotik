@@ -19,6 +19,8 @@ it('adds the mikrotik breadcrumb entries without disturbing existing ones', func
 	expect($nav)->toHaveKey('other.php:');
 	expect($nav)->toHaveKey('mikrotik.php:');
 	expect($nav)->toHaveKey('mikrotik.php:devices');
+	expect($nav['mikrotik.php:fleet']['url'])->toBe('mikrotik.php?action=fleet');
+	expect($nav['mikrotik.php:dashboard']['url'])->toBe('mikrotik.php?action=dashboard');
 	expect($nav)->toHaveKey('mikrotik_users.php:');
 	expect($nav['mikrotik_users.php:edit']['mapping'])->toBe('index.php:,mikrotik_users.php:');
 });
