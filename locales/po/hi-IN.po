@@ -4,19 +4,1222 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-11-12 15:08-0500\nPO-Revision-Date: 2026-11-26 05:53+0000\nLast-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\nLanguage-Team: Hindi <https://translate.cacti.net/projects/cacti/mikrotik/hi/>\nLanguage: hi-IN\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n > 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-03 21:49-0500\n"
+"PO-Revision-Date: 2026-11-26 05:53+0000\n"
+"Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
+"Language-Team: Hindi <https://translate.cacti.net/projects/cacti/mikrotik/hi/>\n"
+"Language: hi-IN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 5.11.4\n"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "N/A"
+msgstr "लागू नहीं"
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dd %dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dh %dm"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "%dm %ds"
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Disabled"
+msgstr "अक्षम"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Up"
+msgstr "ऊपर"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Recovering"
+msgstr "पुन: प्राप्त करना"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php mikrotik.php
+msgid "Down"
+msgstr "नीचे"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Unknown"
+msgstr "अज्ञात"
+
+#: includes/dashboard_common.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Refresh"
+msgstr "रीफ्रैश करो"
+
+#: includes/dashboard_common.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "now %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "min %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "avg %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, php-format
+msgid "max %s"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Average"
+msgstr ""
+
+#: includes/dashboard_common.php mikrotik.php
+msgid "Open Device Dashboard"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "This dashboard has too many cards to save its layout."
+msgstr ""
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+msgid "Invalid request. Please try again."
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d मिनट"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%s Seconds"
+msgid "30 Seconds"
+msgstr "%s सेकंड"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 Minutes"
+msgstr "%d मिनट"
+
+#: includes/dashboard_common.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add card"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Add a card…"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Refresh"
+msgid "No Refresh"
+msgstr "रीफ्रैश करो"
+
+#: includes/dashboard_common.php includes/dashboard_fleet.php
+msgid "OK"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Failed"
+msgstr ""
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Auto Discovery Settings"
+msgid "Auto Discovery"
+msgstr "ऑटो डिस्कवरी सेटिंग्स"
+
+#: includes/dashboard_common.php includes/dashboard_device.php setup.php
+msgid "Storage"
+msgstr "स्टोरेज"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processor"
+msgstr "प्रक्रम"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Interfaces"
+msgstr "इंटरफ़ेस"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Simple Queues / PPPoE"
+msgstr "सरल कतारें"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queue Trees"
+msgstr "कतार ट्री"
+
+#: includes/dashboard_common.php includes/dashboard_device.php
+#: includes/dashboard_fleet.php
+#, fuzzy
+msgid "HotSpot Users"
+msgstr "हॉट स्पॉट"
+
+#: includes/dashboard_common.php includes/dashboard_device.php mikrotik.php
+msgid "Wireless Registrations"
+msgstr "वायरलेस पंजीकरण"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Address Lists"
+msgid "DNS / DHCP / Address Lists"
+msgstr "पता सूचियाँ"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device Graph Automation"
+msgid "Device Information"
+msgstr "डिवाइस ग्राफ़ स्वचालन"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "CPUs"
+msgid "CPU"
+msgstr "CPUs"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Memory"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Used Disk"
+msgid "Disk"
+msgstr "प्रयुक्त डिस्क"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensor"
+msgstr "हेल्थ सेंसर"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Processes"
+msgid "Processors"
+msgstr "प्रक्रम"
+
+#: includes/dashboard_device.php
+msgid "Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "DHCP Addresses"
+msgstr "IP सिरनामा"
+
+#: includes/dashboard_device.php
+msgid "DHCP Leases"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Clients"
+msgid "PPPoE Clients"
+msgstr "क्लाइंट्स"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
+msgid "Simple Queues"
+msgstr "सरल कतारें"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Wireless Aps"
+msgid "Wireless"
+msgstr "वायरलेस APs"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperatures"
+msgstr "खाका"
+
+#: includes/dashboard_device.php
+msgid "Power"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Fans"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "Polling Status"
+msgstr "स्थिति"
+
+#: includes/dashboard_device.php
+msgid "No information has been collected for this device yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (%s available)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "%s (upgrade to %s pending)"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Device"
+msgstr "डिवाइस"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Hostname"
+msgstr "होस्टनाम"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Site"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "User Name"
+msgid "System Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Description"
+msgstr "विवरण"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RouterBOOT Firmware"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Serial Number"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Software ID"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "CPUs"
+msgstr "CPUs"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Frequency"
+msgid "CPU Frequency"
+msgstr "आवृत्ति"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Uptime(d:h:m)"
+msgid "Uptime"
+msgstr "अपटाइम (दि:घं:मि)"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Actions"
+msgid "Location"
+msgstr "कार्रवाइयाँ"
+
+#: includes/dashboard_device.php
+msgid "Contact"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "This device reports no temperatures."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "The device is not reachable."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "cores %s – %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No processor readings have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, php-format
+msgid "Core %d"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No storage has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Size"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used"
+msgstr "प्रयुक्त मेमोरी"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Used Mem"
+msgid "Used %"
+msgstr "प्रयुक्त मेमोरी"
+
+#: includes/dashboard_device.php
+msgid "No interfaces have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Inbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Outbound"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Received"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Sent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Drops"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Summed across every interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Interfaces"
+msgid "Interface"
+msgstr "इंटरफ़ेस"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "In"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Qs Out"
+msgid "Out"
+msgstr "Qs आउट"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Errors"
+msgstr "Rx त्रुटियां"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Errors"
+msgstr "Tx त्रुटियाँ"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Last Seen"
+msgstr "अंतिम बार देखा गया"
+
+#: includes/dashboard_device.php
+msgid "No DHCP leases have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php
+msgid "Type"
+msgstr "प्रकार"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Address"
+msgstr "पता"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "MAC Address"
+msgstr "MAC पता"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Server"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+#: mikrotik_users.php
+msgid "Status"
+msgstr "स्थिति"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Expired"
+msgid "Expires"
+msgstr "समय-सीमा समाप्त"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Blocked"
+msgstr "अवरुद्ध"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Dynamic"
+msgstr "डायनेमिक"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Static"
+msgstr "स्टैटिक"
+
+#: includes/dashboard_device.php setup.php
+msgid "Never"
+msgstr "कभी नहीं"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "No HotSpot users are connected."
+msgstr "हॉटस्पॉट उपयोगकर्ता आवृत्ति"
+
+#: includes/dashboard_device.php
+msgid "No PPPoE clients are connected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Clients"
+msgstr "कनेक्ट समय"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Connect Time"
+msgid "Connected Users"
+msgstr "कनेक्ट समय"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "User"
+msgstr "उपयोगकर्ता"
+
+#: includes/dashboard_device.php
+msgid "Caller / MAC"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "RADIUS"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "No Simple Queues Found"
+msgid "No Simple Queues have been collected yet."
+msgstr "कोई सिंपल क्यू (Simple Queue) नहीं मिली"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queues"
+msgid "Queue"
+msgstr "कतारें"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Target"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "No Queue Trees have been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Queue Trees"
+msgid "Queue Tree"
+msgstr "कतार ट्री"
+
+#: includes/dashboard_device.php
+msgid "Parent"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Flow"
+msgstr "फ़्लो"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Tx Rate"
+msgid "Rate"
+msgstr "Tx दर"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Packets"
+msgid "Packets/s"
+msgstr "Rx पैकेट"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Total Bytes"
+msgstr "कुल बाइट्स"
+
+#: includes/dashboard_device.php
+msgid "No wireless data has been collected yet."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Access Point Frequency"
+msgid "Access Points"
+msgstr "एक्सेस पॉइंट आवृत्ति"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "SSID"
+msgstr "SSID"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Band"
+msgstr "बैंड"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Frequency"
+msgstr "आवृत्ति"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Clients"
+msgstr "क्लाइंट्स"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
+msgid "Noise Floor"
+msgstr "नॉइज़ फ़्लोर (Noise Floor)"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "CCQ"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Registrations"
+msgstr "पंजीकरण"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Clients"
+msgid "Client"
+msgstr "क्लाइंट्स"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Signal (dBm)"
+msgid "Signal"
+msgstr "सिग्नल (dBm)"
+
+#: includes/dashboard_device.php
+msgid "SNR"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Tx Rate"
+msgstr "Tx दर"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Rx Rate"
+msgstr "Rx दर"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Running"
+msgstr "चल रहा है"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Stop"
+msgid "Stopped"
+msgstr "रोकें"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Active"
+msgid "Active Fan"
+msgstr "सक्रिय"
+
+#: includes/dashboard_device.php
+msgid "This device reports no readings in this category."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled globally"
+msgstr "अक्षम"
+
+#: includes/dashboard_device.php
+msgid "Configured"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Configured (SSL)"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "MikroTik Credentials"
+msgid "No credentials"
+msgstr "MikroTik क्रेडेंशियल"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Status"
+msgid "Cacti Status"
+msgstr "स्थिति"
+
+#: includes/dashboard_device.php
+msgid "Availability"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Response"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "Avg Response"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "SNMP Version"
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "RouterOS API"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Failed Polls"
+msgstr ""
+
+#: includes/dashboard_device.php
+msgid "Last Failure"
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Recovery"
+msgstr "अंतिम बार देखा गया"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Rx Errors"
+msgid "Last Error"
+msgstr "Rx त्रुटियां"
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device Clock"
+msgstr "डिवाइस"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Health Sensors"
+msgstr "हेल्थ सेंसर"
+
+#: includes/dashboard_device.php mikrotik.php mikrotik_users.php setup.php
+msgid "Users"
+msgstr "उपयोगकर्ता"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "DNS Cache"
+msgstr "DNS कैश"
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Address Lists"
+msgstr "पता सूचियाँ"
+
+#: includes/dashboard_device.php
+msgid "Data Freshness"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Data"
+msgstr "डाटा"
+
+#: includes/dashboard_device.php
+msgid "Items"
+msgstr ""
+
+#: includes/dashboard_device.php mikrotik.php
+msgid "Last Updated"
+msgstr "अंतिम अपडेट"
+
+#: includes/dashboard_device.php
+msgid "This graph is no longer available."
+msgstr ""
+
+#: includes/dashboard_device.php
+#, fuzzy
+#| msgid "Device"
+msgid "Device graph"
+msgstr "डिवाइस"
+
+#: includes/dashboard_device.php
+msgid "No device selected."
+msgstr ""
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown card."
+msgstr "अज्ञात"
+
+#: includes/dashboard_device.php mikrotik.php setup.php
+#, fuzzy
+#| msgid "Devices"
+msgid "Device Dashboard"
+msgstr "डिवाइस"
+
+#: includes/dashboard_device.php
+msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by clicking the device's dashboard glyph. The Device Dashboard remembers the last device you opened."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "All Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Site"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Overview"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Status Distribution"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Resources"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Gauges"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "Busiest Interfaces"
+msgstr "इंटरफ़ेस देखें"
+
+#: includes/dashboard_fleet.php
+msgid "DHCP Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Temperatures"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Power Supplies"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fleet Fans"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Versions"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php setup.php
+msgid "Devices"
+msgstr "डिवाइस"
+
+#: includes/dashboard_fleet.php
+msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Average availability %s, average response %s."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No reachable devices are reporting resources yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Disk Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Memory Used"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Across %s reachable devices, from the latest poll."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg CPU"
+msgstr "औसत इन"
+
+#: includes/dashboard_fleet.php
+msgid "Avg Disk"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Avg Memory"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "min %s · max %s"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total In"
+msgid "Total"
+msgstr "कुल इन"
+
+#: includes/dashboard_fleet.php
+msgid "Summed across every monitored interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No interfaces are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No DHCP leases have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "IP Address"
+msgid "Total Addresses"
+msgstr "IP सिरनामा"
+
+#: includes/dashboard_fleet.php mikrotik.php mikrotik_users.php
+msgid "Active"
+msgstr "सक्रिय"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Blocked / Disabled"
+msgstr "अक्षम"
+
+#: includes/dashboard_fleet.php
+msgid "Servers"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Type"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Lease Activity"
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik_users.php
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+#: includes/dashboard_fleet.php
+msgid "No HotSpot users are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No PPPoE clients are connected in this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Busiest Sessions"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No sessions are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Simple Queues have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Queues"
+msgstr "कतारें"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Simple Queues"
+msgid "Busiest Queues"
+msgstr "सरल कतारें"
+
+#: includes/dashboard_fleet.php
+msgid "No queues are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees have been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Throughput"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "Busiest Queue Trees"
+msgstr "क्यू ट्री देखें"
+
+#: includes/dashboard_fleet.php
+msgid "No Queue Trees are passing traffic."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg Signal"
+msgstr "औसत इन"
+
+#: includes/dashboard_fleet.php
+msgid "Weakest Signal"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Avg In"
+msgid "Avg SNR"
+msgstr "औसत इन"
+
+#: includes/dashboard_fleet.php
+msgid "PSUs OK"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "PSUs Failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Total Mem"
+msgid "Total Power"
+msgstr "कुल मेमोरी"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s: %s has failed"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Fans Reporting"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Health Sensors"
+msgid "Hottest Sensors"
+msgstr "हेल्थ सेंसर"
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "Sensor"
+msgstr "सेंसर"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Template"
+msgid "Temperature"
+msgstr "खाका"
+
+#: includes/dashboard_fleet.php
+msgid "No health readings are available for this scope."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Latest RouterOS"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Current"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Behind"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterBOOT Upgrades"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "RouterOS Version"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Scheduled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Not Run Yet"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Overdue"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Enabled"
+msgstr "पोलर सक्षम"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Poller Enabled"
+msgid "Poller"
+msgstr "पोलर सक्षम"
+
+#: includes/dashboard_fleet.php
+msgid "Last Run Time"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Hosts Polled"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Maximum Concurrent Collectors"
+msgid "Max Collectors"
+msgstr "अधिकतम समवर्ती कलेक्टर"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Running"
+msgid "Running Now"
+msgstr "चल रहा है"
+
+#: includes/dashboard_fleet.php
+msgid "Slowest Response"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Collector"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Last Seen"
+msgid "Last Run"
+msgstr "अंतिम बार देखा गया"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "Status"
+msgid "State"
+msgstr "स्थिति"
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php mikrotik.php
+msgid "DHCP"
+msgstr "DHCP"
+
+#: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "PPPoe"
+msgid "PPPoE"
+msgstr "PPPoE"
 
 #: mikrotik.php
 msgid "Present"
 msgstr "उपस्थित"
-
-#: mikrotik.php
-msgid "Unknown"
-msgstr "अज्ञात"
-
-#: mikrotik.php
-msgid "Running"
-msgstr "चल रहा है"
 
 #: mikrotik.php
 msgid "Warning"
@@ -26,49 +1229,13 @@ msgstr "चेतावनी"
 msgid "Testing"
 msgstr "परीक्षण"
 
-#: mikrotik.php
-msgid "Down"
-msgstr "नीचे"
-
 #: mikrotik.php setup.php
-msgid "Devices"
-msgstr "डिवाइस"
-
-#: mikrotik.php mikrotik_users.php setup.php
-msgid "Users"
-msgstr "उपयोगकर्ता"
-
-#: mikrotik.php
-msgid "Queues"
-msgstr "कतारें"
-
-#: mikrotik.php
-msgid "Queue Trees"
-msgstr "कतार ट्री"
-
-#: mikrotik.php setup.php
-msgid "Interfaces"
-msgstr "इंटरफ़ेस"
-
-#: mikrotik.php
-msgid "DHCP"
-msgstr "DHCP"
-
-#: mikrotik.php
-msgid "DNS Cache"
-msgstr "DNS कैश"
-
-#: mikrotik.php
-msgid "Address Lists"
-msgstr "पता सूचियाँ"
+msgid "Fleet Dashboard"
+msgstr ""
 
 #: mikrotik.php setup.php
 msgid "Wireless Aps"
 msgstr "वायरलेस APs"
-
-#: mikrotik.php
-msgid "Wireless Registrations"
-msgstr "वायरलेस पंजीकरण"
 
 #: mikrotik.php setup.php
 msgid "Health"
@@ -86,10 +1253,6 @@ msgstr "इंटरफ़ेस आँकड़े"
 msgid "Search"
 msgstr "खोजें"
 
-#: mikrotik.php
-msgid "Device"
-msgstr "डिवाइस"
-
 #: mikrotik.php mikrotik_users.php
 msgid "All"
 msgstr "सभी"
@@ -97,10 +1260,6 @@ msgstr "सभी"
 #: mikrotik.php mikrotik_users.php
 msgid "Default"
 msgstr "डिफ़ॉल्ट"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Active"
-msgstr "सक्रिय"
 
 #: mikrotik.php
 msgid "Since Reset"
@@ -117,10 +1276,6 @@ msgstr "साफ़ करें"
 #: mikrotik.php setup.php
 msgid "Actions"
 msgstr "कार्रवाइयाँ"
-
-#: mikrotik.php
-msgid "Hostname"
-msgstr "होस्टनाम"
 
 #: mikrotik.php
 msgid "Name"
@@ -141,18 +1296,6 @@ msgstr "Rx पैकेट"
 #: mikrotik.php
 msgid "Tx Packets"
 msgstr "Tx पैकेट"
-
-#: mikrotik.php
-msgid "Rx Errors"
-msgstr "Rx त्रुटियां"
-
-#: mikrotik.php
-msgid "Tx Errors"
-msgstr "Tx त्रुटियाँ"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Last Seen"
-msgstr "अंतिम बार देखा गया"
 
 #: mikrotik.php
 msgid "Edit Device"
@@ -219,20 +1362,12 @@ msgid "Trees"
 msgstr "पेड़"
 
 #: mikrotik.php
-msgid "Flow"
-msgstr "फ़्लो"
-
-#: mikrotik.php
 msgid "Cur Bytes"
 msgstr "वर्तमान बाइट्स"
 
 #: mikrotik.php
 msgid "Cur Packets"
 msgstr "वर्तमान पैकेट्स"
-
-#: mikrotik.php
-msgid "Total Bytes"
-msgstr "कुल बाइट्स"
 
 #: mikrotik.php
 msgid "Total Packets"
@@ -251,40 +1386,12 @@ msgid "Aps"
 msgstr "एक्सेस पॉइंट्स (APs)"
 
 #: mikrotik.php
-msgid "SSID"
-msgstr "SSID"
-
-#: mikrotik.php
 msgid "BSSID"
 msgstr "BSSID"
 
 #: mikrotik.php
-msgid "Tx Rate"
-msgstr "Tx दर"
-
-#: mikrotik.php
-msgid "Rx Rate"
-msgstr "Rx दर"
-
-#: mikrotik.php
-msgid "Clients"
-msgstr "क्लाइंट्स"
-
-#: mikrotik.php
 msgid "Auth Clients"
 msgstr "प्रमाणीकरण क्लाइंट्स"
-
-#: mikrotik.php
-msgid "Frequency"
-msgstr "आवृत्ति"
-
-#: mikrotik.php
-msgid "Band"
-msgstr "बैंड"
-
-#: mikrotik.php
-msgid "Noise Floor"
-msgstr "नॉइज़ फ़्लोर (Noise Floor)"
 
 #: mikrotik.php
 msgid "Tx CQQ"
@@ -293,10 +1400,6 @@ msgstr "Tx CQQ"
 #: mikrotik.php
 msgid "User Statistics"
 msgstr "उपयोगकर्ता आँकड़े"
-
-#: mikrotik.php mikrotik_users.php
-msgid "Type"
-msgstr "प्रकार"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Hotspot"
@@ -309,10 +1412,6 @@ msgstr "PPPoE"
 #: mikrotik.php
 msgid "Active Users"
 msgstr "सक्रिय उपयोगकर्ता"
-
-#: mikrotik.php
-msgid "User"
-msgstr "उपयोगकर्ता"
 
 #: mikrotik.php
 msgid "IP Address"
@@ -350,10 +1449,6 @@ msgstr "कुल इन"
 msgid "Total Out"
 msgstr "कुल आउट"
 
-#: mikrotik.php
-msgid "N/A"
-msgstr "लागू नहीं"
-
 #: mikrotik.php mikrotik_users.php
 msgid "No Users Found"
 msgstr "कोई उपयोग्कर्ता नहीं मिले"
@@ -376,26 +1471,6 @@ msgstr "डिवाइस फ़िल्टर (नवीनतम MikroTik �
 msgid "ChangeLog"
 msgstr "चेंजलॉग"
 
-#: mikrotik.php mikrotik_users.php
-msgid "Status"
-msgstr "स्थिति"
-
-#: mikrotik.php
-msgid "Recovering"
-msgstr "पुन: प्राप्त करना"
-
-#: mikrotik.php
-msgid "Up"
-msgstr "ऊपर"
-
-#: mikrotik.php setup.php
-msgid "Disabled"
-msgstr "अक्षम"
-
-#: mikrotik.php
-msgid "Description"
-msgstr "विवरण"
-
 #: mikrotik.php
 msgid "FW Ver"
 msgstr "FW संस्करण"
@@ -411,10 +1486,6 @@ msgstr "अपटाइम (दि:घं:मि)"
 #: mikrotik.php
 msgid "CPU %%%"
 msgstr "CPU %%%"
-
-#: mikrotik.php
-msgid "CPUs"
-msgstr "CPUs"
 
 #: mikrotik.php
 msgid "Processes"
@@ -575,10 +1646,6 @@ msgid "Shift Time Forward"
 msgstr "शिफ्ट टाइम फॉरवर्ड"
 
 #: mikrotik.php
-msgid "Refresh"
-msgstr "रीफ्रैश करो"
-
-#: mikrotik.php
 msgid "Refresh selected time span"
 msgstr "चयनित समय अवधि को ताज़ा करें"
 
@@ -607,15 +1674,7 @@ msgid "Graph Preview Filters"
 msgstr "ग्राफ़ पूर्वावलोकन फ़िल्टर"
 
 #: mikrotik.php
-msgid "Health Sensors"
-msgstr "हेल्थ सेंसर"
-
-#: mikrotik.php
 msgid "Sensors"
-msgstr "सेंसर"
-
-#: mikrotik.php
-msgid "Sensor"
 msgstr "सेंसर"
 
 #: mikrotik.php
@@ -635,16 +1694,8 @@ msgid "Wireless Registration Stats"
 msgstr "वायरलेस पंजीकरण आँकड़े"
 
 #: mikrotik.php
-msgid "Registrations"
-msgstr "पंजीकरण"
-
-#: mikrotik.php
 msgid "Client Name"
 msgstr "क्लाइंट नाम"
-
-#: mikrotik.php
-msgid "MAC Address"
-msgstr "MAC पता"
 
 #: mikrotik.php
 msgid "Signal (dBm)"
@@ -667,25 +1718,9 @@ msgid "Expires in"
 msgstr "समाप्ति में शेष"
 
 #: mikrotik.php
-msgid "Blocked"
-msgstr "अवरुद्ध"
-
-#: mikrotik.php
-msgid "Last Updated"
-msgstr "अंतिम अपडेट"
-
-#: mikrotik.php
 #, php-format
 msgid "%s Seconds"
 msgstr "%s सेकंड"
-
-#: mikrotik.php
-msgid "Dynamic"
-msgstr "डायनेमिक"
-
-#: mikrotik.php
-msgid "Static"
-msgstr "स्टैटिक"
 
 #: mikrotik.php
 msgid "No DHCP Entries Found"
@@ -704,10 +1739,6 @@ msgid "Export"
 msgstr "एक्सपोर्ट"
 
 #: mikrotik.php
-msgid "Data"
-msgstr "डाटा"
-
-#: mikrotik.php
 msgid "TTL"
 msgstr "TTL"
 
@@ -718,10 +1749,6 @@ msgstr "कोई DNS प्रविष्टियाँ नहीं मि�
 #: mikrotik.php
 msgid "List"
 msgstr "सूची"
-
-#: mikrotik.php
-msgid "Address"
-msgstr "पता"
 
 #: mikrotik.php
 msgid "Timeout"
@@ -764,10 +1791,6 @@ msgid "MikroTik Users"
 msgstr "MikroTik उपयोगकर्ता"
 
 #: mikrotik_users.php
-msgid "Inactive"
-msgstr "निष्क्रिय"
-
-#: mikrotik_users.php
 msgid "User Name"
 msgstr "उपयोगकर्ता नाम"
 
@@ -792,12 +1815,12 @@ msgid "General Settings"
 msgstr "सामान्य सेटिंग्स"
 
 #: setup.php
-msgid "Poller Enabled"
-msgstr "पोलर सक्षम"
-
-#: setup.php
 msgid "Check this box, if you want MikroTik polling to be enabled.  Otherwise, the poller will not function."
 msgstr "यदि आप MikroTik पोलिंग सक्षम करना चाहते हैं, तो इस बॉक्स को चुनें। अन्यथा, पोलर (Poller) कार्य नहीं करेगा।"
+
+#: setup.php
+msgid "Poller Enabled"
+msgstr "पोलर सक्षम"
 
 #: setup.php
 msgid "API Polling Enabled"
@@ -806,6 +1829,14 @@ msgstr "API पोलिंग सक्षम"
 #: setup.php
 msgid "Check this box, if you want Cacti to poll various settings using the MikroTik API.  If for some reason you don't have access to the MikroTik API, uncheck this option."
 msgstr "यदि आप चाहते हैं कि Cacti, MikroTik API का उपयोग करके विभिन्न सेटिंग्स की पोलिंग करे, तो इस बॉक्स को चिह्नित करें। यदि किसी कारण से आपके पास MikroTik API की पहुँच नहीं है, तो इस विकल्प को अचयनित करें।"
+
+#: setup.php
+msgid "Allow Unverified API TLS Certificates"
+msgstr "असत्यापित API TLS प्रमाणपत्रों की अनुमति दें"
+
+#: setup.php
+msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
+msgstr "RouterOS API कनेक्शन के लिए प्रमाणपत्र और होस्टनाम सत्यापन अक्षम करें। इससे API क्रेडेंशियल किसी छद्म डिवाइस के सामने उजागर हो सकते हैं। जब भी संभव हो, इसे अचयनित छोड़ें और विश्वसनीय डिवाइस प्रमाणपत्र स्थापित करें।"
 
 #: setup.php
 msgid "Automatically Discover Cacti Devices"
@@ -882,12 +1913,12 @@ msgid "How long would you like to retain Address List history?"
 msgstr "आप पता सूची इतिहास को कब तक बनाए रखना चाहेंगे?"
 
 #: setup.php
-msgid "Wireless Registration Retention"
-msgstr "वायरलेस पंजीकरण प्रतिधारण"
-
-#: setup.php
 msgid "How long would you like to retain Wireless Registrations that are no longer seen?  When a registration is removed, its Graphs and Data Sources are removed as well."
 msgstr "आप उन वायरलेस पंजीकरणों को कितने समय तक बनाए रखना चाहेंगे जो अब दिखाई नहीं दे रहे हैं? जब कोई पंजीकरण हटाया जाता है, तो उसके ग्राफ़ और डेटा स्रोत भी हटा दिए जाते हैं।"
+
+#: setup.php
+msgid "Wireless Registration Retention"
+msgstr "वायरलेस पंजीकरण प्रतिधारण"
 
 #: setup.php
 msgid "Device Graph Automation"
@@ -900,10 +1931,6 @@ msgstr "स्वचालित रूप से नए ग्राफ़ ज�
 #: setup.php
 msgid "How often do you want to check for new objects to graph?"
 msgstr "आप ग्राफ़ बनाने के लिए नए ऑब्जेक्ट्स की जांच कितनी बार करना चाहते हैं?"
-
-#: setup.php
-msgid "Never"
-msgstr "कभी नहीं"
 
 #: setup.php
 #, php-format
@@ -951,28 +1978,28 @@ msgid "Device Collection Frequencies"
 msgstr "डिवाइस संग्रह आवृत्तियाँ"
 
 #: setup.php
-msgid "Storage Frequency"
-msgstr "स्टोरेज आवृत्ति"
-
-#: setup.php
 msgid "How often do you want to scan Storage Statistics?"
 msgstr "आप संग्रहण सांख्यिकी को कितनी बार स्कैन करना चाहते हैं?"
 
 #: setup.php
-msgid "Processor Frequency"
-msgstr "प्रोसेसर आवृत्ति"
+msgid "Storage Frequency"
+msgstr "स्टोरेज आवृत्ति"
 
 #: setup.php
 msgid "How often do you want to scan Device Processor Statistics?"
 msgstr "आप डिवाइस प्रोसेसर सांख्यिकी को कितनी बार स्कैन करना चाहते हैं?"
 
 #: setup.php
-msgid "Interfaces Frequency"
-msgstr "इंटरफ़ेस आवृत्ति"
+msgid "Processor Frequency"
+msgstr "प्रोसेसर आवृत्ति"
 
 #: setup.php
 msgid "How often do you want to scan the Interfaces?"
 msgstr "आप इंटरफ़ेस को कितनी बार स्कैन करना चाहते हैं?"
+
+#: setup.php
+msgid "Interfaces Frequency"
+msgstr "इंटरफ़ेस आवृत्ति"
 
 #: setup.php
 msgid "DNS/DHCP/List Frequency"
@@ -987,20 +2014,20 @@ msgid "Queue/Tree Collection Frequencies"
 msgstr "क्यू/ट्री संग्रह आवृत्तियाँ"
 
 #: setup.php
-msgid "Simple Queue/PPPoe Frequency"
-msgstr "सिंपल क्यू / PPPoE आवृत्ति"
-
-#: setup.php
 msgid "How often do you want to scan Simple Queue Statistics?  Select <b>Disabled</b> to remove this feature."
 msgstr "आप सिंपल क्यू सांख्यिकी को कितनी बार स्कैन करना चाहते हैं? इस सुविधा को हटाने के लिए <b>अक्षम</b> का चयन करें।"
 
 #: setup.php
-msgid "Queue Trees Frequency"
-msgstr "कतार ट्री आवृत्ति"
+msgid "Simple Queue/PPPoe Frequency"
+msgstr "सिंपल क्यू / PPPoE आवृत्ति"
 
 #: setup.php
 msgid "How often do you want to scan the Queue Trees?  Select <b>Disabled</b> to remove this feature."
 msgstr "आप क्यू ट्री को कितनी बार स्कैन करना चाहते हैं? इस सुविधा को हटाने के लिए <b>अक्षम</b> का चयन करें।"
+
+#: setup.php
+msgid "Queue Trees Frequency"
+msgstr "कतार ट्री आवृत्ति"
 
 #: setup.php
 msgid "Wireless Collection Frequencies"
@@ -1023,20 +2050,20 @@ msgid "How often do you want to scan the Wireless Access Points?  Select <b>Disa
 msgstr "आप वायरलेस एक्सेस पॉइंट्स को कितनी बार स्कैन करना चाहते हैं? इस सुविधा को हटाने के लिए <b>अक्षम</b> का चयन करें।"
 
 #: setup.php
-msgid "Registrations Frequency"
-msgstr "पंजीकरण आवृत्ति"
-
-#: setup.php
 msgid "How often do you want to scan the Wireless Registrations?  Select <b>Disabled</b> to remove this feature."
 msgstr "आप वायरलेस पंजीकरण को कितनी बार स्कैन करना चाहते हैं? इस सुविधा को हटाने के लिए <b>अक्षम</b> का चयन करें।"
 
 #: setup.php
-msgid "Stations Frequency"
-msgstr "स्टेशन आवृत्ति"
+msgid "Registrations Frequency"
+msgstr "पंजीकरण आवृत्ति"
 
 #: setup.php
 msgid "How often do you want to scan the Wireless Stations?  Select <b>Disabled</b> to remove this feature."
 msgstr "आप वायरलेस स्टेशनों को कितनी बार स्कैन करना चाहते हैं? इस सुविधा को हटाने के लिए <b>अक्षम</b> का चयन करें।"
+
+#: setup.php
+msgid "Stations Frequency"
+msgstr "स्टेशन आवृत्ति"
 
 #: setup.php
 msgid "Management"
@@ -1078,14 +2105,6 @@ msgstr "%d महीने"
 #, php-format
 msgid "%d Year"
 msgstr "%d वर्ष"
-
-#: setup.php
-msgid "Simple Queues"
-msgstr "सरल कतारें"
-
-#: setup.php
-msgid "Storage"
-msgstr "स्टोरेज"
 
 #: setup.php
 msgid "(edit)"
@@ -1163,14 +2182,6 @@ msgstr "सफलतापूर्वक कनेक्ट हुआ"
 msgid "Connection Failed"
 msgstr "कनेक्शन असफल"
 
-#: setup.php
-msgid "Allow Unverified API TLS Certificates"
-msgstr "असत्यापित API TLS प्रमाणपत्रों की अनुमति दें"
-
-#: setup.php
-msgid "Disable certificate and hostname verification for RouterOS API connections. This can expose API credentials to an impersonated device. Leave unchecked and install trusted device certificates whenever possible."
-msgstr "RouterOS API कनेक्शन के लिए प्रमाणपत्र और होस्टनाम सत्यापन अक्षम करें। इससे API क्रेडेंशियल किसी छद्म डिवाइस के सामने उजागर हो सकते हैं। जब भी संभव हो, इसे अचयनित छोड़ें और विश्वसनीय डिवाइस प्रमाणपत्र स्थापित करें।"
-
 #, fuzzy
 #~ msgid "Signal to Noise"
 #~ msgstr "शोर करने के लिए संकेत"
@@ -1186,10 +2197,6 @@ msgstr "RouterOS API कनेक्शन के लिए प्रमाण�
 #, fuzzy
 #~ msgid "MikroTik Auto Discovery Frequency"
 #~ msgstr "मिक्रोटिक ऑटो डिस्कवरी फ्रीक्वेंसी"
-
-#, fuzzy
-#~ msgid "Hot Spots"
-#~ msgstr "हॉट स्पॉट"
 
 #, fuzzy
 #~ msgid "Wireless Routes"
