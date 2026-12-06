@@ -2190,7 +2190,8 @@ function mikrotik_devices(): void {
 		'uptime'          => ['display' => __('Uptime(d:h:m)', 'mikrotik'), 'sort' => 'DESC', 'align' => 'right'],
 		'trees'           => ['display' => __('Trees', 'mikrotik'),         'sort' => 'DESC', 'align' => 'right'],
 		'users'           => ['display' => __('Users', 'mikrotik'),         'sort' => 'DESC', 'align' => 'right'],
-		'cpuPercent'      => ['display' => __('CPU %%%', 'mikrotik'),       'sort' => 'DESC', 'align' => 'right'],
+		// xgettext:no-php-format
+		'cpuPercent'      => ['display' => __('CPU %%', 'mikrotik'),       'sort' => 'DESC', 'align' => 'right'],
 		'numCpus'         => ['display' => __('CPUs', 'mikrotik'),          'sort' => 'DESC', 'align' => 'right'],
 		'processes'       => ['display' => __('Processes', 'mikrotik'),     'sort' => 'DESC', 'align' => 'right'],
 		'memSize'         => ['display' => __('Total Mem', 'mikrotik'),     'sort' => 'DESC', 'align' => 'right'],

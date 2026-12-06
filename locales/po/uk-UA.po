@@ -1484,8 +1484,9 @@ msgid "Uptime(d:h:m)"
 msgstr "Час роботи (д:г:хв)"
 
 #: mikrotik.php
-msgid "CPU %%%"
-msgstr "ЦП %%%"
+#, no-php-format
+msgid "CPU %%"
+msgstr "ЦП %%"
 
 #: mikrotik.php
 msgid "Processes"
