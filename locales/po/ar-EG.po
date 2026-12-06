@@ -1484,7 +1484,9 @@ msgid "Uptime(d:h:m)"
 msgstr "الجهوزية (د: ح: م)"
 
 #: mikrotik.php
-msgid "CPU %%%"
+#, fuzzy, no-php-format
+#| msgid "CPU %%%"
+msgid "CPU %%"
 msgstr "وحدة المعالجة المركزية ٪"
 
 #: mikrotik.php
