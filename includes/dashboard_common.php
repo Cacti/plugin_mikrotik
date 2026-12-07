@@ -852,16 +852,18 @@ function mikrotik_dash_refresh_save(string $setting): string {
 }
 
 /**
- * The page timer Cacti's footer (include/global_session.php) arms when no page
- * refresh is set: remembered sessions, the guest user and Basic authentication
- * never time out, a console user's own auto logout time applies, and otherwise
- * the session lifetime. The dashboard script restores it once the dashboard
- * has left the screen, so its refresh cannot outlive it.
+ * Return the page timer Cacti's footer arms when no page refresh is set.
  *
  * @return array{seconds: int, page: string, logout: bool}
  */
 function mikrotik_dash_core_timer(): array {
 	global $config;
+
+	// Mirrors include/global_session.php: remembered sessions, the guest user
+	// and Basic authentication never time out, a console user's own auto
+	// logout time applies, and otherwise the session lifetime.
+	// mikrotikDashGuardPageTimer() restores it once the dashboard has left the
+	// screen, so the dashboard's refresh cannot outlive it.
 
 	$never  = ['seconds' => 99999999, 'page' => '', 'logout' => false];
 	$logout = $config['url_path'] . 'logout.php?action=timeout';
@@ -885,9 +887,6 @@ function mikrotik_dash_core_timer(): array {
 
 /**
  * Arm Cacti's page refresh for a dashboard (refreshed in place by the adapter).
- * Cacti's footer turns it into the page timer globals, which outlive ajax
- * navigation; mikrotikDashGuardPageTimer() (js/mikrotik_dashboard.js) resets
- * them once the dashboard has left the screen.
  *
  * @param int    $seconds The interval; 0 or less leaves Cacti's default timer.
  * @param string $page    The URL Cacti re-fetches on each tick.
@@ -899,6 +898,9 @@ function mikrotik_dash_print_refresh(int $seconds, string $page): void {
 		return;
 	}
 
+	// Cacti's footer turns this into the page timer globals, which outlive ajax
+	// navigation; mikrotikDashGuardPageTimer() (js/mikrotik_dashboard.js) resets
+	// them once the dashboard has left the screen.
 	set_page_refresh([
 		'seconds' => $seconds,
 		'page'    => $page,
