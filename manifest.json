@@ -3,6 +3,7 @@
         "MIKROTIK-MIB.txt"
     ],
     "expected": [
+        "AGENTS.md",
         "CHANGELOG.md",
         "INFO",
         "LICENSE",
