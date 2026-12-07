@@ -190,12 +190,13 @@ function mikrotikDashBindSort(container, namespace) {
  * left the screen without another dashboard grid taking its place, the globals
  * still point at this dashboard, put back the timer Cacti's footer arms without
  * a page refresh (data-core-timer), so the dashboard cannot be loaded over the
- * page shown now. A MutationObserver on #main is used because, unlike a timer,
- * it survives that sweep; it runs after Cacti has swapped the page in. */
+ * page shown now. A MutationObserver is used because, unlike a timer, it
+ * survives that sweep, and runs after Cacti has swapped the page in. It watches
+ * the whole body: page loads empty #main, but top-tab loads replace
+ * #cactiContent, the parent of #main. */
 function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
 	var timer  = $(grid).data('coreTimer');
-	var $main  = $('#main');
-	var target = ($main.length ? $main : $('body')).get(0);
+	var target = $('body').get(0);
 
 	if (window.mikrotikDashTimerGuard) {
 		window.mikrotikDashTimerGuard.disconnect();
@@ -237,7 +238,7 @@ function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
 		}
 	});
 
-	observer.observe(target, {childList: true});
+	observer.observe(target, {childList: true, subtree: true});
 	window.mikrotikDashTimerGuard = observer;
 }
 

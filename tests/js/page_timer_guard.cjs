@@ -19,19 +19,43 @@ const grid = {};
 global.window = global;
 global.urlPath = '/cacti/';
 
+// body > #cactiContent > #main: page loads empty #main, top-tab loads replace #cactiContent.
+const body    = {name: 'body', parent: null};
+const content = {name: '#cactiContent', parent: body};
+const main    = {name: '#main', parent: content};
+
 global.MutationObserver = function(callback) {
 	this.callback   = callback;
-	this.observe    = function() { state.observers.push(this); };
+	this.observe    = function(target, options) { this.target = target; this.options = options; state.observers.push(this); };
 	this.disconnect = function() { state.observers = state.observers.filter((o) => o !== this); };
 };
+
+/* A child-list change on node reaches an observer on node, or on an ancestor when it watches the subtree. */
+function mutate(node) {
+	state.observers.slice().forEach((o) => {
+		let reaches = o.target === node;
+
+		for (let n = node.parent; !reaches && n; n = n.parent) {
+			reaches = o.target === n && o.options.subtree === true;
+		}
+
+		if (reaches) {
+			o.callback([]);
+		}
+	});
+}
 
 global.$ = function(arg) {
 	if (arg === grid) {
 		return {data: (key) => grid[key], closest: () => ({length: state.attached ? 1 : 0})};
 	}
 
-	if (arg === '#main' || arg === 'body') {
-		return {length: 1, get: () => ({})};
+	if (arg === 'body') {
+		return {length: 1, get: () => body};
+	}
+
+	if (arg === '#main') {
+		return {length: 1, get: () => main};
 	}
 
 	if (arg === '#mikrotik_dashboard') {
@@ -69,7 +93,7 @@ function scenario(name, opts) {
 	// clearAllTimeouts() cancels timers and intervals; the observer is not one.
 	state.attached = false;
 	opts.navigate(state);
-	state.observers.slice().forEach((o) => o.callback([]));
+	mutate(opts.topTab ? body : main);
 
 	opts.check(state);
 	assert.strictEqual(state.observers.length, 0, name + ': observer released');
@@ -82,6 +106,15 @@ scenario('stale dashboard timer after navigation', {
 		assert.strictEqual(global.refreshMSeconds, CORE.seconds * 1000);
 		assert.strictEqual(global.refreshIsLogout, true);
 		assert.strictEqual(s.cleared, 1);
+		assert.strictEqual(s.armed, 1);
+	}
+});
+
+scenario('top tab replaced #cactiContent, the parent of #main', {
+	topTab: true,
+	navigate: () => {},
+	check: (s) => {
+		assert.strictEqual(global.refreshPage, CORE.page);
 		assert.strictEqual(s.armed, 1);
 	}
 });
@@ -117,4 +150,4 @@ scenario('session that never times out, including a later re-arm by Cacti', {
 	}
 });
 
-console.log('page timer guard: 4 scenarios passed');
+console.log('page timer guard: 5 scenarios passed');
