@@ -183,6 +183,44 @@ function mikrotikDashBindSort(container, namespace) {
 	});
 }
 
+/* Cacti's page timer reads the refreshPage, refreshMSeconds and refreshIsLogout
+ * globals, which outlive its ajax navigation. While a dashboard is shown with
+ * Refresh set they point at it (mikrotik.php?action=dashboard or fleet); once it has left the screen,
+ * put them back to Cacti's default, log out after the session lifetime, so the
+ * timer cannot load the dashboard over whichever page is shown now. */
+function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
+	var seconds = parseInt($(grid).attr('data-session-timeout'), 10) || 1440;
+
+	if (window.mikrotikDashTimerGuard) {
+		clearInterval(window.mikrotikDashTimerGuard);
+	}
+
+	window.mikrotikDashTimerGuard = setInterval(function() {
+		if ($(gridSelector).length) {
+			return;
+		}
+
+		clearInterval(window.mikrotikDashTimerGuard);
+		window.mikrotikDashTimerGuard = null;
+
+		if (typeof window.refreshPage !== 'string' || !match.test(window.refreshPage)) {
+			return;
+		}
+
+		if (typeof window.myRefresh !== 'undefined') {
+			clearTimeout(window.myRefresh);
+		}
+
+		window.refreshIsLogout = true;
+		window.refreshPage     = (window.urlPath || '/') + 'logout.php?action=timeout';
+		window.refreshMSeconds = seconds * 1000;
+
+		if (typeof window.setupPageTimeout === 'function') {
+			window.setupPageTimeout();
+		}
+	}, 500);
+}
+
 /* Wire a dashboard grid to the shared card chrome plus the plugin's extras:
  * the Site/Device pickers, Cacti's timespan selector, the auto-refresh
  * interval and the manual refresh-all. */
@@ -195,6 +233,8 @@ function initMikrotikDashboard() {
 		}
 
 		var cfg = mikrotikDashCfg(grid);
+
+		mikrotikDashGuardPageTimer(grid, '#mikrotik_dashboard', /plugins\/mikrotik\/mikrotik\.php\?action=(dashboard|fleet)\b/);
 
 		function catalogue() {
 			return typeof mikrotikDashCatalog !== 'undefined' ? mikrotikDashCatalog : null;

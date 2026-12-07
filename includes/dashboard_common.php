@@ -853,6 +853,9 @@ function mikrotik_dash_refresh_save(string $setting): string {
 
 /**
  * Arm Cacti's page refresh for a dashboard (refreshed in place by the adapter).
+ * Cacti's footer turns it into the page timer globals, which outlive ajax
+ * navigation; mikrotikDashGuardPageTimer() (js/mikrotik_dashboard.js) resets
+ * them once the dashboard has left the screen.
  *
  * @param int    $seconds The interval; 0 or less leaves Cacti's default timer.
  * @param string $page    The URL Cacti re-fetches on each tick.
