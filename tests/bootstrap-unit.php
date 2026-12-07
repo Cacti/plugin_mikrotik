@@ -291,6 +291,12 @@ if (!function_exists('is_realm_allowed')) {
 	}
 }
 
+if (!function_exists('read_user_setting')) {
+	function read_user_setting($name, $default = '', $force = false) {
+		return $GLOBALS['__test_user_settings'][$name] ?? $default;
+	}
+}
+
 if (!function_exists('get_current_page')) {
 	function get_current_page() {
 		return $GLOBALS['__test_current_page'] ?? '';

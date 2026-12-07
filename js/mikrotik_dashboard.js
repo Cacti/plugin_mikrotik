@@ -183,6 +183,65 @@ function mikrotikDashBindSort(container, namespace) {
 	});
 }
 
+/* Cacti's page timer reads the refreshPage, refreshMSeconds and refreshIsLogout
+ * globals, and while a dashboard is shown with Refresh set they point at it.
+ * Cacti's ajax navigation cancels every timer and interval (clearAllTimeouts())
+ * and the next page's footer normally arms its own timer. If, once the grid has
+ * left the screen without another dashboard grid taking its place, the globals
+ * still point at this dashboard, put back the timer Cacti's footer arms without
+ * a page refresh (data-core-timer), so the dashboard cannot be loaded over the
+ * page shown now. A MutationObserver is used because, unlike a timer, it
+ * survives that sweep, and runs after Cacti has swapped the page in. It watches
+ * the whole body: page loads empty #main, but top-tab loads replace
+ * #cactiContent, the parent of #main. */
+function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
+	var timer  = $(grid).data('coreTimer');
+	var target = $('body').get(0);
+
+	if (window.mikrotikDashTimerGuard) {
+		window.mikrotikDashTimerGuard.disconnect();
+		window.mikrotikDashTimerGuard = null;
+	}
+
+	if (!timer || !target || typeof window.MutationObserver !== 'function') {
+		return;
+	}
+
+	var observer = new MutationObserver(function() {
+		if ($(grid).closest('body').length) {
+			return;
+		}
+
+		observer.disconnect();
+
+		if (window.mikrotikDashTimerGuard === observer) {
+			window.mikrotikDashTimerGuard = null;
+		}
+
+		if ($(gridSelector).length || typeof window.refreshPage !== 'string' || !match.test(window.refreshPage)) {
+			return;
+		}
+
+		if (typeof window.myRefresh !== 'undefined') {
+			clearTimeout(window.myRefresh);
+		}
+
+		window.refreshIsLogout = timer.logout === true;
+		window.refreshPage     = timer.page || ((window.urlPath || '/') + 'index.php');
+
+		// Cacti's "never" timers (99999999 s) exceed what setTimeout() accepts and
+		// would fire at once; setupPageTimeout() arms nothing while it is undefined.
+		window.refreshMSeconds = timer.seconds * 1000 <= 2147483647 ? timer.seconds * 1000 : undefined;
+
+		if (typeof window.refreshMSeconds !== 'undefined' && typeof window.setupPageTimeout === 'function') {
+			window.setupPageTimeout();
+		}
+	});
+
+	observer.observe(target, {childList: true, subtree: true});
+	window.mikrotikDashTimerGuard = observer;
+}
+
 /* Wire a dashboard grid to the shared card chrome plus the plugin's extras:
  * the Site/Device pickers, Cacti's timespan selector, the auto-refresh
  * interval and the manual refresh-all. */
@@ -195,6 +254,8 @@ function initMikrotikDashboard() {
 		}
 
 		var cfg = mikrotikDashCfg(grid);
+
+		mikrotikDashGuardPageTimer(grid, '#mikrotik_dashboard', /plugins\/mikrotik\/mikrotik\.php\?action=(dashboard|fleet)\b/);
 
 		function catalogue() {
 			return typeof mikrotikDashCatalog !== 'undefined' ? mikrotikDashCatalog : null;
@@ -390,4 +451,9 @@ function initMikrotikDashboard() {
 			});
 		}
 	});
+}
+
+/* Lets the Node regression test (tests/js/page_timer_guard.cjs) load the guard. */
+if (typeof module !== 'undefined' && module.exports) {
+	module.exports = {mikrotikDashGuardPageTimer: mikrotikDashGuardPageTimer};
 }

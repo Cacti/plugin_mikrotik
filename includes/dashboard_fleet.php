@@ -1520,6 +1520,7 @@ function mikrotik_fleet_dashboard(): void {
 		. ' data-card-action="fleet_card" data-layout-action="fleet_layout" data-refresh-action="fleet_refresh"'
 		. ' data-scope-param="site" data-scope="' . $site . '"'
 		. ' data-refresh-page="' . html_escape($page) . '"'
+		. ' data-core-timer="' . html_escape((string) json_encode(mikrotik_dash_core_timer())) . '"'
 		. ' data-reload="' . html_escape('mikrotik.php?action=fleet&site=' . $site) . '">';
 
 	foreach ($layout['order'] as $key) {
