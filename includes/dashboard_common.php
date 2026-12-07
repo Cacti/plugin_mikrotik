@@ -852,6 +852,38 @@ function mikrotik_dash_refresh_save(string $setting): string {
 }
 
 /**
+ * The page timer Cacti's footer (include/global_session.php) arms when no page
+ * refresh is set: remembered sessions, the guest user and Basic authentication
+ * never time out, a console user's own auto logout time applies, and otherwise
+ * the session lifetime. The dashboard script restores it once the dashboard
+ * has left the screen, so its refresh cannot outlive it.
+ *
+ * @return array{seconds: int, page: string, logout: bool}
+ */
+function mikrotik_dash_core_timer(): array {
+	global $config;
+
+	$never  = ['seconds' => 99999999, 'page' => '', 'logout' => false];
+	$logout = $config['url_path'] . 'logout.php?action=timeout';
+
+	if (read_config_option('auth_cache_enabled') == 'on' && !empty($_SESSION['cacti_remembers'])) {
+		$timer = $never;
+	} elseif (read_user_setting('user_auto_logout_time') > 0 && is_realm_allowed(8)) {
+		$timer = ['seconds' => (int) read_user_setting('user_auto_logout_time'), 'page' => $logout, 'logout' => true];
+	} else {
+		$timer = ['seconds' => (int) ini_get('session.gc_maxlifetime'), 'page' => $logout, 'logout' => true];
+	}
+
+	$guest = isset($_SESSION['sess_user_id']) && $_SESSION['sess_user_id'] == read_config_option('guest_user');
+
+	if ($guest || read_config_option('auth_method') == 2) {
+		$timer = $never;
+	}
+
+	return $timer;
+}
+
+/**
  * Arm Cacti's page refresh for a dashboard (refreshed in place by the adapter).
  * Cacti's footer turns it into the page timer globals, which outlive ajax
  * navigation; mikrotikDashGuardPageTimer() (js/mikrotik_dashboard.js) resets

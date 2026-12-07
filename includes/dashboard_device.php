@@ -1250,7 +1250,7 @@ function mikrotik_device_dashboard(): void {
 	print '<div id="mikrotik_dashboard" class="ccGrid"'
 		. ' data-scope-param="device" data-scope="' . $host_id . '"'
 		. ' data-refresh-page="' . html_escape($page) . '"'
-		. ' data-session-timeout="' . max(60, (int) ini_get('session.gc_maxlifetime')) . '"'
+		. ' data-core-timer="' . html_escape((string) json_encode(mikrotik_dash_core_timer())) . '"'
 		. ' data-reload="' . html_escape('mikrotik.php?action=dashboard&device=' . $host_id) . '">';
 
 	foreach ($layout['order'] as $key) {
