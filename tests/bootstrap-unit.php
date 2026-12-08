@@ -259,12 +259,6 @@ if (!function_exists('html_escape')) {
 	}
 }
 
-if (!function_exists('cacti_escapeshellarg')) {
-	function cacti_escapeshellarg($value, $quote = true) {
-		return escapeshellarg((string) $value);
-	}
-}
-
 // Variadic like Cacti's own __()/__esc(): sprintf arguments, then the text domain.
 if (!function_exists('__')) {
 	function __($text, ...$args) {
