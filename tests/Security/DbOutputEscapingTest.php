@@ -57,6 +57,8 @@ describe('DB output escaping in mikrotik.php', function () {
 		expect($source)->not->toContain("'>' . \$l['list'] . '</option>'");
 		expect($source)->not->toContain("'>' . \$t['type'] . '</option>'");
 		expect($source)->not->toContain("'>' . \$h['description'] . '</option>'");
+		expect(preg_match("/function mikrotik_device_options\(\): void \{.*?html_escape\(\\\$h\['description'\]\)/s", $source))->toBe(1);
+		expect(substr_count($source, 'mikrotik_device_options();'))->toBe(10);
 		expect(preg_match("/\\\$host_url\s*=\s*\\\$row\['description'\];/", $source))->toBe(0);
 	});
 });

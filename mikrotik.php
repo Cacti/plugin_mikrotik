@@ -495,17 +495,7 @@ function mikrotik_interfaces(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -818,17 +808,7 @@ function mikrotik_queues(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -1139,17 +1119,7 @@ function mikrotik_trees(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -1403,17 +1373,7 @@ function mikrotik_wireless_aps(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -1726,17 +1686,7 @@ function mikrotik_users(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT host.id, host.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host
-								ON hrs.host_id=host.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -3213,17 +3163,7 @@ function mikrotik_health(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -3478,17 +3418,7 @@ function mikrotik_wireless_regs(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -3814,17 +3744,7 @@ function mikrotik_dhcp(): void {
 						<select id='device'>
 							<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-								FROM plugin_mikrotik_system AS hrs
-								INNER JOIN host AS h
-								ON hrs.host_id=h.id
-								ORDER BY description');
-
-	if (cacti_sizeof($hosts)) {
-		foreach ($hosts as $h) {
-			print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-		}
-	}
+							mikrotik_device_options();
 	?>
 						</select>
 					</td>
@@ -4097,17 +4017,7 @@ function mikrotik_dns(bool $export = false): void {
 							<select id='device'>
 								<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 								<?php
-								$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-									FROM plugin_mikrotik_system AS hrs
-									INNER JOIN host AS h
-									ON hrs.host_id=h.id
-									ORDER BY description');
-
-		if (cacti_sizeof($hosts)) {
-			foreach ($hosts as $h) {
-				print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-			}
-		}
+								mikrotik_device_options();
 		?>
 							</select>
 						</td>
@@ -4473,17 +4383,7 @@ function mikrotik_list(bool $export = false): void {
 							<select id='device'>
 								<option value='-1'<?php if (get_request_var('device') == '-1') {?> selected<?php }?>><?php print __('All', 'mikrotik'); ?></option>
 								<?php
-								$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
-									FROM plugin_mikrotik_system AS hrs
-									INNER JOIN host AS h
-									ON hrs.host_id=h.id
-									ORDER BY description');
-
-		if (cacti_sizeof($hosts)) {
-			foreach ($hosts as $h) {
-				print "<option value='" . $h['id'] . "' " . (get_request_var('device') == $h['id'] ? 'selected' : '') . '>' . html_escape($h['description']) . '</option>';
-			}
-		}
+								mikrotik_device_options();
 		?>
 							</select>
 						</td>
@@ -4716,4 +4616,22 @@ function mikrotik_get_timeout(int $value): string {
 		($minutes > 0 ? $minutes . 'm' : '') .
 		($seconds > 0 ? $seconds . 's' : '')
 	);
+}
+
+/**
+ * Prints the option list of the devices that have MikroTik data, selecting
+ * the one in the device request variable.
+ *
+ * @return void
+ */
+function mikrotik_device_options(): void {
+	$hosts = db_fetch_assoc('SELECT DISTINCT h.id, h.description
+		FROM plugin_mikrotik_system AS hrs
+		INNER JOIN host AS h
+		ON hrs.host_id = h.id
+		ORDER BY description');
+
+	foreach ($hosts as $h) {
+		print "<option value='" . $h['id'] . "'" . (get_request_var('device') == $h['id'] ? ' selected' : '') . '>' . html_escape($h['description']) . '</option>';
+	}
 }

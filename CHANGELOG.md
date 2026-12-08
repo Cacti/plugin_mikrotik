@@ -1,5 +1,6 @@
 
---- develop ---
+--- 3.5 ---
+
 * security#GHSA-hgr6-gh7p-pc75: Require POST for the MikroTik Users delete action, bind the selected user names as prepared statement parameters instead of building the IN() list with array_to_sql_or() (which Cacti 1.2.29 and 1.2.30 do not quote), and reject nested or non-string selections
 * security: Escape RouterOS-supplied address list names and DNS record types in the filter dropdowns, user names in the Users list attributes, and device descriptions in the device dropdowns and links
 * security: Verify RouterOS api-ssl certificates by default in the bundled API client, and remove the unauthenticated RouterOS/examples scripts (pruned on upgrade)
@@ -9,10 +10,7 @@
 * issue: Store the DHCP lease's active address; the poller checked a misspelled `active_address` key so the value was always empty
 * issue: Right-justify the Unit column on the Health tab
 * issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
-
-Documentation update (unreleased): Refresh README release/source compatibility,
-installation guidance and source-checked behavior.
-
+* issue: Refresh README release/source compatibility, installation guidance and source-checked behavior
 * issue: Use Cacti's prepared statement API for the values the poller, the graph automation and the page lookups put into SQL, which also fixes the interface graph links for names containing a quote; quote the script paths and arguments of the poller's background commands with `cacti_escapeshellarg()`; start `poller_mikrotik.php` and `poller_graphs.php` through `include/cli_check.php` like the other command line scripts; and replace the `${var}` string interpolation deprecated in PHP 8.2
 * feature: Add a 'Wireless Registration Retention' setting (same choices and 4 week default as the other retention settings). Wireless registrations not seen for longer than that are pruned with the DHCP/DNS/Address List history, along with the Graphs and Data Sources created for them
 * issue: Rename the 'DHCP/DNS/List Settings' section to 'Data Retention' and drop the redundant 'MikroTik' prefix from the settings section and option labels on the MikroTik settings tab, and the redundant 'Wireless' prefix from the frequency options under 'Wireless Collection Frequencies'
