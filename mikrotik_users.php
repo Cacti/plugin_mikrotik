@@ -115,18 +115,19 @@ function form_actions(): void {
 
 			$data_sources_to_act_on = [];
 			$graphs_to_act_on       = [];
-			$devices_to_act_on      = [];
 
-			for ($i = 0; $i < count($selected_items); $i++) {
-				// Names are data, not search expressions. The SQL builders quote
-				// the validated strings, including punctuation in RouterOS names.
+			// Names are data, not search expressions, so they are bound as
+			// parameters: Cacti 1.2.29 and 1.2.30 array_to_sql_or() does not quote.
+			if (cacti_sizeof($selected_items)) {
+				$placeholders = implode(',', array_fill(0, cacti_sizeof($selected_items), '?'));
+				$params       = array_merge($selected_items, [mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe')]);
 
-				$data_sources = db_fetch_assoc_prepared('SELECT
+				$data_sources = db_fetch_assoc_prepared("SELECT
 					data_local.id AS local_data_id
 					FROM data_local
-					WHERE ' . array_to_sql_or($selected_items, 'data_local.snmp_index') . '
-					AND snmp_query_id = ?',
-					[mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe')]);
+					WHERE data_local.snmp_index IN ($placeholders)
+					AND snmp_query_id = ?",
+					$params);
 
 				if (cacti_sizeof($data_sources)) {
 					foreach ($data_sources as $data_source) {
@@ -134,12 +135,12 @@ function form_actions(): void {
 					}
 				}
 
-				$graphs = db_fetch_assoc_prepared('SELECT
+				$graphs = db_fetch_assoc_prepared("SELECT
 					graph_local.id AS local_graph_id
 					FROM graph_local
-					WHERE ' . array_to_sql_or($selected_items, 'graph_local.snmp_index') . '
-					AND snmp_query_id = ?',
-					[mikrotik_data_query_by_hash('ce63249e6cc3d52bc69659a3f32194fe')]);
+					WHERE graph_local.snmp_index IN ($placeholders)
+					AND snmp_query_id = ?",
+					$params);
 
 				if (cacti_sizeof($graphs)) {
 					foreach ($graphs as $graph) {
@@ -147,17 +148,11 @@ function form_actions(): void {
 					}
 				}
 
-				$devices_to_act_on[] = $selected_items[$i];
-			}
+				api_data_source_remove_multi($data_sources_to_act_on);
 
-			api_data_source_remove_multi($data_sources_to_act_on);
+				api_graph_remove_multi($graphs_to_act_on);
 
-			api_graph_remove_multi($graphs_to_act_on);
-
-			// Issue QUEUE-6: use prepared statement for IN() — prevents name-column SQL injection
-			if (!empty($devices_to_act_on)) {
-				$placeholders = implode(',', array_fill(0, count($devices_to_act_on), '?'));
-				db_execute_prepared("DELETE FROM plugin_mikrotik_users WHERE name IN ($placeholders)", $devices_to_act_on);
+				db_execute_prepared("DELETE FROM plugin_mikrotik_users WHERE name IN ($placeholders)", $selected_items);
 			}
 		}
 
@@ -447,13 +442,13 @@ function mikrotik_user(): void {
 
 	if (cacti_sizeof($users)) {
 		foreach ($users as $user) {
-			form_alternate_row('line' . $user['name'], true);
+			form_alternate_row('line' . html_escape($user['name']), true);
 			form_selectable_cell("<span class='noLinkEditMain'>" . filter_value($user['name'], get_request_var('filter')) . '</span>', $user['name'], 250);
 			form_selectable_cell(($user['domain'] != '' ? html_escape($user['domain']) : 'Not Set'), $user['name']);
 			form_selectable_cell(($user['userType'] == '0' ? 'Hotspot' : 'PPPoe'), $user['name']);
 			form_selectable_cell(html_escape($user['last_seen']), $user['name']);
 			form_selectable_cell(($user['present'] == 0 ? '<b><i>' . __('Inactive', 'mikrotik') . '</i></b>' : '<b><i>' . __('Active', 'mikrotik') . '</i></b>'), $user['name']);
-			form_checkbox_cell($user['name'], $user['name']);
+			form_checkbox_cell(html_escape($user['name']), html_escape($user['name']));
 			form_end_row();
 		}
 	} else {

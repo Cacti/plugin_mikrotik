@@ -20,7 +20,7 @@ class RouterosAPI {
 	var $connected = false; //  Connection state
 	var $port      = 8728;  //  Port to connect to (default 8729 for ssl)
 	var $ssl       = false; //  Connect using SSL (must enable api-ssl in IP/Services)
-	var $ssl_allow_self_signed = true; //  Accept self-signed api-ssl certificates (RouterOS ships one by default)
+	var $ssl_allow_self_signed = false; //  Skip certificate verification; callers opt in through the plugin's TLS compatibility setting
 	var $timeout   = 3;     //  Connection attempt timeout and data read timeout
 	var $attempts  = 5;     //  Connection attempt count
 	var $delay     = 3;     //  Delay between connection attempts in seconds
@@ -98,9 +98,8 @@ class RouterosAPI {
 
 			if ($this->ssl) {
 				// fsockopen() cannot carry a stream context, so use
-				// stream_socket_client() for SSL. RouterOS ships a
-				// self-signed api-ssl certificate, so peer verification is
-				// disabled by default (toggle via $ssl_allow_self_signed).
+				// stream_socket_client() for SSL. Certificates are verified
+				// unless the caller sets $ssl_allow_self_signed.
 				$context = stream_context_create([
 					'ssl' => [
 						'verify_peer'       => !$this->ssl_allow_self_signed,

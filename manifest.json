@@ -1,6 +1,7 @@
 {
     "tombstones": [
-        "MIKROTIK-MIB.txt"
+        "MIKROTIK-MIB.txt",
+        "RouterOS/examples/"
     ],
     "expected": [
         "AGENTS.md",

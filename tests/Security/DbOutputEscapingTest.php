@@ -50,6 +50,15 @@ describe('DB output escaping in mikrotik.php', function () {
 		expect(preg_match('/function mikrotik_memory\([^)]*\)\s*(?::\s*[\w|]+\s*)?\{.*?html_escape\(/s', $source))->toBe(1);
 		expect(preg_match('/function mikrotik_get_timeout\([^)]*\)\s*(?::\s*[\w|]+\s*)?\{.*?html_escape\(/s', $source))->toBe(1);
 	});
+
+	it('escapes device-supplied filter options and device descriptions', function () use ($source) {
+		expect($source)->toContain("html_escape(\$l['list'])");
+		expect($source)->toContain("html_escape(\$t['type'])");
+		expect($source)->not->toContain("'>' . \$l['list'] . '</option>'");
+		expect($source)->not->toContain("'>' . \$t['type'] . '</option>'");
+		expect($source)->not->toContain("'>' . \$h['description'] . '</option>'");
+		expect(preg_match("/\\\$host_url\s*=\s*\\\$row\['description'\];/", $source))->toBe(0);
+	});
 });
 
 /*
