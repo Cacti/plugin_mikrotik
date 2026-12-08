@@ -39,7 +39,6 @@ it('rejects nested or object selections before database access', function ($sele
 	[[7]],
 ]);
 
-
 it('binds every selected name as a parameter when removing users', function () {
 	$source = plugin_test_read_source('mikrotik_users.php');
 	preg_match('/^function form_actions\(\): void \{.*?^\}/ms', $source, $match);
@@ -58,12 +57,14 @@ it('binds every selected name as a parameter when removing users', function () {
 		'register_shutdown_function(function () { echo json_encode($GLOBALS["calls"] ?? null); }); ' .
 		$match[0] . ' form_actions();';
 	$file = tempnam(sys_get_temp_dir(), 'mikrotik-action-');
+
 	try {
 		file_put_contents($file, $script);
 		exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($file), $output, $status);
 		expect($status)->toBe(0);
 		$calls = json_decode(implode("\n", $output), true);
 		expect($calls)->toHaveCount(3);
+
 		foreach ($calls as [$sql, $params]) {
 			expect($sql)->toContain('IN (?,?)')->not->toContain('SLEEP');
 		}
