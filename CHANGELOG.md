@@ -2,61 +2,61 @@
 --- 3.5 ---
 
 * security#GHSA-hgr6-gh7p-pc75: Require POST for the MikroTik Users delete action, bind the selected user names as prepared statement parameters instead of building the IN() list with array_to_sql_or() (which Cacti 1.2.29 and 1.2.30 do not quote), and reject nested or non-string selections
+* security: Add a version-safe CSP nonce (`plugin_mikrotik_csp_nonce()`) to every inline `<script>` tag so pages stay compatible with Cacti's Content-Security-Policy nonce enforcement, while falling back cleanly on older Cacti releases that lack the `CactiSecureHeaders` class
 * security: Escape RouterOS-supplied address list names and DNS record types in the filter dropdowns, user names in the Users list attributes, and device descriptions in the device dropdowns and links
+* security: Move every page's inline event handlers to CSP-safe jQuery bindings so the pages no longer trip Cacti's Content-Security-Policy script-src-attr directive: the per-view filter selects, checkboxes, Go/Clear/Export buttons are bound in each view's ready block, and the confirmation Cancel/Return buttons use the `cactiReturnTo` class. `mikrotik.php`/`mikrotik_users.php` move from the phpunit measured `<source>` set into the patch-coverage allowlist (matching the rest of the plugin fleet) because they are web UI entry points that cannot be loaded into the isolated unit process; their pure helpers remain covered via `mikrotik_test_load_function()`
+* security: Verify API TLS certificates and hostnames by default, with an explicit compatibility setting for unverified certificates
 * security: Verify RouterOS api-ssl certificates by default in the bundled API client, and remove the unauthenticated RouterOS/examples scripts (pruned on upgrade)
+* issue#78: SQL Syntax Error in poller_mikrotik.php
+* issue#84: Update the bundled MikroTik MIBs to the latest by major RouterOS version, replacing MIKROTIK-MIB.txt with mikrotik-6.mib and mikrotik-7.mib (tombstoned in manifest.json and loaded by the poller)
+* issue#134: Fix a 404 (`The requested URL was not found on this server`) when using the Device/Template filters on the MikroTik Graphs page by rendering the preview filter with a plugin-local wrapper that uses a plain Device dropdown and an absolute page URL, so it works on both Cacti 1.2.x and the develop branch regardless of the sub-directory the plugin is served from
+* issue: Add a Health tab that lists the RouterOS 7 health sensors (mtxrGaugeTable) collected into `plugin_mikrotik_health_sensors` per device, and bring the `ss_mikrotik_*.php` script-server data backends into the plugin under a version-controlled `scripts/` directory. Fix `ss_mikrotik_health.php` to read the real schema — mapping each graph metric to its gauge sensor name (preferred) and legacy `plugin_mikrotik_system_health` column (fallback) — so the health graph templates can gather data on RouterOS 7 (and continue to work on pre-7.x) once the templates are repackaged with the corrected scripts (the final step)
+* issue: Add an SSL option (Yes/No, default No) to the MikroTik host edit form, directly above the Read Only User, and connect to the RouterOS API over api-ssl (port 8729) when enabled, accepting the device's self-signed api-ssl certificate by default; adds an `ssl` column to plugin_mikrotik_credentials (schema version bump to 3.2)
+* issue: Align `ss_mikrotik_wireless_reg.php`'s `get` handler with the `mikrotik_wireless_reg.xml` data query contract so the wireless registration graphs can gather data once the templates are repackaged (the final step): it now maps each data-query field (`TxBytes`, `RxBytes`, `TxPackets`, `RxPackets`, `Strength`, `SignalToNoise`, `TxRate`, `RxRate`, `Uptime`, `TxStrengthCh*`/`RxStrengthCh*`, `TxStrength`, and `macAddress`→`index`) to the real `plugin_mikrotik_wireless_registrations` column, replacing the previous `ap*`-prefixed whitelist whose columns do not exist (and handling the historical `RxStrengthChl` column-name typo)
+* issue: Bring all plugin code to PHPStan level 8 with accurate native and PHPDoc types
+* issue: Bring the MikroTik script-server data query definitions (`resource/script_server/mikrotik_*.xml`) into the plugin as a version-controlled `resource/` directory, alongside the `scripts/` backends they drive, so the data-query-to-script-to-schema contract can be audited in one place. (The `mikrotik_wireless_reg.xml` query_name fields — `TxBytes`, `Strength`, `SignalToNoise`, … — match the real `plugin_mikrotik_wireless_registrations` columns, confirming the `ss_mikrotik_wireless_reg.php` script's `ap*` whitelist is the drifted side.)
+* issue: Collect WifiWave2 wireless data from either the modern `/interface/wifi` menu (RouterOS 7.13+) or the older `/interface/wifiwave2` menu used by the wifiwave2 package on RouterOS 7.1-7.12, falling back to SNMP only when neither answers
+* issue: Data Query Graphs with spaces in their indexes not working.  This is Cacti issue fixed in 1.2.280
+* issue: Detect SSL availability with a real TLS handshake instead of a plain TCP connect, so a device whose api-ssl port is open but whose TLS handshake fails is correctly treated as SSL-unavailable; in that case the SSL dropdown cannot enable SSL but preserves a saved `on` preference (shown as "Yes (currently unreachable)") so saving unrelated host settings never silently downgrades a TLS-only device to cleartext, and the low-level `stream_socket_client()`/`fsockopen()` connection warnings in the RouterOS client are suppressed so a failed SSL handshake no longer floods the Cacti log from the device edit page or the poller
+* issue: Distinguish RouterOS connection and TLS failures from login failures in the poller log
+* issue: Don't captitalize everything including Queues, etc.
+* issue: Enforce patch coverage of changed lines in CI and remove the inert COMPOSER_ROOT_VERSION env from the Pest step
+* issue: Fix an uncaught TypeError that disabled the plugin when mikrotik_graphs_url_by_template_hashs() received a null hash list (unpopulated wireless AP station hashes), and wire the Wireless Registrations view to the correctly-named $wireless_reg_hashes global so its graph links resolve
+* issue: Fix db_fetch_assoc() used with prepared parameters in poller_graphs.php
+* issue: Fix issues with Mikrotik Graph Automation throwing warnings
+* issue: Fix issues with Mikrotik Interfaces polling and re-indexing
+* issue: Fix some PHP8 errors in Graph Automation
+* issue: Fix stale/invalid html_start_box() and html_header_sort() arguments
+* issue: Fix the MikroTik device credential save failing with a SQL syntax error (`ssl`, `user` and `password` are reserved words) so the SSL selection and credentials persist again; bump the schema version to 3.3 so installations that recorded the broken 3.2 migration retry and add the missing `ssl` column
+* issue: Fix uptime/TTL arithmetic on SNMP string values and a double strlen() typo
+* issue: Harden the RouterOS 7 health gauge collection: store a missing/non-numeric `mtxrGaugeValue` as NULL (unknown) rather than a misleading 0, NULL every overlay-managed legacy health column not seen in a poll so a removed sensor stops flatlining on its last value, skip the collection (so the legacy-scalar fallback runs) when `plugin_mikrotik_health_sensors` does not exist yet on a fresh upgrade, and HTML-escape the device description in the Health view
+* issue: Harmonize CI workflow, issue/PR templates, and PHP-compatibility test structure with the shared Cacti plugin baseline
 * issue: Leaving the Device or Fleet Dashboard with Refresh set no longer lets Cacti's page timer load the dashboard over another page; once the dashboard leaves the screen the timer is put back to Cacti's default
-* issue: Show the CPU % column header with one percent sign instead of CPU %%: use %% instead of %%% in the translatable text, mark it as plain text for xgettext
-* feature: Add a Fleet Dashboard (with a Site picker) and a per-device Device Dashboard built on the shared Cacti Card API, mirroring the apcupsd dashboards. The Fleet Dashboard rolls up device availability, CPU/memory/disk, interface traffic, DHCP addresses (total, active, static, dynamic) per server, PPPoE and HotSpot clients, Simple Queues, Queue Trees, wireless, RouterOS versions, collector polling status and, only where the devices report them, temperature, power supply and fan health. The Device Dashboard shows the device's identity, resource gauges, processors, storage, interfaces, DHCP leases (static first), PPPoE/HotSpot sessions, queues, trees, wireless, health readings, polling state and device-level graphs. Cards can be reordered, removed, re-added, expanded, maximized and refreshed, and the layout and auto-refresh interval persist per user. The Devices tab gains a Device Dashboard glyph as the first Actions icon. The Card API library (`js/cards.js`, `css/cards.css`, `css/card-widgets.css`) is bundled and loaded only when Cacti core does not ship it
-* issue: Store the DHCP lease's active address; the poller checked a misspelled `active_address` key so the value was always empty
-* issue: Right-justify the Unit column on the Health tab
-* issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
+* issue: Load the RouterOS 7 MIB (mikrotik-7.mib) by default in the poller, as RouterOS 7 is now the current stable series
+* issue: Make the `scripts/ss_mikrotik_*.php` data collection scripts identical to the copies shipped with Cacti 1.2.x and develop. `ss_mikrotik_health.php` accepts the `Hl*` column names the health graph templates pass again, reads the RouterOS 7 gauge sensor from `plugin_mikrotik_health_sensors` when that table exists (schema 3.4) and falls back to the legacy column for pre RouterOS 7 devices and older plugin versions; `ss_mikrotik_interfaces.php` is indexed by the interface index used by the shipped templates and reads the real `cur*` counter columns; every script returns U when the plugin is not installed or there is no data, validates the requested column against an allow-list, and returns the `num_indexes` count; `ss_mikrotik_wireless_reg.php` graphs the registration uptime in seconds for both the SNMP and RouterOS API collectors
+* issue: Normalize nullable/config-string inputs to runCollector() and mikrotik_memory() so unset last-run settings and NULL wireless AP rate columns no longer raise a TypeError under PHP 8.2
+* issue: Obfuscate the MikroTik device password field: render it as a single masked input that is no longer pre-populated with the stored value, keep the stored password when the field is submitted blank, and update it only when a new value is entered
+* issue: Pin the CI database image and shared test dependencies, disable persisted checkout credentials, and limit workflow permissions and runtime
+* issue: Preserve the previous indexed SNMP snapshot when a required table walk fails
+* issue: Probe the MikroTik api-ssl port (8729) when editing a device and, when it is not reachable, disable the SSL dropdown (shown as "Not Available") while preserving the saved SSL preference, and skip the SSL connection test rather than falling back to plaintext, so the Cacti log is no longer flooded with `stream_socket_client()` TLS handshake warnings and a TLS-only password is never sent over port 8728
+* issue: Query MikroTik's current RouterOS 7 stable update feed (NEWESTa7.stable) over HTTPS so the "Latest MikroTik Version" header and per-device firmware comparison report the real latest release; the legacy LATEST.6/LATEST.7 files are frozen (stuck at 7.12.1) and no longer reflect releases
 * issue: Refresh README release/source compatibility, installation guidance and source-checked behavior
-* issue: Use Cacti's prepared statement API for the values the poller, the graph automation and the page lookups put into SQL, which also fixes the interface graph links for names containing a quote; quote the script paths and arguments of the poller's background commands with `cacti_escapeshellarg()`; start `poller_mikrotik.php` and `poller_graphs.php` through `include/cli_check.php` like the other command line scripts; and replace the `${var}` string interpolation deprecated in PHP 8.2
-* feature: Add a 'Wireless Registration Retention' setting (same choices and 4 week default as the other retention settings). Wireless registrations not seen for longer than that are pruned with the DHCP/DNS/Address List history, along with the Graphs and Data Sources created for them
+* issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
 * issue: Rename the 'DHCP/DNS/List Settings' section to 'Data Retention' and drop the redundant 'MikroTik' prefix from the settings section and option labels on the MikroTik settings tab, and the redundant 'Wireless' prefix from the frequency options under 'Wireless Collection Frequencies'
 * issue: Replace the Signal to Noise column on the Wireless Registrations page with the client signal strength (dBm), which both RouterOS 7 (API) and pre-7 (SNMP) devices report. RouterOS 7 (WifiWave2) reports only `signal`, not signal-to-noise, so the column was empty; SNR is still collected on pre-7 devices for graphs, and stale SNMP-era SNR values are cleared on API-polled rows
 * issue: Resolve wireless client names when no DHCP host-name is available: use the registration table's `dhcp-hostname` on routers, and otherwise take the client's IP from `dhcp-address` or a currently bound, enabled DHCP lease and look it up in the DNS cache collected from the device that supplied that address, then reverse DNS (Cacti's configured DNS servers, else the system resolver), so access-point clients and clients that send no host-name get a name. DNS-derived names are recorded with a new `plugin_mikrotik_mac2hostname.source` column so DHCP names always win (schema version bump to 3.5), and only one name per MAC is shown, so a MAC with several cached names no longer duplicates rows
-* issue: Return 0 rather than U from `ss_mikrotik_interfaces.php`, `ss_mikrotik_queues.php`, `ss_mikrotik_qtrees.php`, `ss_mikrotik_qusers.php` and `ss_mikrotik_wireless_reg.php` when a row is missing or a value is not numeric, to prevent excess logging (matches Cacti 1.2.x #8915)
-* issue: Distinguish RouterOS connection and TLS failures from login failures in the poller log
-* security: Verify API TLS certificates and hostnames by default, with an explicit compatibility setting for unverified certificates
-* issue: Make the `scripts/ss_mikrotik_*.php` data collection scripts identical to the copies shipped with Cacti 1.2.x and develop. `ss_mikrotik_health.php` accepts the `Hl*` column names the health graph templates pass again, reads the RouterOS 7 gauge sensor from `plugin_mikrotik_health_sensors` when that table exists (schema 3.4) and falls back to the legacy column for pre RouterOS 7 devices and older plugin versions; `ss_mikrotik_interfaces.php` is indexed by the interface index used by the shipped templates and reads the real `cur*` counter columns; every script returns U when the plugin is not installed or there is no data, validates the requested column against an allow-list, and returns the `num_indexes` count; `ss_mikrotik_wireless_reg.php` graphs the registration uptime in seconds for both the SNMP and RouterOS API collectors
-* issue: Harden the RouterOS 7 health gauge collection: store a missing/non-numeric `mtxrGaugeValue` as NULL (unknown) rather than a misleading 0, NULL every overlay-managed legacy health column not seen in a poll so a removed sensor stops flatlining on its last value, skip the collection (so the legacy-scalar fallback runs) when `plugin_mikrotik_health_sensors` does not exist yet on a fresh upgrade, and HTML-escape the device description in the Health view
-* issue: Collect WifiWave2 wireless data from either the modern `/interface/wifi` menu (RouterOS 7.13+) or the older `/interface/wifiwave2` menu used by the wifiwave2 package on RouterOS 7.1-7.12, falling back to SNMP only when neither answers
-* issue: Align `ss_mikrotik_wireless_reg.php`'s `get` handler with the `mikrotik_wireless_reg.xml` data query contract so the wireless registration graphs can gather data once the templates are repackaged (the final step): it now maps each data-query field (`TxBytes`, `RxBytes`, `TxPackets`, `RxPackets`, `Strength`, `SignalToNoise`, `TxRate`, `RxRate`, `Uptime`, `TxStrengthCh*`/`RxStrengthCh*`, `TxStrength`, and `macAddress`→`index`) to the real `plugin_mikrotik_wireless_registrations` column, replacing the previous `ap*`-prefixed whitelist whose columns do not exist (and handling the historical `RxStrengthChl` column-name typo)
-* issue: Bring the MikroTik script-server data query definitions (`resource/script_server/mikrotik_*.xml`) into the plugin as a version-controlled `resource/` directory, alongside the `scripts/` backends they drive, so the data-query-to-script-to-schema contract can be audited in one place. (The `mikrotik_wireless_reg.xml` query_name fields — `TxBytes`, `Strength`, `SignalToNoise`, … — match the real `plugin_mikrotik_wireless_registrations` columns, confirming the `ss_mikrotik_wireless_reg.php` script's `ap*` whitelist is the drifted side.)
-* issue: Add a Health tab that lists the RouterOS 7 health sensors (mtxrGaugeTable) collected into `plugin_mikrotik_health_sensors` per device, and bring the `ss_mikrotik_*.php` script-server data backends into the plugin under a version-controlled `scripts/` directory. Fix `ss_mikrotik_health.php` to read the real schema — mapping each graph metric to its gauge sensor name (preferred) and legacy `plugin_mikrotik_system_health` column (fallback) — so the health graph templates can gather data on RouterOS 7 (and continue to work on pre-7.x) once the templates are repackaged with the corrected scripts (the final step)
 * issue: Restore System Health data on RouterOS 7+ devices: v7 reports sensors through the dynamic `mtxrGaugeTable` (mtxrHealth.100, keyed by sensor name) rather than the fixed `mtxrHealth.1..18` scalars the poller read, which are mostly empty on v7. The poller now collects the gauge table on 7.x+ (falling back to the fixed scalars when it is unavailable, and keeping the fixed scalars for pre-7.x), storing every discovered sensor (name, scaled value by unit, and unit) in a new `plugin_mikrotik_health_sensors` table so multi-sensor hardware (multiple temperatures/fans/PSUs) is represented, and overlaying the well-known single-instance sensors onto the legacy `plugin_mikrotik_system_health` columns so the existing per-metric health graphs keep working (schema version bump to 3.4)
 * issue: Restore the Wireless Aps and Wireless Registrations views for RouterOS 7+ devices: the legacy wireless SNMP tables (mtxrWlApTable/mtxrWlRtabTable) are no longer populated by the v7 WifiWave2 (`/interface/wifi`) driver, so the poller now checks each device's RouterOS version and collects wireless AP and client registration data through the RouterOS API (`/interface/wifi/print` and `/interface/wifi/registration-table/print`) on 7.x, falling back to SNMP collection when the API is unavailable; pre-7.x devices continue to use SNMP
-* issue#134: Fix a 404 (`The requested URL was not found on this server`) when using the Device/Template filters on the MikroTik Graphs page by rendering the preview filter with a plugin-local wrapper that uses a plain Device dropdown and an absolute page URL, so it works on both Cacti 1.2.x and the develop branch regardless of the sub-directory the plugin is served from
-* issue: When the api-ssl TLS connection to a device set to SSL cannot be established, the poller logs one specific error and skips the device instead of falling back to the plaintext api port (8728), so the credentials are never sent in cleartext and the stored SSL setting is only changed from the host edit form
-* issue: Detect SSL availability with a real TLS handshake instead of a plain TCP connect, so a device whose api-ssl port is open but whose TLS handshake fails is correctly treated as SSL-unavailable; in that case the SSL dropdown cannot enable SSL but preserves a saved `on` preference (shown as "Yes (currently unreachable)") so saving unrelated host settings never silently downgrades a TLS-only device to cleartext, and the low-level `stream_socket_client()`/`fsockopen()` connection warnings in the RouterOS client are suppressed so a failed SSL handshake no longer floods the Cacti log from the device edit page or the poller
-* issue: Probe the MikroTik api-ssl port (8729) when editing a device and, when it is not reachable, disable the SSL dropdown (shown as "Not Available") while preserving the saved SSL preference, and skip the SSL connection test rather than falling back to plaintext, so the Cacti log is no longer flooded with `stream_socket_client()` TLS handshake warnings and a TLS-only password is never sent over port 8728
-* issue: Fix the MikroTik device credential save failing with a SQL syntax error (`ssl`, `user` and `password` are reserved words) so the SSL selection and credentials persist again; bump the schema version to 3.3 so installations that recorded the broken 3.2 migration retry and add the missing `ssl` column
-* issue: Obfuscate the MikroTik device password field: render it as a single masked input that is no longer pre-populated with the stored value, keep the stored password when the field is submitted blank, and update it only when a new value is entered
-* dev: Run the CI poller with `runuser -u www-data -g runner` so RRD files it creates get the runner group that owns the tree, clearing the "collaborative owner/group/mode arrangement could not be fully applied" warnings that failed the Cacti log check
-* issue: Preserve the previous indexed SNMP snapshot when a required table walk fails
-* issue: Add an SSL option (Yes/No, default No) to the MikroTik host edit form, directly above the Read Only User, and connect to the RouterOS API over api-ssl (port 8729) when enabled, accepting the device's self-signed api-ssl certificate by default; adds an `ssl` column to plugin_mikrotik_credentials (schema version bump to 3.2)
-* issue: Query MikroTik's current RouterOS 7 stable update feed (NEWESTa7.stable) over HTTPS so the "Latest MikroTik Version" header and per-device firmware comparison report the real latest release; the legacy LATEST.6/LATEST.7 files are frozen (stuck at 7.12.1) and no longer reflect releases
-* issue: Load the RouterOS 7 MIB (mikrotik-7.mib) by default in the poller, as RouterOS 7 is now the current stable series
-* issue#84: Update the bundled MikroTik MIBs to the latest by major RouterOS version, replacing MIKROTIK-MIB.txt with mikrotik-6.mib and mikrotik-7.mib (tombstoned in manifest.json and loaded by the poller)
-* issue: Fix an uncaught TypeError that disabled the plugin when mikrotik_graphs_url_by_template_hashs() received a null hash list (unpopulated wireless AP station hashes), and wire the Wireless Registrations view to the correctly-named $wireless_reg_hashes global so its graph links resolve
-* security: Move every page's inline event handlers to CSP-safe jQuery bindings so the pages no longer trip Cacti's Content-Security-Policy script-src-attr directive: the per-view filter selects, checkboxes, Go/Clear/Export buttons are bound in each view's ready block, and the confirmation Cancel/Return buttons use the `cactiReturnTo` class. `mikrotik.php`/`mikrotik_users.php` move from the phpunit measured `<source>` set into the patch-coverage allowlist (matching the rest of the plugin fleet) because they are web UI entry points that cannot be loaded into the isolated unit process; their pure helpers remain covered via `mikrotik_test_load_function()`
-* dev: Enforce patch coverage of changed lines in CI and remove the inert COMPOSER_ROOT_VERSION env from the Pest step
-* dev: Bring all plugin code to PHPStan level 8 with accurate native and PHPDoc types
-* dev: Pin the CI database image and shared test dependencies, disable persisted checkout credentials, and limit workflow permissions and runtime
-* issue: Normalize nullable/config-string inputs to runCollector() and mikrotik_memory() so unset last-run settings and NULL wireless AP rate columns no longer raise a TypeError under PHP 8.2
-* issue: Fix stale/invalid html_start_box() and html_header_sort() arguments
-* issue: Fix uptime/TTL arithmetic on SNMP string values and a double strlen() typo
-* issue: Fix db_fetch_assoc() used with prepared parameters in poller_graphs.php
-* security: Add a version-safe CSP nonce (`plugin_mikrotik_csp_nonce()`) to every inline `<script>` tag so pages stay compatible with Cacti's Content-Security-Policy nonce enforcement, while falling back cleanly on older Cacti releases that lack the `CactiSecureHeaders` class
-* chore: Harmonize CI workflow, issue/PR templates, and PHP-compatibility test structure with the shared Cacti plugin baseline
-* issue#78: SQL Syntax Error in poller_mikrotik.php
-* issue: Data Query Graphs with spaces in their indexes not working.  This is Cacti issue fixed in 1.2.280
-* issue: Don't captitalize everything including Queues, etc.
-* issue: Fix some PHP8 errors in Graph Automation
+* issue: Return 0 rather than U from `ss_mikrotik_interfaces.php`, `ss_mikrotik_queues.php`, `ss_mikrotik_qtrees.php`, `ss_mikrotik_qusers.php` and `ss_mikrotik_wireless_reg.php` when a row is missing or a value is not numeric, to prevent excess logging (matches Cacti 1.2.x #8915)
+* issue: Right-justify the Unit column on the Health tab
+* issue: Run the CI poller with `runuser -u www-data -g runner` so RRD files it creates get the runner group that owns the tree, clearing the "collaborative owner/group/mode arrangement could not be fully applied" warnings that failed the Cacti log check
+* issue: Show the CPU % column header with one percent sign instead of CPU %%: use %% instead of %%% in the translatable text, mark it as plain text for xgettext
+* issue: Store the DHCP lease's active address; the poller checked a misspelled `active_address` key so the value was always empty
 * issue: Update Data Queries to allow Spaces and Underscores
-* issue: Fix issues with Mikrotik Interfaces polling and re-indexing
-* issue: Fix issues with Mikrotik Graph Automation throwing warnings
+* issue: Use Cacti's prepared statement API for the values the poller, the graph automation and the page lookups put into SQL, which also fixes the interface graph links for names containing a quote; quote the script paths and arguments of the poller's background commands with `cacti_escapeshellarg()`; start `poller_mikrotik.php` and `poller_graphs.php` through `include/cli_check.php` like the other command line scripts; and replace the `${var}` string interpolation deprecated in PHP 8.2
+* issue: When the api-ssl TLS connection to a device set to SSL cannot be established, the poller logs one specific error and skips the device instead of falling back to the plaintext api port (8728), so the credentials are never sent in cleartext and the stored SSL setting is only changed from the host edit form
+* feature: Add a 'Wireless Registration Retention' setting (same choices and 4 week default as the other retention settings). Wireless registrations not seen for longer than that are pruned with the DHCP/DNS/Address List history, along with the Graphs and Data Sources created for them
+* feature: Add a Fleet Dashboard (with a Site picker) and a per-device Device Dashboard built on the shared Cacti Card API, mirroring the apcupsd dashboards. The Fleet Dashboard rolls up device availability, CPU/memory/disk, interface traffic, DHCP addresses (total, active, static, dynamic) per server, PPPoE and HotSpot clients, Simple Queues, Queue Trees, wireless, RouterOS versions, collector polling status and, only where the devices report them, temperature, power supply and fan health. The Device Dashboard shows the device's identity, resource gauges, processors, storage, interfaces, DHCP leases (static first), PPPoE/HotSpot sessions, queues, trees, wireless, health readings, polling state and device-level graphs. Cards can be reordered, removed, re-added, expanded, maximized and refreshed, and the layout and auto-refresh interval persist per user. The Devices tab gains a Device Dashboard glyph as the first Actions icon. The Card API library (`js/cards.js`, `css/cards.css`, `css/card-widgets.css`) is bundled and loaded only when Cacti core does not ship it
 
 --- 3.1 ---
 
@@ -64,30 +64,30 @@
 
 --- 3.0 ---
 
-* issue: When combined with Cacti's new test data source, errors in scripts are thrown
-* issue: Move the package location for scripts and resource files to the correct location
 * issue#61: PLUGIN WARNING: Function does not exist config_form with function mikrotik_config_form
 * issue#62: PHP DEPRECATED warnings in mikrotik plugin
 * issue#63: ERROR PHP DEPRECATED in Plugin 'mikrotik': str_replace() in poller_graphs.php on line: 386
-* feature: Add Device ID's to MikroTik API stats to track password failures
-* feature: Add DNS Cache to MikroTik Plugin
+* issue: Move the package location for scripts and resource files to the correct location
+* issue: When combined with Cacti's new test data source, errors in scripts are thrown
 * feature: Add Address Lists to MikroTik Plugin
+* feature: Add Device ID's to MikroTik API stats to track password failures
 * feature: Add DHCP Leases to Device Template
+* feature: Add DNS Cache to MikroTik Plugin
 * feature: Add the Mikrotik Switch OS Device Package
 * feature: Minimum Cacti version 1.2.24
 
 --- 2.5 ---
 
 * issue#36: Mikrotik Plugin -- simple queue issue
-* feature: Allow disablement of API data collection
-* feature: Moving from images to glyphs
-* feature: Minimum version Cacti 1.2.11
 * issue: Internationalization issues on console
+* feature: Allow disablement of API data collection
+* feature: Minimum version Cacti 1.2.11
+* feature: Moving from images to glyphs
 
 --- 2.4 ---
 
-* issue: Properly display uptime for Wireless Registrations
 * issue: Do not log when a device does not have DHCP enabled
+* issue: Properly display uptime for Wireless Registrations
 * issue: Workaround issues with the SNMP client and voltage, power, ampere and temperature reporting
 * feature: Specify a retention time for DHCP Registrations
 
@@ -100,16 +100,16 @@
 
 --- 2.2 ---
 
-* feature: Add DHCP table to view DHCP registrations
 * issue#23: The health values are showed without dot
-* issue: Undefined offset when attempting to connect to Mikrotik
 * issue: MikroTik Uptime not reporting correctly
+* issue: Undefined offset when attempting to connect to Mikrotik
+* feature: Add DHCP table to view DHCP registrations
 
 --- 2.1 ---
 
-* issue: Resolve issues when you attempt to sort on reserved word
 * issue: Properly remove aged Wireless AP interfaces
 * issue: Remove dependency on custom snmp.php module
+* issue: Resolve issues when you attempt to sort on reserved word
 * feature: Add wireless registrations table view to show all registrations
 * feature: Roll out Cacti sort API to support multiple column sort
 
@@ -117,8 +117,8 @@
 
 * issue#10: SQL Error when sorting from the Wireless Aps page
 * issue#12: All pages lack navigation
-* feature: Support for Cacti 1.0
 * feature: Lot's of new features
+* feature: Support for Cacti 1.0
 * feature: Update text domain for i18n
 
 --- 1.01 ---
