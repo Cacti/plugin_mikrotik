@@ -1,15 +1,16 @@
 
---- develop ---
+--- 3.5 ---
+
+* security#GHSA-hgr6-gh7p-pc75: Require POST for the MikroTik Users delete action, bind the selected user names as prepared statement parameters instead of building the IN() list with array_to_sql_or() (which Cacti 1.2.29 and 1.2.30 do not quote), and reject nested or non-string selections
+* security: Escape RouterOS-supplied address list names and DNS record types in the filter dropdowns, user names in the Users list attributes, and device descriptions in the device dropdowns and links
+* security: Verify RouterOS api-ssl certificates by default in the bundled API client, and remove the unauthenticated RouterOS/examples scripts (pruned on upgrade)
 * issue: Leaving the Device or Fleet Dashboard with Refresh set no longer lets Cacti's page timer load the dashboard over another page; once the dashboard leaves the screen the timer is put back to Cacti's default
 * issue: Show the CPU % column header with one percent sign instead of CPU %%: use %% instead of %%% in the translatable text, mark it as plain text for xgettext
 * feature: Add a Fleet Dashboard (with a Site picker) and a per-device Device Dashboard built on the shared Cacti Card API, mirroring the apcupsd dashboards. The Fleet Dashboard rolls up device availability, CPU/memory/disk, interface traffic, DHCP addresses (total, active, static, dynamic) per server, PPPoE and HotSpot clients, Simple Queues, Queue Trees, wireless, RouterOS versions, collector polling status and, only where the devices report them, temperature, power supply and fan health. The Device Dashboard shows the device's identity, resource gauges, processors, storage, interfaces, DHCP leases (static first), PPPoE/HotSpot sessions, queues, trees, wireless, health readings, polling state and device-level graphs. Cards can be reordered, removed, re-added, expanded, maximized and refreshed, and the layout and auto-refresh interval persist per user. The Devices tab gains a Device Dashboard glyph as the first Actions icon. The Card API library (`js/cards.js`, `css/cards.css`, `css/card-widgets.css`) is bundled and loaded only when Cacti core does not ship it
 * issue: Store the DHCP lease's active address; the poller checked a misspelled `active_address` key so the value was always empty
 * issue: Right-justify the Unit column on the Health tab
 * issue: Remove the tracked Arabic catalog editor swap file and unreachable scalar fallback code from the Smarty response parser.
-
-Documentation update (unreleased): Refresh README release/source compatibility,
-installation guidance and source-checked behavior.
-
+* issue: Refresh README release/source compatibility, installation guidance and source-checked behavior
 * issue: Use Cacti's prepared statement API for the values the poller, the graph automation and the page lookups put into SQL, which also fixes the interface graph links for names containing a quote; quote the script paths and arguments of the poller's background commands with `cacti_escapeshellarg()`; start `poller_mikrotik.php` and `poller_graphs.php` through `include/cli_check.php` like the other command line scripts; and replace the `${var}` string interpolation deprecated in PHP 8.2
 * feature: Add a 'Wireless Registration Retention' setting (same choices and 4 week default as the other retention settings). Wireless registrations not seen for longer than that are pruned with the DHCP/DNS/Address List history, along with the Graphs and Data Sources created for them
 * issue: Rename the 'DHCP/DNS/List Settings' section to 'Data Retention' and drop the redundant 'MikroTik' prefix from the settings section and option labels on the MikroTik settings tab, and the redundant 'Wireless' prefix from the frequency options under 'Wireless Collection Frequencies'
