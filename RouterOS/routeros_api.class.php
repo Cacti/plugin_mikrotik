@@ -188,6 +188,29 @@ class RouterosAPI {
 	}
 
 	/**
+	 * Split a reply attribute word ('=key=value' or '.tag=value') into its
+	 * key and value at the first separator after the key, so values that
+	 * themselves contain '=' are kept whole.
+	 *
+	 * @param string $word The attribute word
+	 *
+	 * @return array|null [key, value], or null when the word has no key
+	 */
+	public function parseWord($word) {
+		if (substr($word, 0, 1) === '=') {
+			$word = substr($word, 1);
+		}
+
+		$parts = explode('=', $word, 2);
+
+		if ($parts[0] === '') {
+			return null;
+		}
+
+		return [$parts[0], $parts[1] ?? ''];
+	}
+
+	/**
 	 * Parse response from Router OS
 	 *
 	 * @param array $response Response data
@@ -208,13 +231,13 @@ class RouterosAPI {
 						$CURRENT = & $PARSED[$x][];
 					}
 				} elseif ($x != '!done') {
-					$MATCHES = [];
+					$word = $this->parseWord($x);
 
-					if (preg_match_all('/[^=]+/i', $x, $MATCHES)) {
-						if ($MATCHES[0][0] == 'ret') {
-							$singlevalue = $MATCHES[0][1];
+					if ($word !== null) {
+						if ($word[0] == 'ret') {
+							$singlevalue = $word[1];
 						}
-						$CURRENT[$MATCHES[0][0]] = ($MATCHES[0][1] ?? '');
+						$CURRENT[$word[0]] = $word[1];
 					}
 				}
 			}
@@ -249,10 +272,10 @@ class RouterosAPI {
 						$CURRENT = & $PARSED[$x][];
 					}
 				} elseif ($x != '!done') {
-					$MATCHES = [];
+					$word = $this->parseWord($x);
 
-					if (preg_match_all('/[^=]+/i', $x, $MATCHES)) {
-						$CURRENT[$MATCHES[0][0]] = ($MATCHES[0][1] ?? '');
+					if ($word !== null) {
+						$CURRENT[$word[0]] = $word[1];
 					}
 				}
 			}
