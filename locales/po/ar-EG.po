@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 08:22-0500\n"
+"POT-Creation-Date: 2026-12-09 15:16-0500\n"
 "PO-Revision-Date: 2026-11-24 19:00+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Arabic (Egypt)\n"
@@ -741,7 +741,7 @@ msgstr ""
 msgid "SNMP Version"
 msgstr ""
 
-#: includes/dashboard_device.php includes/dashboard_fleet.php
+#: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
 msgid "RouterOS API"
 msgstr ""
 
@@ -2042,6 +2042,20 @@ msgstr "تردد مستخدمي HotSpot"
 #: setup.php
 msgid "How often do you want to scan Wireless User Statistics?  Select <b>Disabled</b> to remove this feature."
 msgstr "كم مرة تريد فحص إحصائيات مستخدمي الشبكة اللاسلكية؟ حدد <b>معطل</b> لإزالة هذه الميزة."
+
+#: setup.php
+#, fuzzy
+#| msgid "HotSpot Users Frequency"
+msgid "HotSpot Users Collection Method"
+msgstr "تردد مستخدمي HotSpot"
+
+#: setup.php
+msgid "How should HotSpot active user statistics be collected?  The RouterOS API returns every active user in a single request, which is much faster and lighter than SNMP on routers with many HotSpot users.  The API method needs API Polling Enabled and RouterOS API credentials on each device.  Devices without working API access are collected with SNMP."
+msgstr ""
+
+#: setup.php
+msgid "SNMP"
+msgstr ""
 
 #: setup.php
 msgid "Access Point Frequency"
