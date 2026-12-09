@@ -62,7 +62,7 @@ it('saves credentials only when the mikrotik_user field was submitted', function
 
 	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
 	expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('REPLACE INTO plugin_mikrotik_credentials');
-	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'secret', ''));
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'secret', '', 0));
 });
 
 it('persists the ssl preference when the SSL dropdown is set to on', function () {
@@ -73,7 +73,22 @@ it('persists the ssl preference when the SSL dropdown is set to on', function ()
 	mikrotik_host_save(array('host_id' => 5));
 
 	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
-	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'secret', 'on'));
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'secret', 'on', 0));
+});
+
+it('persists a valid API port and stores 0 for an empty or invalid one', function () {
+	set_request_var('mikrotik_user', 'admin');
+	set_request_var('mikrotik_password', 'secret');
+
+	foreach (['18728' => 18728, ' 8080 ' => 8080, '' => 0, '70000' => 0, '-1' => 0, 'abc' => 0] as $submitted => $stored) {
+		$GLOBALS['__test_db_calls'] = array();
+		set_request_var('mikrotik_port', (string) $submitted);
+
+		mikrotik_host_save(array('host_id' => 5));
+
+		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('`port`');
+		expect($GLOBALS['__test_db_calls'][0]['params'][4])->toBe($stored);
+	}
 });
 
 it('keeps the stored password when the password field is submitted blank', function () {
@@ -86,7 +101,7 @@ it('keeps the stored password when the password field is submitted blank', funct
 
 	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
 	expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('REPLACE INTO plugin_mikrotik_credentials');
-	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'storedsecret', ''));
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'storedsecret', '', 0));
 });
 
 it('updates the stored password when a new value is provided', function () {
@@ -98,7 +113,7 @@ it('updates the stored password when a new value is provided', function () {
 	mikrotik_host_save(array('host_id' => 5));
 
 	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
-	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'newsecret', ''));
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'newsecret', '', 0));
 });
 
 it('deletes credentials for every host id passed', function () {

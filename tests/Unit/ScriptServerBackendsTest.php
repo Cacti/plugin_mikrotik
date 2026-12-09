@@ -127,6 +127,17 @@ test('wireless registrations map the RxStrengthCh1 field to its column', functio
 	expect(ss_mikrotik_wireless_reg(1, 'get', 'apTxRate', 'AA:BB:CC:DD:EE:FF'))->toBe('U');
 });
 
+test('wireless registrations graph an uncollected (NULL) field as unknown, not zero', function () {
+	ss_backends_tables(['plugin_mikrotik_wireless_registrations']);
+	mikrotik_test_mock_db('db_fetch_cell_prepared', '`TxStrength`', null);
+	mikrotik_test_mock_db('db_fetch_cell_prepared', '`SignalToNoise`', false);
+
+	// present registration, field not reported by the API collector
+	expect(ss_mikrotik_wireless_reg(1, 'get', 'TxStrength', 'AA:BB:CC:DD:EE:FF'))->toBe('U');
+	// no present registration at all keeps the zero
+	expect(ss_mikrotik_wireless_reg(1, 'get', 'SignalToNoise', 'AA:BB:CC:DD:EE:FF'))->toBe('0');
+});
+
 test('wireless registration uptime is graphed in seconds', function () {
 	expect(ss_mikrotik_wireless_reg_uptime('1:2:3:4'))->toBe('93784');
 	expect(ss_mikrotik_wireless_reg_uptime('02:03:04.50'))->toBe('7384');

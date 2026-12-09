@@ -75,6 +75,7 @@ if ($argv[1] === 'server') {
 require __DIR__ . '/../bootstrap-unit.php';
 require __DIR__ . '/../../RouterOS/routeros_api.class.php';
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_apply_ssl');
+mikrotik_test_load_function('setup.php', 'mikrotik_api_port');
 mikrotik_test_load_function('setup.php', 'mikrotik_ssl_port_available');
 $GLOBALS['__test_config_options']['mikrotik_api_allow_unverified_tls'] = $argv[5];
 
