@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 15:16-0500\n"
+"POT-Creation-Date: 2026-12-09 16:24-0500\n"
 "PO-Revision-Date: 2026-11-25 17:18+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.cacti.net/projects/cacti/mikrotik/zh_Hant/>\n"
@@ -2131,10 +2131,6 @@ msgid "Graphs Skipped by Rule, or Not Created"
 msgstr "依規則略過或尚未建立的圖表"
 
 #: setup.php
-msgid "Connect to the MikroTik API over SSL (api-ssl, port 8729). Enable the api-ssl service under IP > Services on the device before turning this on."
-msgstr "透過 SSL 連線至 MikroTik API（api-ssl，連接埠 8729）。啟用此選項前，請先在裝置的 IP > Services 下啟用 api-ssl 服務。"
-
-#: setup.php
 msgid "No"
 msgstr "否"
 
@@ -2143,7 +2139,15 @@ msgid "Yes"
 msgstr "是"
 
 #: setup.php
-msgid "An SSL connection to the MikroTik api-ssl service (port 8729) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL."
+#, fuzzy, php-format
+#| msgid "Connect to the MikroTik API over SSL (api-ssl, port 8729). Enable the api-ssl service under IP > Services on the device before turning this on."
+msgid "Connect to the MikroTik API over SSL (api-ssl, port %d). Enable the api-ssl service under IP > Services on the device before turning this on."
+msgstr "透過 SSL 連線至 MikroTik API（api-ssl，連接埠 8729）。啟用此選項前，請先在裝置的 IP > Services 下啟用 api-ssl 服務。"
+
+#: setup.php
+#, fuzzy, php-format
+#| msgid "An SSL connection to the MikroTik api-ssl service (port 8729) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL."
+msgid "An SSL connection to the MikroTik api-ssl service (port %d) could not be established. You can still enable SSL, for example together with a custom API Port; Cacti never falls back to the plain API port for an SSL device. Enable and verify the api-ssl service under IP > Services on the device."
 msgstr "無法建立連線至 MikroTik api-ssl 服務（連接埠 8729）的 SSL 連線，因此無法啟用 SSL。請在裝置的 IP > Services 下啟用並驗證 api-ssl 服務以使用 SSL。"
 
 #: setup.php
@@ -2157,6 +2161,14 @@ msgstr "SSL"
 #: setup.php
 msgid "MikroTik Credentials"
 msgstr "MikroTik 認證憑證"
+
+#: setup.php
+msgid "API Port"
+msgstr ""
+
+#: setup.php
+msgid "The TCP port of the MikroTik API service, if it is not the RouterOS default. Leave this at 0 to use 8728, or 8729 when SSL is enabled."
+msgstr ""
 
 #: setup.php
 msgid "Read Only User"
@@ -2187,7 +2199,9 @@ msgid "Ok if Cacti can connect to the MikroTik over its API port."
 msgstr "如果 Cacti 可以透過其 API 連接埠連線到 MikroTik，則顯示正常。"
 
 #: setup.php
-msgid "SSL is enabled but the api-ssl port (8729) is not reachable; connection not tested."
+#, fuzzy, php-format
+#| msgid "SSL is enabled but the api-ssl port (8729) is not reachable; connection not tested."
+msgid "SSL is enabled but the api-ssl port (%d) is not reachable; connection not tested."
 msgstr "已啟用 SSL，但無法連線至 api-ssl 連接埠 (8729)；未測試連線。"
 
 #: setup.php
