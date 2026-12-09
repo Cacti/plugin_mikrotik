@@ -41,6 +41,9 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_gauge_unit_label');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_gauge_scale');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_gauge_health_column');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_wifi_index');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_duration_seconds');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_uint');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_hotspot_api_users');
 mikrotik_test_load_function('poller_mikrotik.php', 'collectHostIndexedOid');
 
 if (!defined('SNMP_WEBUI')) {
@@ -380,4 +383,103 @@ describe('mikrotik_wifi_index()', function () {
         expect(mikrotik_wifi_index('*'))->toBe(0);
         expect(mikrotik_wifi_index('wifi1'))->toBe(0);
     });
+});
+
+describe('mikrotik_api_duration_seconds()', function () {
+	it('parses the suffix form, including milliseconds', function () {
+		expect(mikrotik_api_duration_seconds('1w2d3h4m5s'))->toBe(788645);
+		expect(mikrotik_api_duration_seconds('5m'))->toBe(300);
+		expect(mikrotik_api_duration_seconds('5m500ms'))->toBe(300);
+		expect(mikrotik_api_duration_seconds('500ms'))->toBe(0);
+	});
+
+	it('parses the clock form with an optional day prefix', function () {
+		expect(mikrotik_api_duration_seconds('00:05:00'))->toBe(300);
+		expect(mikrotik_api_duration_seconds('1d02:03:04'))->toBe(93784);
+	});
+
+	it('returns 0 for unset or unrecognized values', function () {
+		expect(mikrotik_api_duration_seconds('none'))->toBe(0);
+		expect(mikrotik_api_duration_seconds(''))->toBe(0);
+		expect(mikrotik_api_duration_seconds('soon'))->toBe(0);
+	});
+});
+
+describe('mikrotik_hotspot_api_users()', function () {
+	$servers = [
+		['.id' => '*1', 'name' => 'hs-lan'],
+		['.id' => '*A', 'name' => 'hs-guest'],
+	];
+
+	it('maps an API row onto the SNMP users columns and keys', function () use ($servers) {
+		$users = mikrotik_hotspot_api_users([[
+			'.id'               => '*1F',
+			'server'            => 'hs-guest',
+			'user'              => 'alice',
+			'domain'            => 'corp',
+			'address'           => '10.5.50.10',
+			'mac-address'       => 'AA:BB:CC:DD:EE:FF',
+			'uptime'            => '1h2m3s',
+			'session-time-left' => '30m',
+			'idle-time'         => '15s',
+			'idle-timeout'      => '5m',
+			'keepalive-timeout' => '2m',
+			'bytes-in'          => '6442450944',
+			'bytes-out'         => '1024',
+			'packets-in'        => '10',
+			'packets-out'       => '20',
+			'limit-bytes-in'    => '1000000',
+			'limit-bytes-out'   => '2000000',
+			'radius'            => 'true',
+			'blocked'           => 'true',
+		]], $servers);
+
+		expect($users)->toBe([[
+			'index'           => 31,
+			'serverID'        => 10,
+			'name'            => 'alice',
+			'domain'          => 'corp',
+			'ip'              => '10.5.50.10',
+			'mac'             => 'AA:BB:CC:DD:EE:FF',
+			'connectTime'     => 3723,
+			'validTillTime'   => 1800,
+			'idleStartTime'   => 15,
+			'idleTimeout'     => 300,
+			'pingTimeout'     => 120,
+			'bytesIn'         => 6442450944,
+			'bytesOut'        => 1024,
+			'packetsIn'       => 10,
+			'packetsOut'      => 20,
+			'limitBytesIn'    => 1000000,
+			'limitBytesOut'   => 2000000,
+			'radius'          => 1,
+			'blockedByAdvert' => 1,
+		]]);
+	});
+
+	it('defaults the properties the API omits', function () use ($servers) {
+		$users = mikrotik_hotspot_api_users([[
+			'.id'    => '*2',
+			'server' => 'unknown',
+			'user'   => '<bob>',
+		]], $servers);
+
+		expect($users[0])->toMatchArray([
+			'index'         => 2,
+			'serverID'      => 0,
+			'name'          => 'bob',
+			'domain'        => '',
+			'validTillTime' => 0,
+			'limitBytesIn'  => 0,
+			'radius'        => 0,
+		]);
+	});
+
+	it('skips rows without a usable id or user name', function () use ($servers) {
+		expect(mikrotik_hotspot_api_users([
+			['user' => 'noid'],
+			['.id' => '*3'],
+			['.id' => '*4', 'user' => ''],
+		], $servers))->toBe([]);
+	});
 });
