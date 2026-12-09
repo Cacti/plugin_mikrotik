@@ -90,6 +90,17 @@ password.  The 'SSL' option connects to the RouterOS API over api-ssl (port
 8729) instead of the plain API port.  It is only selectable when the api-ssl
 service is enabled on the device (IP > Services).
 
+## HotSpot user collection
+
+Under Console > Settings > MikroTik, 'HotSpot Users Collection Method' selects
+how HotSpot active user statistics are gathered.  'SNMP' (the default) walks the
+MikroTik HotSpot active user table, one column at a time.  'RouterOS API' reads
+every active user with a single `/ip/hotspot/active/print` request, which is
+much faster and uses far less poller CPU on routers with many HotSpot users.
+It works on RouterOS 6.x and 7.x, and needs 'API Polling Enabled' plus device
+credentials (above).  A device without working API access is collected with
+SNMP instead.
+
 ## Retention settings
 
 Under Console > Settings > MikroTik, the 'Data Retention' section sets how long

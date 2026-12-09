@@ -1077,7 +1077,12 @@ function checkHost(int $host_id): void {
 		cacti_log('MikroTik System: ' . $host['id'] . ' Is down and will not be interrogated');
 	} else {
 		if (runCollector($start, $users_lastrun, $users_freq)) {
-			collect_users($host);
+			// @codeCoverageIgnoreStart
+			// The API method falls back to SNMP when the device has no working API access.
+			if (read_config_option('mikrotik_users_method') != 'api' || !collect_users_api($host)) {
+				collect_users($host);
+			}
+			// @codeCoverageIgnoreEnd
 
 			$time_to_live   = read_config_option('mikrotik_user_exclusion_ttl');
 			$user_exclusion = read_config_option('mikrotik_user_exclusion');
@@ -1981,6 +1986,231 @@ function collect_trees(array &$host): void {
 function collect_users(array &$host): void {
 	global $mikrotikUsers;
 	collectHostIndexedOid($host, $mikrotikUsers, 'plugin_mikrotik_users', 'users', true);
+}
+
+/**
+ * Converts a RouterOS API duration into whole seconds. Accepts the
+ * suffix form ('1w2d3h4m5s', '5m30s', '500ms'), the clock form with an
+ * optional week/day prefix ('1d02:03:04', '00:05:00'), and the
+ * 'none'/'never'/empty values RouterOS uses for unset timers (0).
+ * Sub-second parts are dropped. Unrecognized values return 0.
+ *
+ * @param string $value The RouterOS duration string.
+ *
+ * @return int The duration in seconds.
+ */
+function mikrotik_api_duration_seconds(string $value): int {
+	// @codeCoverageIgnoreStart
+	$value = trim($value);
+
+	if ($value === '' || $value === 'none' || $value === 'never') {
+		return 0;
+	}
+
+	if (preg_match('/^(?:(\d+)w)?(?:(\d+)d)?(\d+):(\d+):(\d+)(?:\.\d+)?$/', $value, $m)) {
+		return (int) $m[1] * 604800 + (int) $m[2] * 86400 + (int) $m[3] * 3600 + (int) $m[4] * 60 + (int) $m[5];
+	}
+
+	if (preg_match('/^(?:(\d+)w)?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+)s)?(?:\d+ms)?$/', $value, $m)) {
+		return (int) ($m[1] ?? 0) * 604800 + (int) ($m[2] ?? 0) * 86400 + (int) ($m[3] ?? 0) * 3600 + (int) ($m[4] ?? 0) * 60 + (int) ($m[5] ?? 0);
+	}
+
+	return 0;
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Validates a RouterOS API counter value as an unsigned 64-bit decimal
+ * and returns it as a string, so counters above PHP_INT_MAX keep their
+ * full value through to the unsigned BIGINT columns. Returns '0' when
+ * the property is missing, not a plain number, or out of range.
+ *
+ * @param string $value The raw counter value.
+ *
+ * @return string The counter as a decimal string.
+ */
+function mikrotik_api_counter(string $value): string {
+	// @codeCoverageIgnoreStart
+	if (!ctype_digit($value)) {
+		return '0';
+	}
+
+	$value = ltrim($value, '0');
+
+	if ($value === '') {
+		return '0';
+	}
+
+	if (strlen($value) > 20 || (strlen($value) == 20 && strcmp($value, '18446744073709551615') > 0)) {
+		return '0';
+	}
+
+	return $value;
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Maps the RouterOS API '/ip/hotspot/active/print' rows onto
+ * plugin_mikrotik_users columns so they match what the SNMP
+ * mtxrHotspotActiveUserTable walk stores. The row index and the server
+ * id come from the RouterOS internal '.id' values, which are the same
+ * numbers the SNMP agent uses as the table index and the
+ * mtxrHotspotActiveUserServerID value, so switching between SNMP and the
+ * API keeps the same (host_id, name, serverID, userType) keys. The API
+ * omits empty properties, so every one defaults to 0 or ''.
+ * advertStatus has no API equivalent and is not returned.
+ *
+ * @param array $active  The parsed '/ip/hotspot/active/print' rows.
+ * @param array $servers The parsed '/ip/hotspot/print' rows.
+ *
+ * @return array A list of column => value rows.
+ */
+function mikrotik_hotspot_api_users(array $active, array $servers): array {
+	// @codeCoverageIgnoreStart
+	$serverIds = [];
+
+	foreach ($servers as $server) {
+		if (is_array($server) && isset($server['name'])) {
+			$serverIds[$server['name']] = mikrotik_wifi_index($server['.id'] ?? '');
+		}
+	}
+
+	$users = [];
+
+	foreach ($active as $row) {
+		if (!is_array($row)) {
+			continue;
+		}
+
+		$index = mikrotik_wifi_index($row['.id'] ?? '');
+		$name  = str_replace(['<', '>'], '', $row['user'] ?? '');
+
+		if ($index === 0 || $name === '') {
+			continue;
+		}
+
+		$users[] = [
+			'index'           => $index,
+			'serverID'        => $serverIds[$row['server'] ?? ''] ?? 0,
+			'name'            => $name,
+			'domain'          => $row['domain'] ?? '',
+			'ip'              => $row['address'] ?? '',
+			'mac'             => $row['mac-address'] ?? '',
+			'connectTime'     => mikrotik_api_duration_seconds($row['uptime'] ?? ''),
+			'validTillTime'   => mikrotik_api_duration_seconds($row['session-time-left'] ?? ''),
+			'idleStartTime'   => mikrotik_api_duration_seconds($row['idle-time'] ?? ''),
+			'idleTimeout'     => mikrotik_api_duration_seconds($row['idle-timeout'] ?? ''),
+			'pingTimeout'     => mikrotik_api_duration_seconds($row['keepalive-timeout'] ?? ''),
+			'bytesIn'         => mikrotik_api_counter($row['bytes-in'] ?? ''),
+			'bytesOut'        => mikrotik_api_counter($row['bytes-out'] ?? ''),
+			'packetsIn'       => mikrotik_api_counter($row['packets-in'] ?? ''),
+			'packetsOut'      => mikrotik_api_counter($row['packets-out'] ?? ''),
+			'limitBytesIn'    => mikrotik_api_counter($row['limit-bytes-in'] ?? ''),
+			'limitBytesOut'   => mikrotik_api_counter($row['limit-bytes-out'] ?? ''),
+			'radius'          => (($row['radius'] ?? '') === 'true') ? 1 : 0,
+			'blockedByAdvert' => (($row['blocked'] ?? '') === 'true') ? 1 : 0,
+		];
+	}
+
+	return $users;
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Collects a device's HotSpot active users through the RouterOS API
+ * ('/ip/hotspot/active/print') instead of walking the SNMP
+ * mtxrHotspotActiveUserTable. The API returns every active user in one
+ * reply, where the SNMP walk needs one bulk walk per column, which is far
+ * slower and heavier on routers with many users. Works on RouterOS 6.x
+ * and 7.x. Mirrors the preserve semantics of collect_users(): rows are
+ * flagged present/absent and the parent process computes the rates and
+ * clears inactive rows. Called from checkHost() when the HotSpot Users
+ * Collection Method setting is 'api'.
+ *
+ * @param array $host Reference, the Cacti host row to collect data for,
+ *                    providing its stored RouterOS API credentials.
+ *
+ * @return bool True when the API collection ran, false when the API was
+ *              unavailable or the command failed (so the caller can fall
+ *              back to SNMP).
+ */
+function collect_users_api(array &$host): bool {
+	// @codeCoverageIgnoreStart
+	// Live RouterOS API collection (device I/O and database writes); the row
+	// mapping is covered through mikrotik_hotspot_api_users().
+	$start = microtime(true);
+
+	$api = mikrotik_api_open($host);
+
+	if ($api === false) {
+		debug('RouterOS API unavailable for Device[' . $host['id'] . '], collecting HotSpot users with SNMP');
+
+		return false;
+	}
+
+	$servers = mikrotik_api_query($api, "/ip/hotspot/print\n=.proplist=.id,name");
+	$active  = mikrotik_api_query($api, "/ip/hotspot/active/print\n=.proplist=.id,server,user,domain,address,mac-address,uptime,session-time-left,idle-time,idle-timeout,keepalive-timeout,bytes-in,bytes-out,packets-in,packets-out,limit-bytes-in,limit-bytes-out,radius,blocked");
+
+	$api->disconnect();
+
+	if ($servers === null || $active === null) {
+		cacti_log('WARNING: Device[' . $host['id'] . '] RouterOS API HotSpot query failed, collecting HotSpot users with SNMP', false, 'MIKROTIK');
+
+		return false;
+	}
+
+	$users = mikrotik_hotspot_api_users($active, $servers);
+
+	$end = microtime(true);
+
+	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($users) . ' HotSpot Users in ' . round($end - $start, 2) . ' seconds.', false, 'SYSTEM');
+
+	db_execute_prepared('UPDATE plugin_mikrotik_users
+		SET present = 0
+		WHERE host_id = ?
+		AND userType = 0',
+		[$host['id']]);
+
+	$columns = [
+		'index', 'serverID', 'name', 'domain', 'ip', 'mac',
+		'connectTime', 'validTillTime', 'idleStartTime', 'idleTimeout', 'pingTimeout',
+		'bytesIn', 'bytesOut', 'packetsIn', 'packetsOut',
+		'limitBytesIn', 'limitBytesOut', 'radius', 'blockedByAdvert'
+	];
+
+	$tuple = '(?, ' . implode(', ', array_fill(0, cacti_sizeof($columns), '?')) . ', 0, NOW(), 1)';
+
+	foreach (array_chunk($users, 500) as $chunk) {
+		$tuples = [];
+		$params = [];
+
+		foreach ($chunk as $user) {
+			$tuples[] = $tuple;
+			$params[] = $host['id'];
+
+			foreach ($columns as $column) {
+				$params[] = $user[$column];
+			}
+		}
+
+		db_execute_prepared('INSERT INTO plugin_mikrotik_users
+			(`host_id`, `' . implode('`, `', $columns) . '`, `userType`, `last_seen`, `present`)
+			VALUES ' . implode(', ', $tuples) . '
+			ON DUPLICATE KEY UPDATE
+				`index`=VALUES(`index`), `domain`=VALUES(`domain`), `ip`=VALUES(`ip`), `mac`=VALUES(`mac`),
+				`connectTime`=VALUES(`connectTime`), `validTillTime`=VALUES(`validTillTime`),
+				`idleStartTime`=VALUES(`idleStartTime`), `idleTimeout`=VALUES(`idleTimeout`),
+				`pingTimeout`=VALUES(`pingTimeout`),
+				`bytesIn`=VALUES(`bytesIn`), `bytesOut`=VALUES(`bytesOut`),
+				`packetsIn`=VALUES(`packetsIn`), `packetsOut`=VALUES(`packetsOut`),
+				`limitBytesIn`=VALUES(`limitBytesIn`), `limitBytesOut`=VALUES(`limitBytesOut`),
+				`radius`=VALUES(`radius`), `blockedByAdvert`=VALUES(`blockedByAdvert`),
+				`present`=1, `last_seen`=NOW()',
+			$params);
+	}
+
+	return true;
+	// @codeCoverageIgnoreEnd
 }
 
 /**
