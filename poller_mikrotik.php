@@ -188,13 +188,15 @@ function getLatestVersion(): void {
 }
 
 /**
- * Applies a host's stored SSL preference (from plugin_mikrotik_credentials)
- * to a RouterOS API client, selecting the api-ssl port (8729) when SSL is
- * enabled and the plaintext api port (8728) otherwise.
+ * Applies a host's stored SSL and port preferences (from
+ * plugin_mikrotik_credentials) to a RouterOS API client: SSL when enabled,
+ * and the per-device port when one is set, otherwise the api-ssl port
+ * (8729) with SSL and the plaintext api port (8728) without.
  *
  * @param object $api   The RouterosAPI client to configure.
  * @param array  $creds The credentials row; its 'ssl' column is 'on' when
- *                      SSL should be used.
+ *                      SSL should be used, and its 'port' column is the
+ *                      API port, or 0 for the default.
  *
  * @return void
  */
@@ -204,7 +206,7 @@ function mikrotik_api_apply_ssl($api, array $creds): void {
 	// eval()s the isolated function, so the executed lines are not attributed back
 	// to this file in the coverage report.
 	$api->ssl                   = (isset($creds['ssl']) && $creds['ssl'] == 'on');
-	$api->port                  = $api->ssl ? 8729 : 8728;
+	$api->port                  = mikrotik_api_port($creds);
 	$api->ssl_allow_self_signed = read_config_option('mikrotik_api_allow_unverified_tls') === 'on';
 	// @codeCoverageIgnoreEnd
 }
@@ -304,6 +306,36 @@ function runCollector(float $start, int|string|null $lastrun, int|string|null $f
 	} else {
 		return false;
 	}
+}
+
+/**
+ * Returns the number of seconds between the previous and the current
+ * collection run, which is the divisor that turns the counter deltas
+ * collected this run into per-second rates. The configured frequency is
+ * only a lower bound on that interval: when the collector runs less often
+ * than configured (for example a 1 minute frequency under a 5 minute
+ * Cacti poller), dividing by it overstates every rate by the ratio
+ * between the two. The frequency is only used when there is no usable
+ * previous run time.
+ *
+ * @param float           $start     The current run's start time.
+ * @param int|string|null $lastrun   The previous run's start time.
+ * @param int|string|null $frequency The configured collection frequency.
+ *
+ * @return int The elapsed seconds, at least 1.
+ */
+function mikrotik_rate_interval(float $start, int|string|null $lastrun, int|string|null $frequency): int {
+	// @codeCoverageIgnoreStart
+	// Asserted in PollerParsingTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
+	$lastrun = (int) $lastrun;
+
+	if ($lastrun > 0 && $start > $lastrun) {
+		return max(1, (int) round($start - $lastrun));
+	}
+
+	return max(1, (int) $frequency);
+	// @codeCoverageIgnoreEnd
 }
 
 /**
@@ -567,7 +599,7 @@ function process_hosts(): void {
 			curPackets=IF(prevPackets>0 AND packets>prevPackets,(packets-prevPackets)/?,0),
 			curHCBytes=IF(prevHCBytes>0 AND HCBytes>prevHCBytes,(HCBytes-prevHCBytes)/?,0)
 			WHERE present=1',
-			array_fill(0, 3, $trees_freq));
+			array_fill(0, 3, mikrotik_rate_interval($start, $trees_lastrun, $trees_freq)));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_trees
@@ -590,11 +622,11 @@ function process_hosts(): void {
 		// for users that are active, increment data
 		db_execute_prepared('UPDATE plugin_mikrotik_users
 			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/?,0),
-			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
+			curBytesOut=IF(prevBytesOut>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
 			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/?,0),
 			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/?,0)
 			WHERE present=1',
-			array_fill(0, 4, $users_freq));
+			array_fill(0, 4, mikrotik_rate_interval($start, $users_lastrun, $users_freq)));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_users
@@ -623,7 +655,7 @@ function process_hosts(): void {
 			curTxPackets=IF(prevTxPackets>0 AND TxPackets>prevTxPackets,(TxPackets-prevTxPackets)/?,0),
 			curRxPackets=IF(prevRxPackets>0 AND RxPackets>prevRxPackets,(RxPackets-prevRxPackets)/?,0)
 			WHERE present=1',
-			array_fill(0, 4, $wireless_reg_freq));
+			array_fill(0, 4, mikrotik_rate_interval($start, $wireless_reg_lastrun, $wireless_reg_freq)));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_wireless_registrations
@@ -651,8 +683,9 @@ function process_hosts(): void {
 
 		set_config_option('mikrotik_interfaces_lastrun', $start);
 
-		$sql    = '';
-		$params = [];
+		$interval = mikrotik_rate_interval($start, $interfaces_lastrun, $interfaces_freq);
+		$sql      = '';
+		$params   = [];
 
 		foreach ($mikrotikInterfaces as $key => $oid) {
 			if ($key == 'index') {
@@ -664,7 +697,7 @@ function process_hosts(): void {
 			}
 
 			$sql .= (strlen($sql) ? ',' : '') . 'cur' . $key . '=IF(prev' . $key . '>0 AND ' . $key . '>prev' . $key . ',(' . $key . '-prev' . $key . ')/?,0)';
-			$params[] = $interfaces_freq;
+			$params[] = $interval;
 		}
 
 		// for users that are active, increment data
@@ -711,7 +744,7 @@ function process_hosts(): void {
 		// for users that are active, increment data
 		db_execute_prepared('UPDATE plugin_mikrotik_queues
 			SET curBytesIn=IF(prevBytesIn>0 AND bytesIn>prevBytesIn,(bytesIn-prevBytesIn)/?,0),
-			curBytesOut=IF(prevBytesIn>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
+			curBytesOut=IF(prevBytesOut>0 AND bytesOut>prevBytesOut,(bytesOut-prevBytesOut)/?,0),
 			curPacketsIn=IF(prevPacketsIn>0 AND packetsIn>prevPacketsIn,(packetsIn-prevPacketsIn)/?,0),
 			curPacketsOut=IF(prevPacketsOut>0 AND packetsOut>prevPacketsOut,(packetsOut-prevPacketsOut)/?,0),
 			curQueuesIn=IF(prevQueuesIn>0 AND queuesIn>prevQueuesIn,(queuesIn-prevQueuesIn)/?,0),
@@ -719,7 +752,7 @@ function process_hosts(): void {
 			curDroppedIn=IF(prevDroppedIn>0 AND droppedIn>prevDroppedIn,(droppedIn-prevDroppedIn)/?,0),
 			curDroppedOut=IF(prevDroppedOut>0 AND droppedOut>prevDroppedOut,(droppedOut-prevDroppedOut)/?,0)
 			WHERE present=1',
-			array_fill(0, 8, $queues_freq));
+			array_fill(0, 8, mikrotik_rate_interval($start, $queues_lastrun, $queues_freq)));
 
 		// for users that are active, store previous data
 		db_execute('UPDATE plugin_mikrotik_queues
@@ -1119,6 +1152,9 @@ function checkHost(int $host_id): void {
 
 		if (runCollector($start, $queues_lastrun, $queues_freq)) {
 			collect_queues($host);
+			// @codeCoverageIgnoreStart
+			mikrotik_queue_renames($host);
+			// @codeCoverageIgnoreEnd
 			collect_pppoe_users_api($host);
 		}
 
@@ -2946,6 +2982,135 @@ function collect_queues(array &$host): void {
 }
 
 /**
+ * Follows simple queues that were renamed on the device. The queue table
+ * and the Simple Queue data query are keyed by name, so a rename makes the
+ * collector add a row for the new name and mark the old one absent, which
+ * left the queue's existing Graphs on an index that no longer returns data
+ * (issue #82). RouterOS keeps the queue's SNMP index across a rename, so a
+ * present row and an absent row of the same device that share an index are
+ * the same queue. For each such pair this carries the old counters over (so
+ * the next rate is continuous), drops the stale row, and moves the queue's
+ * Data Sources and Graphs, host_snmp_cache rows and poller items from the
+ * old index to the new one, keeping their ids and RRD history. When Graphs
+ * already exist for the new name they are left alone.
+ *
+ * @param array $host The Cacti host row being collected.
+ *
+ * @return void
+ */
+function mikrotik_queue_renames(array $host): void {
+	// @codeCoverageIgnoreStart
+	// Asserted in PollerParsingTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
+	global $config;
+
+	$renames = db_fetch_assoc_prepared('SELECT o.name AS old_name, n.name AS new_name
+		FROM plugin_mikrotik_queues AS n
+		INNER JOIN plugin_mikrotik_queues AS o
+		ON o.host_id = n.host_id
+		AND o.`index` = n.`index`
+		AND o.name != n.name
+		WHERE n.host_id = ?
+		AND n.present = 1
+		AND o.present = 0',
+		[$host['id']]);
+
+	if (!cacti_sizeof($renames)) {
+		return;
+	}
+
+	$query_id = mikrotik_data_query_by_hash('b11acd180dad8a955f88fb84237b0350');
+
+	foreach ($renames as $rename) {
+		db_execute_prepared('UPDATE plugin_mikrotik_queues AS n
+			INNER JOIN plugin_mikrotik_queues AS o
+			ON o.host_id = n.host_id
+			AND o.name = ?
+			SET n.prevBytesIn = o.bytesIn, n.prevBytesOut = o.bytesOut,
+				n.prevPacketsIn = o.packetsIn, n.prevPacketsOut = o.packetsOut,
+				n.prevQueuesIn = o.queuesIn, n.prevQueuesOut = o.queuesOut,
+				n.prevDroppedIn = o.droppedIn, n.prevDroppedOut = o.droppedOut
+			WHERE n.host_id = ?
+			AND n.name = ?',
+			[$rename['old_name'], $host['id'], $rename['new_name']]);
+
+		db_execute_prepared('DELETE FROM plugin_mikrotik_queues
+			WHERE host_id = ?
+			AND name = ?',
+			[$host['id'], $rename['old_name']]);
+
+		cacti_log('MIKROTIK: Device[' . $host['id'] . '] Simple Queue renamed from \'' . $rename['old_name'] . '\' to \'' . $rename['new_name'] . '\'', false, 'MIKROTIK');
+
+		if (empty($query_id)) {
+			continue;
+		}
+
+		// The data query index is the queue name with spaces as underscores.
+		$old_index = str_replace(' ', '_', $rename['old_name']);
+		$new_index = str_replace(' ', '_', $rename['new_name']);
+
+		$local_data_ids = array_column(db_fetch_assoc_prepared('SELECT id
+			FROM data_local
+			WHERE host_id = ?
+			AND snmp_query_id = ?
+			AND snmp_index = ?',
+			[$host['id'], $query_id, $old_index]), 'id');
+
+		if (!cacti_sizeof($local_data_ids)) {
+			continue;
+		}
+
+		$existing = db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM data_local
+			WHERE host_id = ?
+			AND snmp_query_id = ?
+			AND snmp_index = ?',
+			[$host['id'], $query_id, $new_index]);
+
+		if ($existing > 0) {
+			cacti_log('MIKROTIK: Device[' . $host['id'] . '] Simple Queue \'' . $rename['new_name'] . '\' already has Data Sources, leaving those of \'' . $rename['old_name'] . '\' in place', false, 'MIKROTIK');
+
+			continue;
+		}
+
+		foreach (['data_local', 'graph_local'] as $table) {
+			db_execute_prepared("UPDATE $table
+				SET snmp_index = ?
+				WHERE host_id = ?
+				AND snmp_query_id = ?
+				AND snmp_index = ?",
+				[$new_index, $host['id'], $query_id, $old_index]);
+		}
+
+		db_execute_prepared('DELETE FROM host_snmp_cache
+			WHERE host_id = ?
+			AND snmp_query_id = ?
+			AND snmp_index = ?',
+			[$host['id'], $query_id, $new_index]);
+
+		db_execute_prepared('UPDATE host_snmp_cache
+			SET snmp_index = ?, field_value = IF(field_name = ?, ?, field_value)
+			WHERE host_id = ?
+			AND snmp_query_id = ?
+			AND snmp_index = ?',
+			[$new_index, 'qsName', $rename['new_name'], $host['id'], $query_id, $old_index]);
+
+		if (!function_exists('update_poller_cache_from_query')) {
+			include_once($config['base_path'] . '/lib/utility.php');
+		}
+
+		if (!function_exists('update_graph_title_cache_from_query')) {
+			include_once($config['base_path'] . '/lib/variables.php');
+		}
+
+		update_poller_cache_from_query($host['id'], $query_id, $local_data_ids);
+		update_data_source_title_cache_from_query($query_id, $new_index);
+		update_graph_title_cache_from_query($query_id, $new_index);
+	}
+	// @codeCoverageIgnoreEnd
+}
+
+/**
  * Collects a device's interfaces table via collectHostIndexedOid().
  * Called from checkHost() when this collector's interval is due.
  *
@@ -3407,6 +3572,8 @@ function collect_wireless_reg_api(array &$host): bool {
 	}
 
 	if (cacti_sizeof($sql)) {
+		// The API does not report SNR or per-chain strengths: store NULL, also
+		// over values a previous SNMP collection left, so graphs show U not 0.
 		db_execute('INSERT INTO plugin_mikrotik_wireless_registrations
 			(`host_id`, `index`, `TxBytes`, `RxBytes`, `TxPackets`, `RxPackets`,
 			`Strength`, `TxRate`, `RxRate`, `Uptime`)
@@ -3415,7 +3582,10 @@ function collect_wireless_reg_api(array &$host): bool {
 				TxBytes=VALUES(TxBytes), RxBytes=VALUES(RxBytes),
 				TxPackets=VALUES(TxPackets), RxPackets=VALUES(RxPackets),
 				Strength=VALUES(Strength), TxRate=VALUES(TxRate), RxRate=VALUES(RxRate),
-				Uptime=VALUES(Uptime), SignalToNoise=NULL, present=1, last_seen=NOW()');
+				Uptime=VALUES(Uptime), SignalToNoise=NULL,
+				TxStrengthCh0=NULL, RxStrengthCh0=NULL, TxStrengthCh1=NULL, RxStrengthChl=NULL,
+				TxStrengthCh2=NULL, RxStrengthCh2=NULL, TxStrength=NULL,
+				present=1, last_seen=NOW()');
 	}
 
 	if (cacti_sizeof($names)) {

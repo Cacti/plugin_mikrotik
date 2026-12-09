@@ -32,6 +32,10 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_splitBaseIndex');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_parse_ttl');
 mikrotik_test_load_function('poller_mikrotik.php', 'uptimeToSeconds');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_apply_ssl');
+
+// mikrotik_api_port() and mikrotik_data_query_by_hash() live in setup.php,
+// which other test files require whole; load it the same way.
+require_once __DIR__ . '/../../setup.php';
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_version_is_seven_plus');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter_pair');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_clamp_uint32');
@@ -44,6 +48,26 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_wifi_index');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_duration_seconds');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_hotspot_api_users');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_rate_interval');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_queue_renames');
+
+if (!function_exists('update_poller_cache_from_query')) {
+	function update_poller_cache_from_query($host_id, $data_query_id, $local_data_ids) {
+		$GLOBALS['__test_queue_cache'][] = [$host_id, $data_query_id, $local_data_ids];
+	}
+}
+
+if (!function_exists('update_data_source_title_cache_from_query')) {
+	function update_data_source_title_cache_from_query($snmp_query_id, $snmp_index) {
+		$GLOBALS['__test_queue_cache'][] = ['ds', $snmp_query_id, $snmp_index];
+	}
+}
+
+if (!function_exists('update_graph_title_cache_from_query')) {
+	function update_graph_title_cache_from_query($snmp_query_id, $snmp_index) {
+		$GLOBALS['__test_queue_cache'][] = ['graph', $snmp_query_id, $snmp_index];
+	}
+}
 mikrotik_test_load_function('poller_mikrotik.php', 'collectHostIndexedOid');
 
 if (!defined('SNMP_WEBUI')) {
@@ -162,6 +186,29 @@ describe('mikrotik_api_apply_ssl()', function () {
 		mikrotik_api_apply_ssl($api, array('ssl' => ''));
 
 		expect($api->ssl)->toBeFalse();
+		expect($api->port)->toBe(8728);
+	});
+
+	it('uses a configured per-device port for either transport', function () {
+		$api = new stdClass();
+		mikrotik_api_apply_ssl($api, ['ssl' => 'on', 'port' => '18729']);
+
+		expect($api->ssl)->toBeTrue();
+		expect($api->port)->toBe(18729);
+
+		mikrotik_api_apply_ssl($api, ['ssl' => '', 'port' => 8080]);
+
+		expect($api->ssl)->toBeFalse();
+		expect($api->port)->toBe(8080);
+	});
+
+	it('falls back to the transport default for an unset or invalid port', function () {
+		$api = new stdClass();
+
+		mikrotik_api_apply_ssl($api, ['ssl' => 'on', 'port' => 0]);
+		expect($api->port)->toBe(8729);
+
+		mikrotik_api_apply_ssl($api, ['ssl' => '', 'port' => 70000]);
 		expect($api->port)->toBe(8728);
 	});
 });
@@ -517,5 +564,85 @@ describe('RouterosAPI::parseResponse()', function () {
 		]);
 
 		expect($api->parseResponse4Smarty(['!re', '=user=a=b', '!done']))->toBe([['user' => 'a=b']]);
+	});
+});
+
+describe('mikrotik_rate_interval()', function () {
+	it('divides by the real time since the previous run, not the configured frequency', function () {
+		// A 60 second frequency under a 300 second poller must not inflate rates 5x.
+		expect(mikrotik_rate_interval(1000300.0, '1000000', '60'))->toBe(300);
+		// A forced early run must not understate them either.
+		expect(mikrotik_rate_interval(1000030.4, 1000000, 300))->toBe(30);
+	});
+
+	it('falls back to the frequency without a usable previous run', function () {
+		expect(mikrotik_rate_interval(1000000.0, '', '300'))->toBe(300);
+		expect(mikrotik_rate_interval(1000000.0, null, '60'))->toBe(60);
+		expect(mikrotik_rate_interval(1000000.0, 1000500, 300))->toBe(300);
+		expect(mikrotik_rate_interval(1000000.0, '', null))->toBe(1);
+	});
+});
+
+describe('mikrotik_queue_renames()', function () {
+	beforeEach(function () {
+		$GLOBALS['__test_db_calls']    = [];
+		$GLOBALS['__test_db_fixtures'] = [];
+		$GLOBALS['__test_queue_cache'] = [];
+
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', 'INNER JOIN plugin_mikrotik_queues AS o', [
+			['old_name' => 'office uplink', 'new_name' => 'office wan'],
+		]);
+		mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM snmp_query WHERE hash = ?', '7');
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'SELECT id') !== false && $params === [5, '7', 'office_uplink'];
+		}, [['id' => 11], ['id' => 12]]);
+	});
+
+	it('moves the renamed queue\'s Data Sources and Graphs to the new index', function () {
+		mikrotik_test_mock_db('db_fetch_cell_prepared', 'SELECT COUNT(*)', '0');
+
+		mikrotik_queue_renames(['id' => 5]);
+
+		$calls = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return $call['fn'] === 'db_execute_prepared';
+		}));
+		$sql   = implode("\n", array_column($calls, 'sql'));
+
+		// the stale row is dropped after its counters are carried over
+		expect($sql)->toContain('SET n.prevBytesIn = o.bytesIn');
+		expect($calls[1]['sql'])->toContain('DELETE FROM plugin_mikrotik_queues');
+		expect($calls[1]['params'])->toBe([5, 'office uplink']);
+
+		foreach (['data_local', 'graph_local'] as $table) {
+			$update = array_values(array_filter($calls, function ($call) use ($table) {
+				return strpos($call['sql'], "UPDATE $table") !== false;
+			}));
+
+			expect($update)->toHaveCount(1);
+			expect($update[0]['params'])->toBe(['office_wan', 5, '7', 'office_uplink']);
+		}
+
+		expect($sql)->toContain('UPDATE host_snmp_cache');
+		expect($GLOBALS['__test_queue_cache'])->toBe([[5, '7', [11, 12]], ['ds', '7', 'office_wan'], ['graph', '7', 'office_wan']]);
+	});
+
+	it('leaves existing Graphs alone when the new name already has Data Sources', function () {
+		mikrotik_test_mock_db('db_fetch_cell_prepared', 'SELECT COUNT(*)', '2');
+
+		mikrotik_queue_renames(['id' => 5]);
+
+		$sql = implode("\n", array_column($GLOBALS['__test_db_calls'], 'sql'));
+
+		expect($sql)->toContain('DELETE FROM plugin_mikrotik_queues');
+		expect($sql)->not->toContain('UPDATE data_local');
+		expect($GLOBALS['__test_queue_cache'])->toBe([]);
+	});
+
+	it('does nothing when no queue was renamed', function () {
+		$GLOBALS['__test_db_fixtures'] = [];
+
+		mikrotik_queue_renames(['id' => 5]);
+
+		expect($GLOBALS['__test_db_calls'])->toBe([]);
 	});
 });

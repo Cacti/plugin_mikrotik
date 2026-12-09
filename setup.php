@@ -207,6 +207,22 @@ function mikrotik_check_upgrade(): void {
 			db_execute("ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `ssl` varchar(3) NOT NULL default '' AFTER `password`");
 		}
 
+		if (!db_column_exists('plugin_mikrotik_credentials', 'port')) {
+			db_execute("ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `port` smallint unsigned NOT NULL default '0' AFTER `ssl`");
+		}
+
+		// Fields a collector does not report are stored as NULL so they graph as U, not 0.
+		if (db_table_exists('plugin_mikrotik_wireless_registrations')) {
+			db_execute('ALTER TABLE plugin_mikrotik_wireless_registrations
+				MODIFY `TxStrengthCh0` int(11) NULL DEFAULT NULL,
+				MODIFY `RxStrengthCh0` int(11) NULL DEFAULT NULL,
+				MODIFY `TxStrengthCh1` int(11) NULL DEFAULT NULL,
+				MODIFY `RxStrengthChl` int(11) NULL DEFAULT NULL,
+				MODIFY `TxStrengthCh2` int(11) NULL DEFAULT NULL,
+				MODIFY `RxStrengthCh2` int(11) NULL DEFAULT NULL,
+				MODIFY `TxStrength` int(11) NULL DEFAULT NULL');
+		}
+
 		if (!db_column_exists('plugin_mikrotik_mac2hostname', 'source')) {
 			db_execute("ALTER TABLE plugin_mikrotik_mac2hostname ADD COLUMN `source` tinyint unsigned NOT NULL default '0' AFTER `hostname`");
 		}
@@ -1110,6 +1126,27 @@ function mikrotik_graphs_url_by_template_hashs(?array $hashes, int $host_id = 0,
 }
 
 /**
+ * Returns the RouterOS API port for a device's stored credentials: the
+ * per-device port when one is configured (1-65535), otherwise the
+ * RouterOS default for the selected transport, 8729 for api-ssl and 8728
+ * for the plaintext api service.
+ *
+ * @param array $creds The plugin_mikrotik_credentials row; uses its 'ssl'
+ *                     and 'port' columns.
+ *
+ * @return int The TCP port to connect to.
+ */
+function mikrotik_api_port(array $creds): int {
+	$port = (int) ($creds['port'] ?? 0);
+
+	if ($port >= 1 && $port <= 65535) {
+		return $port;
+	}
+
+	return (isset($creds['ssl']) && $creds['ssl'] == 'on') ? 8729 : 8728;
+}
+
+/**
  * Checks whether a MikroTik device's api-ssl service is usable so the host
  * edit form can offer (or disable) the SSL option. A plain TCP connect is not
  * enough: RouterOS may accept the TCP connection on port 8729 while the TLS
@@ -1192,7 +1229,9 @@ function mikrotik_host_top(): void {
 
 	if (is_array($is_tik) && cacti_sizeof($is_tik)) {
 		// @codeCoverageIgnoreStart
-		$ssl_available = mikrotik_ssl_port_available($is_tik['hostname']);
+		// A configured port is probed as-is; otherwise the api-ssl default.
+		$ssl_port      = (int) ($is_tik['port'] ?? 0) > 0 ? mikrotik_api_port($is_tik) : 8729;
+		$ssl_available = mikrotik_ssl_port_available($is_tik['hostname'], $ssl_port);
 
 		ob_start();
 		form_text_box('mikrotik_password', '', '', '40', '30', 'password');
@@ -1202,13 +1241,13 @@ function mikrotik_host_top(): void {
 		// offer only "No" so SSL cannot be enabled where it would not work; the
 		// reason is shown in the Connection Result row below.
 		if ($ssl_available) {
-			$ssl_description = __('Connect to the MikroTik API over SSL (api-ssl, port 8729). Enable the api-ssl service under IP > Services on the device before turning this on.', 'mikrotik');
+			$ssl_description = __('Connect to the MikroTik API over SSL (api-ssl, port %d). Enable the api-ssl service under IP > Services on the device before turning this on.', $ssl_port, 'mikrotik');
 			$ssl_array       = [
 				''   => __('No', 'mikrotik'),
 				'on' => __('Yes', 'mikrotik')
 			];
 		} else {
-			$ssl_description = __('An SSL connection to the MikroTik api-ssl service (port 8729) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL.', 'mikrotik');
+			$ssl_description = __('An SSL connection to the MikroTik api-ssl service (port %d) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL.', $ssl_port, 'mikrotik');
 			$ssl_array       = [
 				'' => __('No', 'mikrotik')
 			];
@@ -1241,6 +1280,15 @@ function mikrotik_host_top(): void {
 				'friendly_name' => __('MikroTik Credentials', 'mikrotik')
 			],
 			'mikrotik_ssl'  => $mikrotik_ssl_field,
+			'mikrotik_port' => [
+				'method'        => 'textbox',
+				'friendly_name' => __('API Port', 'mikrotik'),
+				'description'   => __('The TCP port of the MikroTik API service, if it is not the RouterOS default. Leave this at 0 to use 8728, or 8729 when SSL is enabled.', 'mikrotik'),
+				'value'         => (int) ($is_tik['port'] ?? 0),
+				'default'       => '0',
+				'max_length'    => '5',
+				'size'          => '5'
+			],
 			'mikrotik_user' => [
 				'method'        => 'textbox',
 				'friendly_name' => __('Read Only User', 'mikrotik'),
@@ -1270,7 +1318,7 @@ function mikrotik_host_top(): void {
 						'method'        => 'other',
 						'friendly_name' => __('Connection Result', 'mikrotik'),
 						'description'   => __('Ok if Cacti can connect to the MikroTik over its API port.', 'mikrotik'),
-						'value'         => __('SSL is enabled but the api-ssl port (8729) is not reachable; connection not tested.', 'mikrotik')
+						'value'         => __('SSL is enabled but the api-ssl port (%d) is not reachable; connection not tested.', $ssl_port, 'mikrotik')
 					]
 				];
 			} else {
@@ -1281,7 +1329,7 @@ function mikrotik_host_top(): void {
 				$api->debug = false;
 
 				$api->ssl                   = $ssl_configured;
-				$api->port                  = $api->ssl ? 8729 : 8728;
+				$api->port                  = mikrotik_api_port($is_tik);
 				$api->ssl_allow_self_signed = read_config_option('mikrotik_api_allow_unverified_tls') === 'on';
 
 				if ($api->connect($is_tik['hostname'], $is_tik['user'], $is_tik['password'])) {
@@ -1339,7 +1387,11 @@ function mikrotik_host_save(array $data): array {
 
 		$ssl = (isset_request_var('mikrotik_ssl') && get_nfilter_request_var('mikrotik_ssl') == 'on') ? 'on' : '';
 
-		db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`) VALUES (?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl]);
+		// 0 keeps the RouterOS default port for the selected transport.
+		$port = isset_request_var('mikrotik_port') ? trim((string) get_nfilter_request_var('mikrotik_port')) : '';
+		$port = (ctype_digit($port) && (int) $port <= 65535) ? (int) $port : 0;
+
+		db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`, `port`) VALUES (?, ?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl, $port]);
 	}
 
 	return $data;

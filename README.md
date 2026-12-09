@@ -71,6 +71,15 @@ Graphs for this device type.  To import that package, you must use the Cacti
 'import_package.php' CLI script.  The MikroTik package is included in the
 'templates' sub-directory of the MikroTik plugin.
 
+The 'templates' sub-directory also holds
+'MikroTik_Interfaces_Traffic_bits.xml', which adds a 'MikroTik - Interfaces -
+Traffic (bits/sec)' Graph Template to the 'MikroTik - Interfaces' Data Query.
+It graphs the same Data Sources as 'MikroTik - Interfaces - Bytes Tx/Rx', in
+bits per second.  Import it after the Device Package with Console > Import/Export
+> Import Templates, or 'cli/import_template.php'.  It leaves every existing
+template unchanged, and it can be added to existing interfaces from 'New Graphs'
+without creating new Data Sources.
+
 Once this is done, you have to configure the mikrotik plugin under Cacti's
 Console Settings option, and then select the 'Mikrotik' tab.  From there, you
 can enable the MikroTik data collection, set the level of parallelization, and
@@ -88,7 +97,9 @@ Each MikroTik device has a 'MikroTik Credentials' section on its Cacti Device
 edit page.  Provide a read only RouterOS user ('Read Only User') and its
 password.  The 'SSL' option connects to the RouterOS API over api-ssl (port
 8729) instead of the plain API port.  It is only selectable when the api-ssl
-service is enabled on the device (IP > Services).
+service is enabled on the device (IP > Services).  'API Port' sets a
+non-default API service port for the device; leave it at 0 to use 8728, or
+8729 with SSL.
 
 ## HotSpot user collection
 
