@@ -54,6 +54,7 @@ final class ApiTransportTest extends PHPUnit\Framework\TestCase {
 		$GLOBALS['__test_db_calls']                               = [];
 		mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', ['user' => 'test-user', 'password' => 'test-value', 'ssl' => $ssl]);
 		mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_apply_ssl');
+		mikrotik_test_load_function('setup.php', 'mikrotik_api_port');
 		mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_open');
 
 		$result = mikrotik_api_open(['id' => 8, 'hostname' => 'router.example']);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 15:16-0500\n"
+"POT-Creation-Date: 2026-12-09 16:24-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1990,10 +1990,6 @@ msgid "Graphs Skipped by Rule, or Not Created"
 msgstr ""
 
 #: setup.php
-msgid "Connect to the MikroTik API over SSL (api-ssl, port 8729). Enable the api-ssl service under IP > Services on the device before turning this on."
-msgstr ""
-
-#: setup.php
 msgid "No"
 msgstr ""
 
@@ -2002,7 +1998,13 @@ msgid "Yes"
 msgstr ""
 
 #: setup.php
-msgid "An SSL connection to the MikroTik api-ssl service (port 8729) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL."
+#, php-format
+msgid "Connect to the MikroTik API over SSL (api-ssl, port %d). Enable the api-ssl service under IP > Services on the device before turning this on."
+msgstr ""
+
+#: setup.php
+#, php-format
+msgid "An SSL connection to the MikroTik api-ssl service (port %d) could not be established. You can still enable SSL, for example together with a custom API Port; Cacti never falls back to the plain API port for an SSL device. Enable and verify the api-ssl service under IP > Services on the device."
 msgstr ""
 
 #: setup.php
@@ -2015,6 +2017,14 @@ msgstr ""
 
 #: setup.php
 msgid "MikroTik Credentials"
+msgstr ""
+
+#: setup.php
+msgid "API Port"
+msgstr ""
+
+#: setup.php
+msgid "The TCP port of the MikroTik API service, if it is not the RouterOS default. Leave this at 0 to use 8728, or 8729 when SSL is enabled."
 msgstr ""
 
 #: setup.php
@@ -2046,7 +2056,8 @@ msgid "Ok if Cacti can connect to the MikroTik over its API port."
 msgstr ""
 
 #: setup.php
-msgid "SSL is enabled but the api-ssl port (8729) is not reachable; connection not tested."
+#, php-format
+msgid "SSL is enabled but the api-ssl port (%d) is not reachable; connection not tested."
 msgstr ""
 
 #: setup.php
