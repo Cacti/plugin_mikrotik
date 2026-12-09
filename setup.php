@@ -1237,31 +1237,21 @@ function mikrotik_host_top(): void {
 		form_text_box('mikrotik_password', '', '', '40', '30', 'password');
 		$mikrotik_password_field = ob_get_clean();
 
-		// When SSL is available, offer the usual No/Yes dropdown. When it is not,
-		// offer only "No" so SSL cannot be enabled where it would not work; the
-		// reason is shown in the Connection Result row below.
+		// SSL is always selectable so it can be enabled together with a custom
+		// API Port in one save; a failed probe is only reported. Requiring a
+		// save with SSL off first would make the connection test below send
+		// the credentials in the clear. The poller never downgrades SSL.
+		$ssl_array = [
+			''   => __('No', 'mikrotik'),
+			'on' => __('Yes', 'mikrotik')
+		];
+
 		if ($ssl_available) {
 			$ssl_description = __('Connect to the MikroTik API over SSL (api-ssl, port %d). Enable the api-ssl service under IP > Services on the device before turning this on.', $ssl_port, 'mikrotik');
-			$ssl_array       = [
-				''   => __('No', 'mikrotik'),
-				'on' => __('Yes', 'mikrotik')
-			];
 		} else {
-			$ssl_description = __('An SSL connection to the MikroTik api-ssl service (port %d) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL.', $ssl_port, 'mikrotik');
-			$ssl_array       = [
-				'' => __('No', 'mikrotik')
-			];
+			$ssl_description = __('An SSL connection to the MikroTik api-ssl service (port %d) could not be established. You can still enable SSL, for example together with a custom API Port; Cacti never falls back to the plain API port for an SSL device. Enable and verify the api-ssl service under IP > Services on the device.', $ssl_port, 'mikrotik');
 
-			// Preserve a saved ssl=on preference while the api-ssl probe is
-			// failing. A short probe from the web server can fail for transient
-			// reasons, so keep the stored value selectable (and selected) rather
-			// than forcing the dropdown to 'No'; otherwise saving unrelated host
-			// settings would silently downgrade a TLS-only device to cleartext.
-			// Turning SSL off requires an explicit choice here; the poller never
-			// downgrades it.
-			if ((isset($is_tik['ssl']) ? $is_tik['ssl'] : '') == 'on') {
-				$ssl_array['on'] = __('Yes (currently unreachable)', 'mikrotik');
-			}
+			$ssl_array['on'] = __('Yes (currently unreachable)', 'mikrotik');
 		}
 
 		$mikrotik_ssl_field = [

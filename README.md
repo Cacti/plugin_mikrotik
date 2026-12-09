@@ -96,8 +96,9 @@ Device Template made exclusively for the MikroTik devices.
 Each MikroTik device has a 'MikroTik Credentials' section on its Cacti Device
 edit page.  Provide a read only RouterOS user ('Read Only User') and its
 password.  The 'SSL' option connects to the RouterOS API over api-ssl (port
-8729) instead of the plain API port.  It is only selectable when the api-ssl
-service is enabled on the device (IP > Services).  'API Port' sets a
+8729) instead of the plain API port.  Enable the api-ssl service on the device
+(IP > Services) first; the edit page reports when it cannot reach it, and an
+SSL device is never polled over the plain API port.  'API Port' sets a
 non-default API service port for the device; leave it at 0 to use 8728, or
 8729 with SSL.
 

@@ -3082,6 +3082,30 @@ function mikrotik_queue_renames(array $host): void {
 				[$new_index, $host['id'], $query_id, $old_index]);
 		}
 
+		// Reindex finds a Data Source by its saved index type and value, so a
+		// source keyed by the queue name must carry the new name, or a later
+		// queue reusing the old name would take it over.
+		db_execute_prepared('UPDATE data_input_data AS value_data
+			INNER JOIN data_input_fields AS value_field
+			ON value_field.id = value_data.data_input_field_id
+			AND value_field.type_code = ?
+			INNER JOIN data_input_data AS type_data
+			ON type_data.data_template_data_id = value_data.data_template_data_id
+			INNER JOIN data_input_fields AS type_field
+			ON type_field.id = type_data.data_input_field_id
+			AND type_field.type_code = ?
+			INNER JOIN data_template_data AS dtd
+			ON dtd.id = value_data.data_template_data_id
+			SET value_data.value = IF(value_data.value = ?, ?, ?)
+			WHERE dtd.local_data_id IN (' . implode(', ', array_fill(0, cacti_sizeof($local_data_ids), '?')) . ')
+			AND type_data.value = ?
+			AND value_data.value IN (?, ?)',
+			array_merge(
+				['index_value', 'index_type', $rename['old_name'], $rename['new_name'], $new_index],
+				$local_data_ids,
+				['qsName', $rename['old_name'], $old_index]
+			));
+
 		db_execute_prepared('DELETE FROM host_snmp_cache
 			WHERE host_id = ?
 			AND snmp_query_id = ?

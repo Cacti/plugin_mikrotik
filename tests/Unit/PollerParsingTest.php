@@ -623,6 +623,14 @@ describe('mikrotik_queue_renames()', function () {
 		}
 
 		expect($sql)->toContain('UPDATE host_snmp_cache');
+
+		// the saved reindex identity follows the rename, for qsName-keyed sources only
+		$identity = array_values(array_filter($calls, function ($call) {
+			return strpos($call['sql'], 'UPDATE data_input_data') !== false;
+		}));
+
+		expect($identity)->toHaveCount(1);
+		expect($identity[0]['params'])->toBe(['index_value', 'index_type', 'office uplink', 'office wan', 'office_wan', 11, 12, 'qsName', 'office uplink', 'office_uplink']);
 		expect($GLOBALS['__test_queue_cache'])->toBe([[5, '7', [11, 12]], ['ds', '7', 'office_wan'], ['graph', '7', 'office_wan']]);
 	});
 
