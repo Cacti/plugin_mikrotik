@@ -42,7 +42,7 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_gauge_scale');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_gauge_health_column');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_wifi_index');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_duration_seconds');
-mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_uint');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_hotspot_api_users');
 mikrotik_test_load_function('poller_mikrotik.php', 'collectHostIndexedOid');
 
@@ -446,12 +446,12 @@ describe('mikrotik_hotspot_api_users()', function () {
 			'idleStartTime'   => 15,
 			'idleTimeout'     => 300,
 			'pingTimeout'     => 120,
-			'bytesIn'         => 6442450944,
-			'bytesOut'        => 1024,
-			'packetsIn'       => 10,
-			'packetsOut'      => 20,
-			'limitBytesIn'    => 1000000,
-			'limitBytesOut'   => 2000000,
+			'bytesIn'         => '6442450944',
+			'bytesOut'        => '1024',
+			'packetsIn'       => '10',
+			'packetsOut'      => '20',
+			'limitBytesIn'    => '1000000',
+			'limitBytesOut'   => '2000000',
 			'radius'          => 1,
 			'blockedByAdvert' => 1,
 		]]);
@@ -470,7 +470,7 @@ describe('mikrotik_hotspot_api_users()', function () {
 			'name'          => 'bob',
 			'domain'        => '',
 			'validTillTime' => 0,
-			'limitBytesIn'  => 0,
+			'limitBytesIn'  => '0',
 			'radius'        => 0,
 		]);
 	});
@@ -481,5 +481,41 @@ describe('mikrotik_hotspot_api_users()', function () {
 			['.id' => '*3'],
 			['.id' => '*4', 'user' => ''],
 		], $servers))->toBe([]);
+	});
+});
+
+describe('mikrotik_api_counter()', function () {
+	it('keeps unsigned 64-bit counters above PHP_INT_MAX', function () {
+		expect(mikrotik_api_counter('9223372036854775807'))->toBe('9223372036854775807');
+		expect(mikrotik_api_counter('9223372036854775808'))->toBe('9223372036854775808');
+		expect(mikrotik_api_counter('18446744073709551615'))->toBe('18446744073709551615');
+		expect(mikrotik_api_counter('007'))->toBe('7');
+	});
+
+	it('returns 0 for missing, non-numeric or out-of-range values', function () {
+		expect(mikrotik_api_counter(''))->toBe('0');
+		expect(mikrotik_api_counter('-1'))->toBe('0');
+		expect(mikrotik_api_counter('1e3'))->toBe('0');
+		expect(mikrotik_api_counter('18446744073709551616'))->toBe('0');
+		expect(mikrotik_api_counter('100000000000000000000'))->toBe('0');
+	});
+});
+
+describe('RouterosAPI::parseResponse()', function () {
+	it('keeps attribute values that contain "="', function () {
+		require_once dirname(__DIR__, 2) . '/RouterOS/routeros_api.class.php';
+
+		$api = new RouterosAPI();
+
+		expect($api->parseResponse([
+			'!re', '=.id=*1', '=user=alice=one', '=server=hs=lan', '=comment=',
+			'!re', '=.id=*2', '=user=alice=two',
+			'!done',
+		]))->toBe([
+			['.id' => '*1', 'user' => 'alice=one', 'server' => 'hs=lan', 'comment' => ''],
+			['.id' => '*2', 'user' => 'alice=two'],
+		]);
+
+		expect($api->parseResponse4Smarty(['!re', '=user=a=b', '!done']))->toBe([['user' => 'a=b']]);
 	});
 });

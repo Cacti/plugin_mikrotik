@@ -2020,16 +2020,32 @@ function mikrotik_api_duration_seconds(string $value): int {
 }
 
 /**
- * Converts a RouterOS API counter value into a non-negative integer,
- * returning 0 when the property is missing or not a plain number.
+ * Validates a RouterOS API counter value as an unsigned 64-bit decimal
+ * and returns it as a string, so counters above PHP_INT_MAX keep their
+ * full value through to the unsigned BIGINT columns. Returns '0' when
+ * the property is missing, not a plain number, or out of range.
  *
  * @param string $value The raw counter value.
  *
- * @return int The counter value.
+ * @return string The counter as a decimal string.
  */
-function mikrotik_api_uint(string $value): int {
+function mikrotik_api_counter(string $value): string {
 	// @codeCoverageIgnoreStart
-	return ctype_digit($value) ? (int) $value : 0;
+	if (!ctype_digit($value)) {
+		return '0';
+	}
+
+	$value = ltrim($value, '0');
+
+	if ($value === '') {
+		return '0';
+	}
+
+	if (strlen($value) > 20 || (strlen($value) == 20 && strcmp($value, '18446744073709551615') > 0)) {
+		return '0';
+	}
+
+	return $value;
 	// @codeCoverageIgnoreEnd
 }
 
@@ -2085,12 +2101,12 @@ function mikrotik_hotspot_api_users(array $active, array $servers): array {
 			'idleStartTime'   => mikrotik_api_duration_seconds($row['idle-time'] ?? ''),
 			'idleTimeout'     => mikrotik_api_duration_seconds($row['idle-timeout'] ?? ''),
 			'pingTimeout'     => mikrotik_api_duration_seconds($row['keepalive-timeout'] ?? ''),
-			'bytesIn'         => mikrotik_api_uint($row['bytes-in'] ?? ''),
-			'bytesOut'        => mikrotik_api_uint($row['bytes-out'] ?? ''),
-			'packetsIn'       => mikrotik_api_uint($row['packets-in'] ?? ''),
-			'packetsOut'      => mikrotik_api_uint($row['packets-out'] ?? ''),
-			'limitBytesIn'    => mikrotik_api_uint($row['limit-bytes-in'] ?? ''),
-			'limitBytesOut'   => mikrotik_api_uint($row['limit-bytes-out'] ?? ''),
+			'bytesIn'         => mikrotik_api_counter($row['bytes-in'] ?? ''),
+			'bytesOut'        => mikrotik_api_counter($row['bytes-out'] ?? ''),
+			'packetsIn'       => mikrotik_api_counter($row['packets-in'] ?? ''),
+			'packetsOut'      => mikrotik_api_counter($row['packets-out'] ?? ''),
+			'limitBytesIn'    => mikrotik_api_counter($row['limit-bytes-in'] ?? ''),
+			'limitBytesOut'   => mikrotik_api_counter($row['limit-bytes-out'] ?? ''),
 			'radius'          => (($row['radius'] ?? '') === 'true') ? 1 : 0,
 			'blockedByAdvert' => (($row['blocked'] ?? '') === 'true') ? 1 : 0,
 		];
@@ -2155,39 +2171,31 @@ function collect_users_api(array &$host): bool {
 		AND userType = 0',
 		[$host['id']]);
 
+	$columns = [
+		'index', 'serverID', 'name', 'domain', 'ip', 'mac',
+		'connectTime', 'validTillTime', 'idleStartTime', 'idleTimeout', 'pingTimeout',
+		'bytesIn', 'bytesOut', 'packetsIn', 'packetsOut',
+		'limitBytesIn', 'limitBytesOut', 'radius', 'blockedByAdvert'
+	];
+
+	$tuple = '(?, ' . implode(', ', array_fill(0, cacti_sizeof($columns), '?')) . ', 0, NOW(), 1)';
+
 	foreach (array_chunk($users, 500) as $chunk) {
-		$sql = [];
+		$tuples = [];
+		$params = [];
 
 		foreach ($chunk as $user) {
-			$sql[] = '(' .
-				(int) $host['id'] . ',' .
-				$user['index'] . ',0,' .
-				$user['serverID'] . ',' .
-				db_qstr($user['name']) . ',' .
-				db_qstr($user['domain']) . ',' .
-				db_qstr($user['ip']) . ',' .
-				db_qstr($user['mac']) . ',' .
-				$user['connectTime'] . ',' .
-				$user['validTillTime'] . ',' .
-				$user['idleStartTime'] . ',' .
-				$user['idleTimeout'] . ',' .
-				$user['pingTimeout'] . ',' .
-				$user['bytesIn'] . ',' .
-				$user['bytesOut'] . ',' .
-				$user['packetsIn'] . ',' .
-				$user['packetsOut'] . ',' .
-				$user['limitBytesIn'] . ',' .
-				$user['limitBytesOut'] . ',' .
-				$user['radius'] . ',' .
-				$user['blockedByAdvert'] . ',NOW(),1)';
+			$tuples[] = $tuple;
+			$params[] = $host['id'];
+
+			foreach ($columns as $column) {
+				$params[] = $user[$column];
+			}
 		}
 
-		db_execute('INSERT INTO plugin_mikrotik_users
-			(`host_id`, `index`, `userType`, `serverID`, `name`, `domain`, `ip`, `mac`,
-			`connectTime`, `validTillTime`, `idleStartTime`, `idleTimeout`, `pingTimeout`,
-			`bytesIn`, `bytesOut`, `packetsIn`, `packetsOut`,
-			`limitBytesIn`, `limitBytesOut`, `radius`, `blockedByAdvert`, `last_seen`, `present`)
-			VALUES ' . implode(', ', $sql) . '
+		db_execute_prepared('INSERT INTO plugin_mikrotik_users
+			(`host_id`, `' . implode('`, `', $columns) . '`, `userType`, `last_seen`, `present`)
+			VALUES ' . implode(', ', $tuples) . '
 			ON DUPLICATE KEY UPDATE
 				`index`=VALUES(`index`), `domain`=VALUES(`domain`), `ip`=VALUES(`ip`), `mac`=VALUES(`mac`),
 				`connectTime`=VALUES(`connectTime`), `validTillTime`=VALUES(`validTillTime`),
@@ -2197,7 +2205,8 @@ function collect_users_api(array &$host): bool {
 				`packetsIn`=VALUES(`packetsIn`), `packetsOut`=VALUES(`packetsOut`),
 				`limitBytesIn`=VALUES(`limitBytesIn`), `limitBytesOut`=VALUES(`limitBytesOut`),
 				`radius`=VALUES(`radius`), `blockedByAdvert`=VALUES(`blockedByAdvert`),
-				`present`=1, `last_seen`=NOW()');
+				`present`=1, `last_seen`=NOW()',
+			$params);
 	}
 
 	return true;
