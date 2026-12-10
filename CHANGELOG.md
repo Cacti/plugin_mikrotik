@@ -8,6 +8,7 @@
 * issue#141: Store NULL instead of 0 for the wireless registration fields the RouterOS API does not report (SNR and per-chain strengths), also over values left by an earlier SNMP collection, and graph them as unknown (U) instead of 0
 * issue#163: Add a 'HotSpot Users Collection Method' setting that collects HotSpot active users through the RouterOS API (`/ip/hotspot/active/print`, RouterOS 6.x and 7.x) in one request instead of a per-column SNMP walk, cutting poller CPU and run time on routers with many users; devices without working API access fall back to SNMP, and SNMP remains the default
 * issue#168: Allow the MikroTik Users page to delete users whose names are not uppercase letters and digits, and stop escaping the checkbox title twice
+* issue#173: Stop a RouterOS API read at end of stream or when the read times out, instead of hanging the poller child; the Address List, DNS Cache, DHCP Lease and PPPoE API collectors keep their previous data when a reply is cut off (#174)
 
 --- 3.5 ---
 
