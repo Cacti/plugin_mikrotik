@@ -3403,6 +3403,9 @@ function mikrotik_api_uptime_dhms(string $value): string {
  * @return bool True when the reply was cut off.
  */
 function mikrotik_api_reply_lost($api, array $read, array $host, string $what): bool {
+	// @codeCoverageIgnoreStart
+	// Loaded through mikrotik_test_load_function(), whose eval() Clover cannot
+	// map; tests/Unit/PollerParsingTest.php covers both outcomes.
 	if (!in_array('!fatal', $read, true)) {
 		return false;
 	}
@@ -3412,6 +3415,7 @@ function mikrotik_api_reply_lost($api, array $read, array $host, string $what): 
 	$api->disconnect();
 
 	return true;
+	// @codeCoverageIgnoreEnd
 }
 
 /**
