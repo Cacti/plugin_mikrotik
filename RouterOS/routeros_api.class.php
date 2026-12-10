@@ -319,6 +319,37 @@ class RouterosAPI {
 	}
 
 	/**
+	 * Read exactly $length bytes of a reply. A blocking read returns an empty
+	 * string only at end of stream or when the read timeout expires, so
+	 * either one ends the reply instead of being read again forever.
+	 *
+	 * @param int $length The number of bytes to read
+	 *
+	 * @throws RuntimeException When the connection closes or times out first
+	 *
+	 * @return string The bytes read
+	 */
+	private function readBytes($length) {
+		$data = '';
+
+		while (strlen($data) < $length) {
+			$chunk = fread($this->socket, $length - strlen($data));
+
+			if ($chunk === false || $chunk === '') {
+				$meta = stream_get_meta_data($this->socket);
+
+				if ($chunk === false || feof($this->socket) || !empty($meta['timed_out'])) {
+					throw new RuntimeException('RouterOS API connection closed or timed out after ' . strlen($data) . '/' . $length . ' bytes');
+				}
+			}
+
+			$data .= $chunk;
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Read data from Router OS
 	 *
 	 * @param boolean $parse Parse the data? default: true
@@ -329,70 +360,81 @@ class RouterosAPI {
 		$RESPONSE     = [];
 		$receiveddone = false;
 
-		while (true) {
-			// Read the first byte of input which gives us some or all of the length
-			// of the remaining reply.
-			$BYTE   = ord(fread($this->socket, 1));
-			$LENGTH = 0;
+		if (!is_resource($this->socket)) {
+			return $parse ? $this->parseResponse(['!fatal']) : ['!fatal'];
+		}
 
-			// If the first bit is set then we need to remove the first four bits, shift left 8
-			// and then read another byte in.
-			// We repeat this for the second and third bits.
-			// If the fourth bit is set, we need to remove anything left in the first byte
-			// and then read in yet another byte.
-			if ($BYTE & 128) {
-				if (($BYTE & 192) == 128) {
-					$LENGTH = (($BYTE & 63) << 8) + ord(fread($this->socket, 1));
-				} else {
-					if (($BYTE & 224) == 192) {
-						$LENGTH = (($BYTE & 31) << 8) + ord(fread($this->socket, 1));
-						$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
+		try {
+			while (true) {
+				// Read the first byte of input which gives us some or all of the length
+				// of the remaining reply.
+				$BYTE   = ord($this->readBytes(1));
+				$LENGTH = 0;
+
+				// If the first bit is set then we need to remove the first four bits, shift left 8
+				// and then read another byte in.
+				// We repeat this for the second and third bits.
+				// If the fourth bit is set, we need to remove anything left in the first byte
+				// and then read in yet another byte.
+				if ($BYTE & 128) {
+					if (($BYTE & 192) == 128) {
+						$LENGTH = (($BYTE & 63) << 8) + ord($this->readBytes(1));
 					} else {
-						if (($BYTE & 240) == 224) {
-							$LENGTH = (($BYTE & 15) << 8) + ord(fread($this->socket, 1));
-							$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
-							$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
+						if (($BYTE & 224) == 192) {
+							$LENGTH = (($BYTE & 31) << 8) + ord($this->readBytes(1));
+							$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
 						} else {
-							$LENGTH = ord(fread($this->socket, 1));
-							$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
-							$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
-							$LENGTH = ($LENGTH << 8) + ord(fread($this->socket, 1));
+							if (($BYTE & 240) == 224) {
+								$LENGTH = (($BYTE & 15) << 8) + ord($this->readBytes(1));
+								$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
+								$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
+							} else {
+								$LENGTH = ord($this->readBytes(1));
+								$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
+								$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
+								$LENGTH = ($LENGTH << 8) + ord($this->readBytes(1));
+							}
 						}
 					}
+				} else {
+					$LENGTH = $BYTE;
 				}
-			} else {
-				$LENGTH = $BYTE;
-			}
 
-			$_ = '';
+				$_ = '';
 
-			// If we have got more characters to read, read them in.
-			if ($LENGTH > 0) {
-				$_      = '';
-				$retlen = 0;
-
-				while ($retlen < $LENGTH) {
-					$toread = $LENGTH - $retlen;
-					$_ .= fread($this->socket, $toread);
-					$retlen = strlen($_);
+				// If we have got more characters to read, read them in.
+				if ($LENGTH > 0) {
+					$_          = $this->readBytes($LENGTH);
+					$retlen     = strlen($_);
+					$RESPONSE[] = $_;
+					$this->debug('>>> [' . $retlen . '/' . $LENGTH . '] bytes read.');
 				}
-				$RESPONSE[] = $_;
-				$this->debug('>>> [' . $retlen . '/' . $LENGTH . '] bytes read.');
+
+				// If we get a !done, make a note of it.
+				if ($_ == '!done') {
+					$receiveddone = true;
+				}
+
+				$STATUS = socket_get_status($this->socket);
+
+				if ($LENGTH > 0) {
+					$this->debug('>>> [' . $LENGTH . ', ' . $STATUS['unread_bytes'] . ']' . $_);
+				}
+
+				if ((!$this->connected && !$STATUS['unread_bytes']) || ($this->connected && !$STATUS['unread_bytes'] && $receiveddone)) {
+					break;
+				}
 			}
+		} catch (RuntimeException $e) {
+			// The reply ended early. Report it as RouterOS does a closing
+			// connection, so callers treat the reply as failed, not as data.
+			$this->debug('>>> ' . $e->getMessage());
+			$RESPONSE[] = '!fatal';
 
-			// If we get a !done, make a note of it.
-			if ($_ == '!done') {
-				$receiveddone = true;
-			}
-
-			$STATUS = socket_get_status($this->socket);
-
-			if ($LENGTH > 0) {
-				$this->debug('>>> [' . $LENGTH . ', ' . $STATUS['unread_bytes'] . ']' . $_);
-			}
-
-			if ((!$this->connected && !$STATUS['unread_bytes']) || ($this->connected && !$STATUS['unread_bytes'] && $receiveddone)) {
-				break;
+			// A reply that timed out may still arrive, and would be read as
+			// the answer to the next command; connect() closes its own socket.
+			if ($this->connected) {
+				$this->disconnect();
 			}
 		}
 
@@ -412,10 +454,10 @@ class RouterosAPI {
 	 *                        If we set it to boolean false, the funcion will send the comand and wait for next command
 	 *                        Default: true
 	 *
-	 * @return boolean Return false if no command especified
+	 * @return boolean Return false if no command especified or the connection is closed
 	 */
 	public function write($command, $param2 = true) {
-		if ($command) {
+		if ($command && is_resource($this->socket)) {
 			$data = explode("\n", $command);
 
 			foreach ($data as $com) {

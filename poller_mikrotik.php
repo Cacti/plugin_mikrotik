@@ -2331,6 +2331,10 @@ function collect_list_details(array &$host): void {
 
 		$read  = $api->read(false);
 
+		if (mikrotik_api_reply_lost($api, $read, $host, 'Address List')) {
+			return;
+		}
+
 		if (isset($read[0]) && $read[0] == '!trap') {
 			$noServer = true;
 		}
@@ -2523,6 +2527,10 @@ function collect_dns_details(array &$host): void {
 
 		$read  = $api->read(false);
 
+		if (mikrotik_api_reply_lost($api, $read, $host, 'DNS Cache')) {
+			return;
+		}
+
 		if (isset($read[0]) && $read[0] == '!trap') {
 			$noServer = true;
 		}
@@ -2689,6 +2697,10 @@ function collect_dhcp_details(array &$host): void {
 
 		$read  = $api->read(false);
 
+		if (mikrotik_api_reply_lost($api, $read, $host, 'DHCP Lease')) {
+			return;
+		}
+
 		if (isset($read[0]) && $read[0] == '!trap') {
 			$noServer = true;
 		}
@@ -2847,6 +2859,11 @@ function collect_pppoe_users_api(array &$host): void {
 		$api->write('/ppp/active/getall');
 
 		$read  = $api->read(false);
+
+		if (mikrotik_api_reply_lost($api, $read, $host, 'PPPoE User')) {
+			return;
+		}
+
 		$array = $api->parseResponse($read);
 
 		$end = microtime(true);
@@ -3369,6 +3386,32 @@ function mikrotik_api_uptime_dhms(string $value): string {
 
 	return $days . ':' . $hours . ':' . $minutes . ':' . $seconds;
 	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Reports whether a RouterOS API reply ended before RouterOS finished it,
+ * which RouterosAPI::read() marks with '!fatal' when the connection closes
+ * or the read times out. A cut-off reply is not the full list, so the
+ * caller keeps the data it already has: this logs the failure and closes
+ * the connection, and the caller returns without writing.
+ *
+ * @param object $api  The RouterosAPI client the reply came from.
+ * @param array  $read The unparsed reply.
+ * @param array  $host The Cacti host row being collected.
+ * @param string $what What was being collected, for the log.
+ *
+ * @return bool True when the reply was cut off.
+ */
+function mikrotik_api_reply_lost($api, array $read, array $host, string $what): bool {
+	if (!in_array('!fatal', $read, true)) {
+		return false;
+	}
+
+	cacti_log('WARNING: Device[' . $host['id'] . '] RouterOS API ' . $what . ' reply ended early, keeping the previous data', false, 'MIKROTIK');
+
+	$api->disconnect();
+
+	return true;
 }
 
 /**
