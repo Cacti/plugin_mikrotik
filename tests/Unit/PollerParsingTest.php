@@ -49,6 +49,7 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_duration_second
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_hotspot_api_users');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_rate_interval');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_rate_reset_stale');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_queue_renames');
 
 if (!function_exists('update_poller_cache_from_query')) {
@@ -583,6 +584,30 @@ describe('mikrotik_rate_interval()', function () {
 	});
 });
 
+describe('mikrotik_rate_reset_stale()', function () {
+	beforeEach(function () {
+		$GLOBALS['__test_db_calls'] = [];
+	});
+
+	it('clears the baseline of present rows not collected since the cycle started', function () {
+		mikrotik_rate_reset_stale('plugin_mikrotik_queues', ['BytesIn', 'BytesOut'], 1000000);
+
+		expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
+		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('UPDATE plugin_mikrotik_queues');
+		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('SET prevBytesIn=0, prevBytesOut=0');
+		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('WHERE present=1');
+		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('AND last_seen < FROM_UNIXTIME(?)');
+		expect($GLOBALS['__test_db_calls'][0]['params'])->toBe([1000000]);
+	});
+
+	it('does nothing without counters or a cycle start time', function () {
+		mikrotik_rate_reset_stale('plugin_mikrotik_queues', [], 1000000);
+		mikrotik_rate_reset_stale('plugin_mikrotik_queues', ['BytesIn'], 0);
+
+		expect($GLOBALS['__test_db_calls'])->toBe([]);
+	});
+});
+
 describe('mikrotik_queue_renames()', function () {
 	beforeEach(function () {
 		$GLOBALS['__test_db_calls']    = [];
@@ -644,6 +669,28 @@ describe('mikrotik_queue_renames()', function () {
 		expect($sql)->toContain('DELETE FROM plugin_mikrotik_queues');
 		expect($sql)->not->toContain('UPDATE data_local');
 		expect($GLOBALS['__test_queue_cache'])->toBe([]);
+	});
+
+	it('only pairs an absent row seen within two collection intervals', function () {
+		$GLOBALS['__test_config_options']['mikrotik_queues_freq'] = '60';
+		$GLOBALS['__test_config_options']['poller_interval']      = '300';
+		$GLOBALS['__test_db_fixtures']                            = [];
+		$seen                                                     = null;
+
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) use (&$seen) {
+			if (strpos($sql, 'INNER JOIN plugin_mikrotik_queues AS o') !== false) {
+				$seen = [$sql, $params];
+			}
+
+			return false;
+		}, []);
+
+		mikrotik_queue_renames(['id' => 5]);
+
+		unset($GLOBALS['__test_config_options']['mikrotik_queues_freq'], $GLOBALS['__test_config_options']['poller_interval']);
+
+		expect($seen[0])->toContain('AND o.last_seen >= FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)');
+		expect($seen[1])->toBe([5, 600]);
 	});
 
 	it('does nothing when no queue was renamed', function () {

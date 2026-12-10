@@ -16,7 +16,9 @@ beforeAll(function () {
 
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
+	mikrotik_test_mock_db('db_column_exists', 'plugin_mikrotik_credentials.port', true);
 	$GLOBALS['__test_db_calls'] = array();
+	$GLOBALS['__test_messages'] = array();
 	test_set_request(array());
 });
 
@@ -82,13 +84,38 @@ it('persists a valid API port and stores 0 for an empty or invalid one', functio
 
 	foreach (['18728' => 18728, ' 8080 ' => 8080, '' => 0, '70000' => 0, '-1' => 0, 'abc' => 0] as $submitted => $stored) {
 		$GLOBALS['__test_db_calls'] = array();
+		$GLOBALS['__test_messages'] = array();
 		set_request_var('mikrotik_port', (string) $submitted);
 
 		mikrotik_host_save(array('host_id' => 5));
 
 		expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('`port`');
 		expect($GLOBALS['__test_db_calls'][0]['params'][4])->toBe($stored);
+
+		// only a value that was entered but rejected is reported
+		$rejected = in_array((string) $submitted, ['70000', '-1', 'abc'], true);
+
+		expect($GLOBALS['__test_messages'])->toHaveCount($rejected ? 1 : 0);
+
+		if ($rejected) {
+			expect($GLOBALS['__test_messages'][0]['id'])->toBe('mikrotik_port');
+			expect($GLOBALS['__test_messages'][0]['level'])->toBe(MESSAGE_LEVEL_WARN);
+		}
 	}
+});
+
+it('saves credentials without the API port before the 3.6 upgrade adds its column', function () {
+	mikrotik_test_reset_db_mocks();
+
+	set_request_var('mikrotik_user', 'admin');
+	set_request_var('mikrotik_password', 'secret');
+	set_request_var('mikrotik_port', '8080');
+
+	mikrotik_host_save(array('host_id' => 5));
+
+	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
+	expect($GLOBALS['__test_db_calls'][0]['sql'])->not->toContain('`port`');
+	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'secret', ''));
 });
 
 it('keeps the stored password when the password field is submitted blank', function () {

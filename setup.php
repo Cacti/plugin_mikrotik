@@ -1229,9 +1229,11 @@ function mikrotik_host_top(): void {
 
 	if (is_array($is_tik) && cacti_sizeof($is_tik)) {
 		// @codeCoverageIgnoreStart
-		// A configured port is probed as-is; otherwise the api-ssl default.
-		$ssl_port      = (int) ($is_tik['port'] ?? 0) > 0 ? mikrotik_api_port($is_tik) : 8729;
-		$ssl_available = mikrotik_ssl_port_available($is_tik['hostname'], $ssl_port);
+		// With SSL on, probe the port the poller will use. With SSL off a custom
+		// port belongs to the plain API service, so probe the api-ssl default.
+		$ssl_configured = (isset($is_tik['ssl']) && $is_tik['ssl'] == 'on');
+		$ssl_port       = $ssl_configured ? mikrotik_api_port($is_tik) : 8729;
+		$ssl_available  = mikrotik_ssl_port_available($is_tik['hostname'], $ssl_port);
 
 		ob_start();
 		form_text_box('mikrotik_password', '', '', '40', '30', 'password');
@@ -1296,7 +1298,6 @@ function mikrotik_host_top(): void {
 		];
 
 		if ($is_tik['user'] != '') {
-			$ssl_configured = (isset($is_tik['ssl']) && $is_tik['ssl'] == 'on');
 			$ssl_note       = (!$ssl_available ? ' — ' . __('SSL not present on this device', 'mikrotik') : '');
 
 			if ($ssl_configured && !$ssl_available) {
@@ -1379,9 +1380,20 @@ function mikrotik_host_save(array $data): array {
 
 		// 0 keeps the RouterOS default port for the selected transport.
 		$port = isset_request_var('mikrotik_port') ? trim((string) get_nfilter_request_var('mikrotik_port')) : '';
+
+		if ($port !== '' && (!ctype_digit($port) || (int) $port > 65535)) {
+			raise_message('mikrotik_port', __('The MikroTik API Port must be a number from 0 to 65535. The RouterOS default port will be used.', 'mikrotik'), MESSAGE_LEVEL_WARN);
+		}
+
 		$port = (ctype_digit($port) && (int) $port <= 65535) ? (int) $port : 0;
 
-		db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`, `port`) VALUES (?, ?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl, $port]);
+		// The port column is added by the 3.6 upgrade, which only runs when a
+		// plugin page loads; a device saved before that must not fail.
+		if (db_column_exists('plugin_mikrotik_credentials', 'port')) {
+			db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`, `port`) VALUES (?, ?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl, $port]);
+		} else {
+			db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`) VALUES (?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl]);
+		}
 	}
 
 	return $data;

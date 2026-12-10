@@ -339,6 +339,44 @@ function mikrotik_rate_interval(float $start, int|string|null $lastrun, int|stri
 }
 
 /**
+ * Clears the previous-counter baseline of every present row that was not
+ * collected this cycle, for example because its device was down or did
+ * not answer. mikrotik_rate_interval() is the time between two collector
+ * runs, so a row that missed runs would otherwise have a delta spanning
+ * several intervals divided by one, overstating its first rate after the
+ * outage. With the baseline cleared, that first sample yields 0 and only
+ * re-establishes the baseline, as on a first run. Called from
+ * process_hosts() after each collector's rates have been computed.
+ *
+ * @param string $table    The plugin_mikrotik_* table holding the counters.
+ * @param array  $counters The counter column names, without 'prev'.
+ * @param int    $since    The database UNIX time at which this cycle's
+ *                         collection started; rows last seen before it were
+ *                         not collected this cycle.
+ *
+ * @return void
+ */
+function mikrotik_rate_reset_stale(string $table, array $counters, int $since): void {
+	// @codeCoverageIgnoreStart
+	// Asserted in PollerParsingTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
+	if (!cacti_sizeof($counters) || $since <= 0) {
+		return;
+	}
+
+	$set = implode(', ', array_map(function ($counter) {
+		return 'prev' . $counter . '=0';
+	}, $counters));
+
+	db_execute_prepared("UPDATE $table
+		SET $set
+		WHERE present=1
+		AND last_seen < FROM_UNIXTIME(?)",
+		[$since]);
+	// @codeCoverageIgnoreEnd
+}
+
+/**
  * Prints a debug message to stdout when CLI debug output is enabled,
  * prefixed with the elapsed time since the first debug call. Called
  * throughout this script to report progress during collection.
@@ -517,6 +555,9 @@ function process_hosts(): void {
 
 	$concurrent_processes = read_config_option('mikrotik_concurrent_processes');
 
+	// Database time, so it compares with the last_seen=NOW() the collectors write.
+	$collect_start = (int) db_fetch_cell('SELECT UNIX_TIMESTAMP()');
+
 	print "NOTE: Launching Collectors Starting\n";
 
 	$i = 0;
@@ -608,6 +649,8 @@ function process_hosts(): void {
 			prevHCBytes=HCBytes
 			WHERE present=1');
 
+		mikrotik_rate_reset_stale('plugin_mikrotik_trees', ['Bytes', 'Packets', 'HCBytes'], $collect_start);
+
 		// for users that are inactive, clear information
 		db_execute('UPDATE plugin_mikrotik_trees
 			SET bytes=0, packets=0, HCBytes=0,
@@ -635,6 +678,8 @@ function process_hosts(): void {
 			prevPacketsIn=packetsIn,
 			prevPacketsOut=packetsOut
 			WHERE present=1');
+
+		mikrotik_rate_reset_stale('plugin_mikrotik_users', ['BytesIn', 'BytesOut', 'PacketsIn', 'PacketsOut'], $collect_start);
 
 		// for users that are inactive, clear information
 		db_execute('UPDATE plugin_mikrotik_users
@@ -664,6 +709,8 @@ function process_hosts(): void {
 			prevTxPackets=TxPackets,
 			prevRxPackets=RxPackets
 			WHERE present=1');
+
+		mikrotik_rate_reset_stale('plugin_mikrotik_wireless_registrations', ['TxBytes', 'RxBytes', 'TxPackets', 'RxPackets'], $collect_start);
 
 		// for users that are inactive, clear information
 		db_execute('UPDATE plugin_mikrotik_wireless_registrations
@@ -720,6 +767,8 @@ function process_hosts(): void {
 		// for users that are active, store previous data
 		db_execute("UPDATE plugin_mikrotik_interfaces SET $sql WHERE present=1");
 
+		mikrotik_rate_reset_stale('plugin_mikrotik_interfaces', array_values(array_diff(array_keys($mikrotikInterfaces), ['index', 'name'])), $collect_start);
+
 		$sql = '';
 
 		foreach ($mikrotikInterfaces as $key => $oid) {
@@ -765,6 +814,8 @@ function process_hosts(): void {
 			prevDroppedIn=DroppedIn,
 			prevDroppedOut=DroppedOut
 			WHERE present=1');
+
+		mikrotik_rate_reset_stale('plugin_mikrotik_queues', ['BytesIn', 'BytesOut', 'PacketsIn', 'PacketsOut', 'QueuesIn', 'QueuesOut', 'DroppedIn', 'DroppedOut'], $collect_start);
 
 		// for users that are inactive, clear information
 		db_execute('UPDATE plugin_mikrotik_queues
@@ -2987,7 +3038,8 @@ function collect_queues(array &$host): void {
  * collector add a row for the new name and mark the old one absent, which
  * left the queue's existing Graphs on an index that no longer returns data
  * (issue #82). RouterOS keeps the queue's SNMP index across a rename, so a
- * present row and an absent row of the same device that share an index are
+ * present row and a recently seen absent row of the same device that share
+ * an index are
  * the same queue. For each such pair this carries the old counters over (so
  * the next rate is continuous), drops the stale row, and moves the queue's
  * Data Sources and Graphs, host_snmp_cache rows and poller items from the
@@ -3004,6 +3056,12 @@ function mikrotik_queue_renames(array $host): void {
 	// whose eval()'d lines are not attributed back to this file.
 	global $config;
 
+	// A rename shows up on the first collection after it, so the absent row
+	// must have been seen within about two collection intervals. An older
+	// absent row is a deleted queue whose index RouterOS has since reused,
+	// and must not hand its Data Sources and RRD history to the new queue.
+	$window = 2 * max(60, (int) read_config_option('mikrotik_queues_freq'), (int) read_config_option('poller_interval'));
+
 	$renames = db_fetch_assoc_prepared('SELECT o.name AS old_name, n.name AS new_name
 		FROM plugin_mikrotik_queues AS n
 		INNER JOIN plugin_mikrotik_queues AS o
@@ -3012,8 +3070,9 @@ function mikrotik_queue_renames(array $host): void {
 		AND o.name != n.name
 		WHERE n.host_id = ?
 		AND n.present = 1
-		AND o.present = 0',
-		[$host['id']]);
+		AND o.present = 0
+		AND o.last_seen >= FROM_UNIXTIME(UNIX_TIMESTAMP() - ?)',
+		[$host['id'], $window]);
 
 	if (!cacti_sizeof($renames)) {
 		return;

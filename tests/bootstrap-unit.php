@@ -194,7 +194,7 @@ if (!function_exists('db_index_exists')) {
 
 if (!function_exists('db_column_exists')) {
 	function db_column_exists($table, $column) {
-		return false;
+		return mikrotik_test_db_result('db_column_exists', $table . '.' . $column, array(), false);
 	}
 }
 
@@ -305,6 +305,7 @@ if (!function_exists('get_current_page')) {
 
 if (!function_exists('raise_message')) {
 	function raise_message($id, $text = '', $level = 0) {
+		$GLOBALS['__test_messages'][] = array('id' => $id, 'text' => $text, 'level' => $level);
 	}
 }
 
@@ -460,6 +461,10 @@ if (!defined('POLLER_VERBOSITY_NONE')) {
 
 if (!defined('MESSAGE_LEVEL_ERROR')) {
 	define('MESSAGE_LEVEL_ERROR', 1);
+}
+
+if (!defined('MESSAGE_LEVEL_WARN')) {
+	define('MESSAGE_LEVEL_WARN', 2);
 }
 
 if (!function_exists('plugin_test_read_source')) {
