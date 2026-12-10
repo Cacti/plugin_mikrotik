@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 16:24-0500\n"
+"POT-Creation-Date: 2026-12-09 19:02-0500\n"
 "PO-Revision-Date: 2026-11-24 19:00+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Arabic (Egypt)\n"
@@ -2211,3 +2211,7 @@ msgstr "تم الاتصال بنجاح"
 #: setup.php
 msgid "Connection Failed"
 msgstr "فشل الاتصال"
+
+#: setup.php
+msgid "The MikroTik API Port must be a number from 0 to 65535. The RouterOS default port will be used."
+msgstr ""
