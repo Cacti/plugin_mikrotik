@@ -100,7 +100,10 @@ password.  The 'SSL' option connects to the RouterOS API over api-ssl (port
 (IP > Services) first; the edit page reports when it cannot reach it, and an
 SSL device is never polled over the plain API port.  'API Port' sets a
 non-default API service port for the device; leave it at 0 to use 8728, or
-8729 with SSL.
+8729 with SSL.  With SSL enabled, the edit page checks api-ssl on the
+configured API Port; with SSL off, a custom port belongs to the plain API, so
+it checks the api-ssl default (8729) instead.  A port outside 0-65535 is
+reported and stored as 0.
 
 ## HotSpot user collection
 
