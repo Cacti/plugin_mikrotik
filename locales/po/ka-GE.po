@@ -4,7 +4,19 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-09 19:02-0500\nPO-Revision-Date: 2026-12-11 15:18+0000\nLast-Translator: Larry Adams <thewitness@cacti.net>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/mikrotik/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: Cacti\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-11 12:25-0500\n"
+"PO-Revision-Date: 2026-12-11 15:18+0000\n"
+"Last-Translator: Larry Adams <thewitness@cacti.net>\n"
+"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/mikrotik/ka/>\n"
+"Language: ka-GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php
@@ -130,6 +142,18 @@ msgstr "%s წამი"
 #| msgid "%d Minutes"
 msgid "5 Minutes"
 msgstr "%d წუთი"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Templates Selected"
+msgid "Selected"
+msgstr "არჩეული შაბლონები"
+
+#: includes/dashboard_common.php
+#, fuzzy
+#| msgid "Templates Selected"
+msgid "# Selected"
+msgstr "არჩეული შაბლონები"
 
 #: includes/dashboard_common.php
 msgid "Timespan"
@@ -1171,6 +1195,11 @@ msgid "Slowest Response"
 msgstr ""
 
 #: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "Collector"
 msgstr ""
 
@@ -1191,11 +1220,6 @@ msgstr "სტატუსი"
 msgid "%s ago"
 msgstr ""
 
-#: includes/dashboard_fleet.php
-#, php-format
-msgid "Latest RouterOS version last checked %s ago."
-msgstr ""
-
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "DHCP"
 msgstr "DHCP"
@@ -1205,6 +1229,34 @@ msgstr "DHCP"
 #| msgid "PPPoe"
 msgid "PPPoE"
 msgstr "PPPoe"
+
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of the MikroTik Fleet Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This card holds too much data to show here."
+msgstr ""
+
+#: includes/intropage.php
+#, fuzzy
+#| msgid "Devices"
+msgid "Open the Fleet Dashboard"
+msgstr "მოწყობილობები"
+
+#: includes/intropage.php
+msgid "This MikroTik panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "Not in use: this data is not collected for the selected Sites."
+msgstr ""
+
+#: includes/intropage.php
+#, php-format
+msgid "+%s more"
+msgstr ""
 
 #: mikrotik.php
 msgid "Present"
