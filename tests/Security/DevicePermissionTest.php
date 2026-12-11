@@ -100,3 +100,14 @@ test('every MikroTik list view applies the permission clause', function () {
 	expect(substr_count($source, '$sql_where = mikrotik_permission_where($sql_where);'))
 		->toBe(substr_count($source, '$sql_order = get_order_string();'));
 });
+
+test('a list filter joined with OR is parenthesised so it cannot bypass the permission clause', function () {
+	// WHERE allowed AND a OR b would return every row matching b
+	preg_match_all('/\$sql_where \.= \([^;]*?\) \. \' ([^\']*)\' \. db_qstr[^;]* OR\b/s', plugin_test_read_source('mikrotik.php'), $filters);
+
+	expect($filters[1])->not->toBeEmpty();
+
+	foreach ($filters[1] as $start) {
+		expect($start)->toStartWith('(');
+	}
+});

@@ -643,10 +643,25 @@ describe('RouterosAPI::read()', function () {
 	it('refuses a reply larger than the reply limit', function () {
 		[$api, $router] = mikrotik_test_api_pair("\x03!re\x0d=user=alice=1\x03!re\x0d=user=bobby=2\x05!done\x00");
 
+		$api->word_overhead   = 0;
 		$api->max_reply_bytes = 20;
 
 		// 3 + 13 + 3 bytes fit in 20; the next 13-byte word does not
 		expect($api->read(false))->toBe(['!re', '=user=alice=1', '!re', '!fatal']);
+
+		fclose($router);
+	});
+
+	it('counts the per-word overhead, so a flood of tiny words cannot exhaust memory', function () {
+		// 2,000 one-byte words: 2,000 payload bytes but about 194 KB as PHP strings
+		[$api, $router] = mikrotik_test_api_pair(str_repeat("\x01x", 2000) . "\x05!done\x00");
+
+		$api->max_reply_bytes = 65536;
+
+		$reply = $api->read(false);
+
+		expect(end($reply))->toBe('!fatal')
+			->and(count($reply))->toBeLessThan(700);
 
 		fclose($router);
 	});

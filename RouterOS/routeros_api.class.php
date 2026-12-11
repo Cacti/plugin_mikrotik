@@ -25,7 +25,8 @@ class RouterosAPI {
 	var $attempts  = 5;     //  Connection attempt count
 	var $delay     = 3;     //  Delay between connection attempts in seconds
 	var $max_word_bytes  = 8388608;   //  Largest single reply word accepted (8 MiB)
-	var $max_reply_bytes = 134217728; //  Largest whole reply accepted (128 MiB)
+	var $max_reply_bytes = 67108864;  //  Largest whole reply accepted (64 MiB, word_overhead included): parseResponse() roughly doubles it under the pollers' 256M memory_limit
+	var $word_overhead   = 96;        //  Bytes charged per word for its PHP string and array entry
 	var $reply_timeout   = 300;       //  Seconds a whole reply may take, however steadily data arrives
 	private $read_deadline = 0.0;     //  microtime() by which the current reply must be complete
 
@@ -416,7 +417,8 @@ class RouterosAPI {
 					throw new RuntimeException('RouterOS API reply word of ' . $LENGTH . ' bytes exceeds the ' . $this->max_word_bytes . ' byte limit');
 				}
 
-				$total += $LENGTH;
+				// Every word, even an empty one, costs a PHP string and an array entry
+				$total += $LENGTH + $this->word_overhead;
 
 				if ($total > $this->max_reply_bytes) {
 					throw new RuntimeException('RouterOS API reply exceeds the ' . $this->max_reply_bytes . ' byte limit');

@@ -5,7 +5,7 @@
 * security: Limit the MikroTik list views (Devices, Interfaces, Queues, Queue Trees, Wireless, Users, Health, DHCP, DNS, Address Lists and their CSV exports), the device filter dropdowns and the Fleet and Device Dashboards to the devices Cacti's device and graph permissions allow the user to see; previously any MikroTik Viewer saw every MikroTik device
 * security: Build the DNS cache and address list CSV exports with quoted cells and neutralise values a spreadsheet would run as formulas; the DNS export now includes its Static column and the address list export no longer misplaces a quote around Timeout
 * security: Default a device without stored MikroTik credentials to SSL when its api-ssl service answers, and warn on the device form that the RouterOS API sends the password unencrypted without SSL
-* security: Cap a RouterOS API reply at 8 MiB per word, 128 MiB in total and 300 seconds overall, so a misbehaving or malicious router cannot exhaust a poller child's memory or hold it by trickling data
+* security: Cap a RouterOS API reply at 8 MiB per word, 64 MiB in total (charging each word's PHP allocation overhead, so a flood of tiny words is caught too) and 300 seconds overall, so a misbehaving or malicious router cannot exhaust a poller child's memory or hold it by trickling data
 
 * feature: Add an Emerald theme stylesheet (css/emerald.css) that matches the Emerald core theme's www.cacti.net palette
 * issue: Re-sign the 'MikroTik Device' package with an RRD minimum of U for the Board, CPU, Processor, Sensor and Temperature health data templates, so sub-zero temperatures are graphed instead of being discarded
