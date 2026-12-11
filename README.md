@@ -149,6 +149,13 @@ is registered and the plugin works as before.
   green, otherwise grey). Each panel links `css/intropage.css`, which holds
   only the card body rules, scoped to `mikrotik*` classes.
 
+* Panels register with the standard `normal` height (users can grow them) and
+  size their content like Intropage's own panels: they show as many rows as
+  the user's Intropage "Number of lines" setting allows (doubled or tripled
+  for taller panels). Tables, lists and secondary sections are cut to fit,
+  and a single "+N more" line links to the Fleet Dashboard. The Fleet
+  Dashboard itself is not limited.
+
 * A card for an optional collector, or a health category, that has no data
   for the selected Sites shows a short "not in use" notice with a grey alarm.
   A card too large for an Intropage panel (for example a Devices table of a

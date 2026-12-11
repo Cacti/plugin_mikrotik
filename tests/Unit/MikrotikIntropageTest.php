@@ -58,6 +58,12 @@ function mikrotik_intropage_test_stub_api(): void {
 			return $types;
 		}
 
+		function get_panel_lines_count(string $height, int $user_id): int {
+			$lines = $GLOBALS['__test_intropage_lines'][$user_id] ?? 5;
+
+			return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
+		}
+
 		function intropage_get_panel_registrations(string $plugin = ''): array {
 			return $GLOBALS['__test_intropage']['existing'] ?? [];
 		}
@@ -159,6 +165,7 @@ describe('Intropage panel definitions', function () {
 				->and(function_exists($panel['update_func']))->toBeTrue()
 				->and(strlen($panel['width']))->toBeLessThanOrEqual(20)
 				->and($panel['level'])->toBe(0)
+				->and($panel['height'])->toBe('normal')
 				->and($panel['request_vars'])->toBe([['name' => 'site', 'type' => mikrotik_intropage_site_var_type(), 'required' => false, 'default' => '-1']]);
 		}
 
@@ -171,6 +178,14 @@ describe('Intropage panel definitions', function () {
 
 		expect($widths['mikrotik_fleet_devices'])->toBe('half-panel')
 			->and(array_unique(array_values(array_diff_key($widths, ['mikrotik_fleet_devices' => true]))))->toBe(['quarter-panel']);
+	});
+
+	it('sizes panels to 5 rows without Intropage', function () {
+		if (function_exists('get_panel_lines_count')) {
+			$this->markTestSkipped('The Intropage API stubs are already declared.');
+		}
+
+		expect(mikrotik_intropage_lines(['height' => 'double'], 3))->toBe(5);
 	});
 
 	it('maps panel ids back to cards', function () {
@@ -215,6 +230,18 @@ describe('Intropage sync', function () {
 		expect($string)->toBe('string')
 			->and($list)->toBe('numeric_list')
 			->and($after)->not->toBe($before);
+	});
+
+	it('sizes panels like Intropage panels for each height and user', function () {
+		mikrotik_intropage_test_stub_api();
+
+		$GLOBALS['__test_intropage_lines'] = [4 => 10];
+
+		expect(mikrotik_intropage_lines(['height' => 'normal'], 0))->toBe(5)
+			->and(mikrotik_intropage_lines([], 0))->toBe(5)
+			->and(mikrotik_intropage_lines(['height' => 'double'], 0))->toBe(10)
+			->and(mikrotik_intropage_lines(['height' => 'triple'], 0))->toBe(15)
+			->and(mikrotik_intropage_lines(['height' => 'double'], 4))->toBe(20);
 	});
 
 	it('skips an unchanged, complete registration unless forced', function () {
@@ -353,7 +380,7 @@ describe('Intropage panel rendering', function () {
 			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && $params === [14];
 		}, $devices);
 
-		$result = mikrotik_intropage_render('devices', [14]);
+		$result = mikrotik_intropage_render('devices', [14], 1000);
 
 		expect(strlen($result['data']))->toBeLessThan(60000)
 			->and(substr_count($result['data'], '<link '))->toBe(1)
@@ -361,5 +388,76 @@ describe('Intropage panel rendering', function () {
 			->and($result['data'])->toContain('mikrotik.php?action=fleet&amp;site=14')
 			->and($result['data'])->not->toContain('router-1<')
 			->and($result['alarm'])->toBe('green');
+	});
+
+	it('fits a table card to a normal panel and links the rows left out', function () {
+		$devices = [];
+
+		for ($i = 1; $i <= 8; $i++) {
+			$devices[] = ['host_id' => $i, 'description' => 'edge-' . $i, 'site_name' => '', 'status' => 3, 'disabled' => '', 'site_id' => 0, 'availability' => 100, 'cur_time' => 1, 'uptime' => 100, 'cpuPercent' => 5, 'memUsed' => 5, 'diskUsed' => 5, 'licVersion' => '7.16', 'rx' => 1, 'tx' => 1, 'leases' => 0, 'pppoe' => 0];
+		}
+
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'NOT EXISTS') !== false;
+		}, $devices);
+
+		$normal = mikrotik_intropage_render('devices', [0], 5)['data'];
+
+		// The header, three devices and the "+N more" line make the 5 rows.
+		expect(substr_count($normal, '<tr'))->toBe(4)
+			->and(mikrotik_fleet_cut())->toBe(5)
+			->and($normal)->toContain('edge-3<')
+			->and($normal)->not->toContain('edge-4<')
+			->and($normal)->toMatch('#<p class="mikrotikDashNote"><a href="/cacti/plugins/mikrotik/mikrotik.php\\?action=fleet&amp;site=0">[^<]*more</a></p></div>$#');
+
+		$double = mikrotik_intropage_render('devices', [0], 10)['data'];
+
+		expect(substr_count($double, '<tr'))->toBe(9)
+			->and(mikrotik_fleet_cut())->toBe(0)
+			->and($double)->not->toContain('more</a>');
+	});
+
+	it('drops the secondary table of a card whose summary fills a normal panel', function () {
+		$GLOBALS['__test_config_options']['mikrotik_latestversioncheck'] = time() - 60;
+
+		$normal = mikrotik_intropage_render('polling', [18], 5)['data'];
+
+		expect($normal)->toContain('mikrotikFleetTiles')
+			->and($normal)->not->toContain('<table')
+			->and($normal)->not->toContain('last checked')
+			->and(mikrotik_fleet_cut())->toBe(cacti_sizeof(mikrotik_dash_collectors()) + 1)
+			->and($normal)->toContain('more</a>');
+	});
+
+	it('leaves the Fleet Dashboard card bodies unlimited', function () {
+		$devices = [];
+
+		for ($i = 1; $i <= 30; $i++) {
+			$devices[] = ['host_id' => $i, 'description' => 'core-' . $i, 'site_name' => '', 'status' => 3, 'disabled' => '', 'site_id' => 19, 'availability' => 100, 'cur_time' => 1, 'uptime' => 100, 'cpuPercent' => 5, 'memUsed' => 5, 'diskUsed' => 5, 'licVersion' => '7.16', 'rx' => 1, 'tx' => 1, 'leases' => 0, 'pppoe' => 0];
+		}
+
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && $params === [19];
+		}, $devices);
+
+		mikrotik_fleet_cut(0, true);
+
+		$body = mikrotik_fleet_card_body('devices', [19]);
+		$dhcp = mikrotik_dash_dhcp_summary(['total' => 4, 'active' => 2, 'static_leases' => 1, 'dynamic_leases' => 3, 'blocked' => 0, 'servers' => 1]);
+
+		expect(substr_count($body, '<tr'))->toBe(31)
+			->and(substr_count($dhcp, 'mikrotikDashSection'))->toBe(2)
+			->and(mikrotik_fleet_cut())->toBe(0)
+			->and(mikrotik_fleet_body_polling([19]))->toContain('<table');
+	});
+
+	it('drops the DHCP sections that do not fit and keeps them in a taller panel', function () {
+		$row = ['total' => 4, 'active' => 2, 'static_leases' => 1, 'dynamic_leases' => 3, 'blocked' => 0, 'servers' => 1];
+
+		mikrotik_fleet_cut(0, true);
+
+		expect(substr_count(mikrotik_dash_dhcp_summary($row, 5), 'mikrotikDashSection'))->toBe(0)
+			->and(mikrotik_fleet_cut())->toBe(2)
+			->and(substr_count(mikrotik_dash_dhcp_summary($row, 7), 'mikrotikDashSection'))->toBe(2);
 	});
 });

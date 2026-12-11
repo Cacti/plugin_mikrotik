@@ -63,7 +63,7 @@ function mikrotik_intropage_panels(): array {
 			'level'        => 0,
 			// One Intropage column, except the wide Devices table (two columns).
 			'width'        => $key === 'devices' ? 'half-panel' : 'quarter-panel',
-			'height'       => $card['expandable'] ? 'double' : 'normal',
+			'height'       => 'normal',
 			'refresh'      => 300,
 			'trefresh'     => 0,
 			'update_func'  => 'mikrotik_intropage_update',
@@ -234,6 +234,33 @@ function mikrotik_intropage_notice(string $message): string {
 }
 
 /**
+ * The Fleet Dashboard URL for a Site scope.
+ *
+ * @param int[] $sites The Site scope.
+ *
+ * @return string
+ */
+function mikrotik_intropage_fleet_url(array $sites): string {
+	global $config;
+
+	return $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . mikrotik_fleet_site_value($sites);
+}
+
+/**
+ * The rows a panel may show, sized like Intropage's own panels: the user's
+ * "Number of lines" setting, doubled or tripled for taller panels, or 5 when
+ * Intropage does not provide it.
+ *
+ * @param array $panel   The Intropage panel (height, ...).
+ * @param int   $user_id The Intropage user.
+ *
+ * @return int
+ */
+function mikrotik_intropage_lines(array $panel, int $user_id): int {
+	return function_exists('get_panel_lines_count') ? (int) get_panel_lines_count((string) ($panel['height'] ?? 'normal'), $user_id) : 5;
+}
+
+/**
  * The short stand-in for a card too large for an Intropage panel: a link to
  * the Fleet Dashboard, after the fleet overview for the Devices card.
  *
@@ -243,9 +270,7 @@ function mikrotik_intropage_notice(string $message): string {
  * @return string
  */
 function mikrotik_intropage_fallback(string $key, array $sites): string {
-	global $config;
-
-	$url = $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . mikrotik_fleet_site_value($sites);
+	$url = mikrotik_intropage_fleet_url($sites);
 
 	return mikrotik_intropage_css_link()
 		. ($key === 'devices' ? mikrotik_fleet_body_overview($sites) : '')
@@ -268,16 +293,18 @@ function mikrotik_intropage_fit(string $html, string $fallback, int $limit = 600
 }
 
 /**
- * Render a panel: the card body (no card chrome) and its alarm, a "not in
- * use" notice for an optional card with no data in the Site scope, or a
- * notice for an unknown panel.
+ * Render a panel: the card body (no card chrome) fitted to the panel's rows,
+ * ending in a "+N more" link to the Fleet Dashboard when rows were left out,
+ * and its alarm; a "not in use" notice for an optional card with no data in
+ * the Site scope, or a notice for an unknown panel.
  *
  * @param string $key   The card identifier ('' when unknown).
  * @param int[]  $sites The Site scope.
+ * @param int    $lines The rows the panel may show.
  *
  * @return array{data: string, alarm: string}
  */
-function mikrotik_intropage_render(string $key, array $sites): array {
+function mikrotik_intropage_render(string $key, array $sites, int $lines = 5): array {
 	if ($key === '') {
 		return ['data' => mikrotik_intropage_notice(__('This MikroTik panel is no longer available.', 'mikrotik')), 'alarm' => 'grey'];
 	}
@@ -286,7 +313,16 @@ function mikrotik_intropage_render(string $key, array $sites): array {
 		return ['data' => mikrotik_intropage_notice(__('Not in use: this data is not collected for the selected Sites.', 'mikrotik')), 'alarm' => 'grey'];
 	}
 
-	$html = mikrotik_intropage_css_link() . '<div class="mikrotikIntropagePanel">' . mikrotik_fleet_card_body($key, $sites) . '</div>';
+	mikrotik_fleet_cut(0, true);
+
+	$body = mikrotik_fleet_card_body($key, $sites, $lines);
+	$more = mikrotik_fleet_cut();
+
+	if ($more > 0) {
+		$body .= '<p class="mikrotikDashNote"><a href="' . html_escape(mikrotik_intropage_fleet_url($sites)) . '">' . __esc('+%s more', number_format_i18n($more, 0), 'mikrotik') . '</a></p>';
+	}
+
+	$html = mikrotik_intropage_css_link() . '<div class="mikrotikIntropagePanel">' . $body . '</div>';
 
 	return [
 		'data'  => mikrotik_intropage_fit($html, mikrotik_intropage_fallback($key, $sites)),
@@ -296,7 +332,8 @@ function mikrotik_intropage_render(string $key, array $sites): array {
 
 /**
  * Intropage update function for every MikroTik panel. The Site scope comes
- * from the panel's 'site' variable (all Sites when absent).
+ * from the panel's 'site' variable (all Sites when absent) and the row limit
+ * from the panel's height.
  *
  * @param array $panel   The Intropage panel (panel_id, id, vars, ...).
  * @param int   $user_id The Intropage user (0 for the poller).
@@ -304,7 +341,7 @@ function mikrotik_intropage_render(string $key, array $sites): array {
  * @return void
  */
 function mikrotik_intropage_update(array $panel, int $user_id): void {
-	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
+	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'), mikrotik_intropage_lines($panel, $user_id));
 
 	$panel['data']  = $result['data'];
 	$panel['alarm'] = $result['alarm'];

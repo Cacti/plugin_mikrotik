@@ -393,6 +393,81 @@ function mikrotik_fleet_sensors(array $sites): array {
 }
 
 /**
+ * Count, or reset, the rows a row-limited card render left out. A card body
+ * rendered for an Intropage panel adds what it cut; the panel then appends a
+ * single "+N more" line.
+ *
+ * @param int  $add   Rows to add to the count.
+ * @param bool $reset Start a new count.
+ *
+ * @return int The rows left out so far.
+ */
+function mikrotik_fleet_cut(int $add = 0, bool $reset = false): int {
+	static $cut = 0;
+
+	if ($reset) {
+		$cut = 0;
+	}
+
+	$cut += $add;
+
+	return $cut;
+}
+
+/**
+ * The row budget for a row-limited card: null (show everything) when there is
+ * no limit or everything fits, otherwise the limit less the "+N more" line.
+ *
+ * @param ?int $lines The panel's row limit; null for none.
+ * @param int  $need  The rows the card needs to show everything.
+ *
+ * @return ?int
+ */
+function mikrotik_fleet_budget(?int $lines, int $need): ?int {
+	return $lines === null || $need <= $lines ? null : $lines - 1;
+}
+
+/**
+ * The number of rows of a block to show within a row budget, adding the rest
+ * to mikrotik_fleet_cut(). Once a block was cut, every later block is left
+ * out, so the "+N more" line ends the panel.
+ *
+ * @param ?int $budget The budget from mikrotik_fleet_budget().
+ * @param int  $used   The rows already used, including the block's own
+ *                     heading and table header.
+ * @param int  $count  The block's rows.
+ * @param int  $min    The fewest rows to keep (1 for a card's main table).
+ *
+ * @return int The rows to show; 0 to leave the block out.
+ */
+function mikrotik_fleet_take(?int $budget, int $used, int $count, int $min = 0): int {
+	if ($budget === null) {
+		return $count;
+	}
+
+	$keep = mikrotik_fleet_cut() > 0 ? 0 : max($min, $budget - $used);
+
+	if ($keep >= $count) {
+		return $count;
+	}
+
+	mikrotik_fleet_cut($count - max(0, $keep));
+
+	return max(0, $keep);
+}
+
+/**
+ * The panel rows a tile grid takes: two tiles a row in a one column panel.
+ *
+ * @param int $tiles The number of tiles.
+ *
+ * @return int
+ */
+function mikrotik_fleet_tile_lines(int $tiles): int {
+	return (int) ceil($tiles / 2);
+}
+
+/**
  * Every Fleet Dashboard card in its default order: title, column span (out of
  * 8) and whether the card clips with a "show more" control.
  *
@@ -685,10 +760,11 @@ function mikrotik_fleet_rate_table(array $rows, string $label, string $empty, ar
  * Render the busiest interfaces across the scope.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_top_interfaces(array $sites): string {
+function mikrotik_fleet_body_top_interfaces(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$rows = db_fetch_assoc_prepared("SELECT i.host_id, h.description, i.name, i.curRxBytes AS rin, i.curTxBytes AS rout
@@ -704,7 +780,10 @@ function mikrotik_fleet_body_top_interfaces(array $sites): string {
 		LIMIT 15",
 		$params);
 
-	return mikrotik_fleet_rate_table(is_array($rows) ? $rows : [], __('Interface', 'mikrotik'), __('No interfaces are passing traffic.', 'mikrotik'));
+	$rows = is_array($rows) ? $rows : [];
+	$rows = array_slice($rows, 0, mikrotik_fleet_take(mikrotik_fleet_budget($lines, 1 + cacti_sizeof($rows)), 1, cacti_sizeof($rows), 1));
+
+	return mikrotik_fleet_rate_table($rows, __('Interface', 'mikrotik'), __('No interfaces are passing traffic.', 'mikrotik'));
 }
 
 /**
@@ -721,10 +800,11 @@ function mikrotik_dash_dhcp_window(): int {
  * Render the DHCP address tiles and distributions.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_dhcp(array $sites): string {
+function mikrotik_fleet_body_dhcp(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$row = db_fetch_row_prepared("SELECT COUNT(*) AS total,
@@ -741,18 +821,19 @@ function mikrotik_fleet_body_dhcp(array $sites): string {
 		WHERE $where",
 		array_merge([mikrotik_dash_dhcp_window()], $params));
 
-	return mikrotik_dash_dhcp_summary(is_array($row) ? $row : []);
+	return mikrotik_dash_dhcp_summary(is_array($row) ? $row : [], $lines);
 }
 
 /**
  * Render a DHCP summary row (shared by the Fleet and Device dashboards):
  * total, active, static (listed first) and dynamic addresses.
  *
- * @param array $row The summary row.
+ * @param array $row   The summary row.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_dash_dhcp_summary(array $row): string {
+function mikrotik_dash_dhcp_summary(array $row, ?int $lines = null): string {
 	$total = (int) ($row['total'] ?? 0);
 
 	if ($total === 0) {
@@ -763,34 +844,51 @@ function mikrotik_dash_dhcp_summary(array $row): string {
 	$static  = (int) $row['static_leases'];
 	$dynamic = (int) $row['dynamic_leases'];
 
-	return mikrotik_dash_tiles([
+	$html = mikrotik_dash_tiles([
 		mikrotik_dash_tile(number_format_i18n($total, 0), __('Total Addresses', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n($active, 0), __('Active', 'mikrotik'), $active > 0 ? 'up' : ''),
 		mikrotik_dash_tile(number_format_i18n($static, 0), __('Static', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n($dynamic, 0), __('Dynamic', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((int) $row['blocked'], 0), __('Blocked / Disabled', 'mikrotik'), (int) $row['blocked'] > 0 ? 'rec' : ''),
 		mikrotik_dash_tile(number_format_i18n((int) $row['servers'], 0), __('Servers', 'mikrotik')),
-	])
-		. '<div class="mikrotikDashSection">' . __esc('Lease Type', 'mikrotik') . '</div>'
+	]);
+
+	$sections = [
+		'<div class="mikrotikDashSection">' . __esc('Lease Type', 'mikrotik') . '</div>'
 		. mikrotik_dash_stack([
 			['count' => $static,  'class' => 'a', 'label' => __('Static', 'mikrotik')],
 			['count' => $dynamic, 'class' => 'b', 'label' => __('Dynamic', 'mikrotik')],
-		])
-		. '<div class="mikrotikDashSection">' . __esc('Lease Activity', 'mikrotik') . '</div>'
+		]),
+		'<div class="mikrotikDashSection">' . __esc('Lease Activity', 'mikrotik') . '</div>'
 		. mikrotik_dash_stack([
 			['count' => $active,                     'class' => 'up',  'label' => __('Active', 'mikrotik')],
 			['count' => max(0, $total - $active),    'class' => 'dis', 'label' => __('Inactive', 'mikrotik')],
-		]);
+		]),
+	];
+
+	// Each section is a heading and a bar.
+	$budget = mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(6) + 2 * cacti_sizeof($sections));
+	$used   = mikrotik_fleet_tile_lines(6);
+
+	foreach ($sections as $section) {
+		if (mikrotik_fleet_take($budget, $used + 1, 1) > 0) {
+			$html .= $section;
+			$used += 2;
+		}
+	}
+
+	return $html;
 }
 
 /**
  * Render the per-server DHCP lease breakdown.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_dhcp_servers(array $sites): string {
+function mikrotik_fleet_body_dhcp_servers(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$rows = db_fetch_assoc_prepared("SELECT d.host_id, h.description, d.server, COUNT(*) AS total,
@@ -810,6 +908,8 @@ function mikrotik_fleet_body_dhcp_servers(array $sites): string {
 	if (!cacti_sizeof($rows)) {
 		return mikrotik_dash_empty(__('No DHCP leases have been collected for this scope yet.', 'mikrotik'));
 	}
+
+	$rows = array_slice($rows, 0, mikrotik_fleet_take(mikrotik_fleet_budget($lines, 1 + cacti_sizeof($rows)), 1, cacti_sizeof($rows), 1));
 
 	$html = '<table class="mikrotikDashTable"><thead><tr><th></th>'
 		. mikrotik_dash_th(__('Device', 'mikrotik'))
@@ -840,10 +940,11 @@ function mikrotik_fleet_body_dhcp_servers(array $sites): string {
  *
  * @param int[] $sites     The Site scope.
  * @param int   $user_type 1 for PPPoE, 0 for HotSpot.
+ * @param ?int  $lines     The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_users(array $sites, int $user_type): string {
+function mikrotik_fleet_body_users(array $sites, int $user_type, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS sessions, COUNT(DISTINCT u.host_id) AS devices,
@@ -886,6 +987,9 @@ function mikrotik_fleet_body_users(array $sites, int $user_type): string {
 
 	unset($row);
 
+	// Tiles, then the heading, table header and sessions (or the empty line).
+	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(6) + 2 + max(1, cacti_sizeof($rows))), mikrotik_fleet_tile_lines(6) + 2, cacti_sizeof($rows));
+
 	return mikrotik_dash_tiles([
 		mikrotik_dash_tile(number_format_i18n($sessions, 0), $user_type === 1 ? __('Connected Clients', 'mikrotik') : __('Connected Users', 'mikrotik'), 'up'),
 		mikrotik_dash_tile(number_format_i18n((int) $summary['devices'], 0), __('Devices', 'mikrotik')),
@@ -894,18 +998,19 @@ function mikrotik_fleet_body_users(array $sites, int $user_type): string {
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $summary['total_in']), __('Received', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $summary['total_out']), __('Sent', 'mikrotik')),
 	])
-		. '<div class="mikrotikDashSection">' . __esc('Busiest Sessions', 'mikrotik') . '</div>'
-		. mikrotik_fleet_rate_table($rows, __('User', 'mikrotik'), __('No sessions are passing traffic.', 'mikrotik'), [__('Address', 'mikrotik') => 'ip', __('Uptime', 'mikrotik') => 'uptime']);
+		. (cacti_sizeof($rows) && $keep === 0 ? '' : '<div class="mikrotikDashSection">' . __esc('Busiest Sessions', 'mikrotik') . '</div>'
+		. mikrotik_fleet_rate_table(array_slice($rows, 0, $keep), __('User', 'mikrotik'), __('No sessions are passing traffic.', 'mikrotik'), [__('Address', 'mikrotik') => 'ip', __('Uptime', 'mikrotik') => 'uptime']));
 }
 
 /**
  * Render the Simple Queue summary and the busiest queues.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_queues(array $sites): string {
+function mikrotik_fleet_body_queues(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS queues,
@@ -938,6 +1043,9 @@ function mikrotik_fleet_body_queues(array $sites): string {
 		LIMIT 15",
 		$params);
 
+	$rows = is_array($rows) ? $rows : [];
+	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(5) + 2 + max(1, cacti_sizeof($rows))), mikrotik_fleet_tile_lines(5) + 2, cacti_sizeof($rows));
+
 	return mikrotik_dash_tiles([
 		mikrotik_dash_tile(number_format_i18n((int) $summary['queues'], 0), __('Queues', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((int) $summary['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $summary['active'] > 0 ? 'up' : ''),
@@ -945,18 +1053,19 @@ function mikrotik_fleet_body_queues(array $sites): string {
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $summary['rout']), __('Outbound', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((float) $summary['drops'], 0) . '/s', __('Drops', 'mikrotik'), (float) $summary['drops'] > 0 ? 'rec' : ''),
 	])
-		. '<div class="mikrotikDashSection">' . __esc('Busiest Queues', 'mikrotik') . '</div>'
-		. mikrotik_fleet_rate_table(is_array($rows) ? $rows : [], __('Queue', 'mikrotik'), __('No queues are passing traffic.', 'mikrotik'), [__('Target', 'mikrotik') => 'srcAddr']);
+		. (cacti_sizeof($rows) && $keep === 0 ? '' : '<div class="mikrotikDashSection">' . __esc('Busiest Queues', 'mikrotik') . '</div>'
+		. mikrotik_fleet_rate_table(array_slice($rows, 0, $keep), __('Queue', 'mikrotik'), __('No queues are passing traffic.', 'mikrotik'), [__('Target', 'mikrotik') => 'srcAddr']));
 }
 
 /**
  * Render the Queue Tree summary and the busiest trees.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_trees(array $sites): string {
+function mikrotik_fleet_body_trees(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS trees,
@@ -988,25 +1097,33 @@ function mikrotik_fleet_body_trees(array $sites): string {
 		LIMIT 15",
 		$params);
 
+	$rows = is_array($rows) ? $rows : [];
+	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(4) + 2 + max(1, cacti_sizeof($rows))), mikrotik_fleet_tile_lines(4) + 2, cacti_sizeof($rows));
+
 	$html = mikrotik_dash_tiles([
 		mikrotik_dash_tile(number_format_i18n((int) $summary['trees'], 0), __('Queue Trees', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((int) $summary['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $summary['active'] > 0 ? 'up' : ''),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $summary['rate']), __('Throughput', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $summary['total']), __('Total Bytes', 'mikrotik')),
-	]) . '<div class="mikrotikDashSection">' . __esc('Busiest Queue Trees', 'mikrotik') . '</div>';
+	]);
 
 	if (!cacti_sizeof($rows)) {
-		return $html . mikrotik_dash_empty(__('No Queue Trees are passing traffic.', 'mikrotik'));
+		return $html . '<div class="mikrotikDashSection">' . __esc('Busiest Queue Trees', 'mikrotik') . '</div>' . mikrotik_dash_empty(__('No Queue Trees are passing traffic.', 'mikrotik'));
 	}
 
-	$html .= '<table class="mikrotikDashTable"><thead><tr><th></th>'
+	if ($keep === 0) {
+		return $html;
+	}
+
+	$html .= '<div class="mikrotikDashSection">' . __esc('Busiest Queue Trees', 'mikrotik') . '</div>'
+		. '<table class="mikrotikDashTable"><thead><tr><th></th>'
 		. mikrotik_dash_th(__('Device', 'mikrotik'))
 		. mikrotik_dash_th(__('Queue Tree', 'mikrotik'))
 		. mikrotik_dash_th(__('Flow', 'mikrotik'))
 		. mikrotik_dash_th(__('Rate', 'mikrotik'), true, 'right')
 		. '</tr></thead><tbody>';
 
-	foreach ($rows as $row) {
+	foreach (array_slice($rows, 0, $keep) as $row) {
 		$html .= '<tr><td>' . mikrotik_dash_glyph((int) $row['host_id']) . '</td>'
 			. '<td>' . html_escape((string) $row['description']) . '</td>'
 			. '<td>' . html_escape((string) $row['name']) . '</td>'
@@ -1072,6 +1189,12 @@ function mikrotik_fleet_body_wireless(array $sites): string {
 		return $html;
 	}
 
+	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(5) + 2 + cacti_sizeof($aps)), mikrotik_fleet_tile_lines(5) + 2, cacti_sizeof($aps));
+
+	if ($keep === 0) {
+		return $html;
+	}
+
 	$html .= '<div class="mikrotikDashSection">' . __esc('Access Points', 'mikrotik') . '</div>'
 		. '<table class="mikrotikDashTable"><thead><tr><th></th>'
 		. mikrotik_dash_th(__('Device', 'mikrotik'))
@@ -1082,7 +1205,7 @@ function mikrotik_fleet_body_wireless(array $sites): string {
 		. mikrotik_dash_th(__('CCQ', 'mikrotik'), true, 'right')
 		. '</tr></thead><tbody>';
 
-	foreach ($aps as $ap) {
+	foreach (array_slice($aps, 0, $keep) as $ap) {
 		$html .= '<tr><td>' . mikrotik_dash_glyph((int) $ap['host_id']) . '</td>'
 			. '<td>' . html_escape((string) $ap['description']) . '</td>'
 			. '<td>' . html_escape((string) $ap['apSSID']) . '</td>'
@@ -1128,13 +1251,17 @@ function mikrotik_fleet_sensor_ranges(array $sensors): array {
  *
  * @param int[]  $sites    The Site scope.
  * @param string $category 'temperature', 'power' or 'fan'.
+ * @param ?int   $lines    The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_health(array $sites, string $category): string {
+function mikrotik_fleet_body_health(array $sites, string $category, ?int $lines = null): string {
 	$sensors = mikrotik_fleet_sensors($sites);
 	$list    = mikrotik_dash_sensors_in($sensors, $category);
-	$html    = '';
+	$tiles   = [];
+	$notes   = [];
+	$bullets = [];
+	$hottest = [];
 
 	if ($category === 'power') {
 		$states = mikrotik_dash_sensors_in($sensors, 'state');
@@ -1155,8 +1282,6 @@ function mikrotik_fleet_body_health(array $sites, string $category): string {
 			}
 		}
 
-		$tiles = [];
-
 		if (cacti_sizeof($states)) {
 			$tiles[] = mikrotik_dash_tile(number_format_i18n(cacti_sizeof($states) - cacti_sizeof($failed), 0), __('PSUs OK', 'mikrotik'), 'up');
 			$tiles[] = mikrotik_dash_tile(number_format_i18n(cacti_sizeof($failed), 0), __('PSUs Failed', 'mikrotik'), cacti_sizeof($failed) ? 'down' : '');
@@ -1166,10 +1291,8 @@ function mikrotik_fleet_body_health(array $sites, string $category): string {
 			$tiles[] = mikrotik_dash_tile(mikrotik_dash_value($watts, ' W'), __('Total Power', 'mikrotik'));
 		}
 
-		$html .= cacti_sizeof($tiles) ? mikrotik_dash_tiles($tiles) : '';
-
 		foreach ($failed as $state) {
-			$html .= '<p class="mikrotikDashNote">' . mikrotik_dash_glyph($state['host_id']) . ' '
+			$notes[] = '<p class="mikrotikDashNote">' . mikrotik_dash_glyph($state['host_id']) . ' '
 				. html_escape(__('%s: %s has failed', $state['description'], $state['label'], 'mikrotik')) . '</p>';
 		}
 	} elseif ($category === 'fan') {
@@ -1181,10 +1304,8 @@ function mikrotik_fleet_body_health(array $sites, string $category): string {
 			}
 		}
 
-		$html .= mikrotik_dash_tiles([
-			mikrotik_dash_tile(number_format_i18n(cacti_sizeof($list), 0), __('Fans Reporting', 'mikrotik')),
-			mikrotik_dash_tile(number_format_i18n($stopped, 0), __('Stopped', 'mikrotik'), $stopped > 0 ? 'rec' : ''),
-		]);
+		$tiles[] = mikrotik_dash_tile(number_format_i18n(cacti_sizeof($list), 0), __('Fans Reporting', 'mikrotik'));
+		$tiles[] = mikrotik_dash_tile(number_format_i18n($stopped, 0), __('Stopped', 'mikrotik'), $stopped > 0 ? 'rec' : '');
 	}
 
 	$is_temp = $category === 'temperature';
@@ -1194,30 +1315,45 @@ function mikrotik_fleet_body_health(array $sites, string $category): string {
 		$scale = $is_temp ? max(100.0, (float) $range['max'] * 1.1) : max(1.0, (float) $range['max'] * 1.25);
 		$sev   = $is_temp ? mikrotik_dash_temp_severity($range['max']) : '';
 
-		$html .= mikrotik_dash_bullet($label . ' (' . number_format_i18n($range['count'], 0) . ')', null, $range['min'], $range['avg'], $range['max'], $scale, $unit, $sev);
+		$bullets[] = mikrotik_dash_bullet($label . ' (' . number_format_i18n($range['count'], 0) . ')', null, $range['min'], $range['avg'], $range['max'], $scale, $unit, $sev);
 	}
 
-	if ($category === 'temperature' && cacti_sizeof($list)) {
+	if ($is_temp) {
 		usort($list, function ($a, $b) {
 			return $b['value'] <=> $a['value'];
 		});
 
-		$html .= '<div class="mikrotikDashSection">' . __esc('Hottest Sensors', 'mikrotik') . '</div>'
-			. '<table class="mikrotikDashTable"><thead><tr><th></th>'
-			. mikrotik_dash_th(__('Device', 'mikrotik'))
-			. mikrotik_dash_th(__('Sensor', 'mikrotik'))
-			. mikrotik_dash_th(__('Temperature', 'mikrotik'), true, 'right')
-			. '</tr></thead><tbody>';
-
 		foreach (array_slice($list, 0, 10) as $sensor) {
-			$html .= '<tr><td>' . mikrotik_dash_glyph($sensor['host_id']) . '</td>'
+			$hottest[] = '<tr><td>' . mikrotik_dash_glyph($sensor['host_id']) . '</td>'
 				. '<td>' . html_escape($sensor['description']) . '</td>'
 				. '<td>' . html_escape($sensor['label']) . '</td>'
 				. mikrotik_dash_num_td(mikrotik_dash_value($sensor['value'], '°C'), $sensor['value'])
 				. '</tr>';
 		}
+	}
 
-		$html .= '</tbody></table>';
+	// Tiles, failure notes and bullets take a row each; the table adds its heading and header.
+	$used   = mikrotik_fleet_tile_lines(cacti_sizeof($tiles));
+	$budget = mikrotik_fleet_budget($lines, $used + cacti_sizeof($notes) + cacti_sizeof($bullets) + (cacti_sizeof($hottest) ? 2 + cacti_sizeof($hottest) : 0));
+	$html   = cacti_sizeof($tiles) ? mikrotik_dash_tiles($tiles) : '';
+
+	foreach ([$notes, $bullets] as $rows) {
+		$keep  = mikrotik_fleet_take($budget, $used, cacti_sizeof($rows));
+		$html .= implode('', array_slice($rows, 0, $keep));
+		$used += $keep;
+	}
+
+	$keep = mikrotik_fleet_take($budget, $used + 2, cacti_sizeof($hottest));
+
+	if ($keep > 0) {
+		$html .= '<div class="mikrotikDashSection">' . __esc('Hottest Sensors', 'mikrotik') . '</div>'
+			. '<table class="mikrotikDashTable"><thead><tr><th></th>'
+			. mikrotik_dash_th(__('Device', 'mikrotik'))
+			. mikrotik_dash_th(__('Sensor', 'mikrotik'))
+			. mikrotik_dash_th(__('Temperature', 'mikrotik'), true, 'right')
+			. '</tr></thead><tbody>'
+			. implode('', array_slice($hottest, 0, $keep))
+			. '</tbody></table>';
 	}
 
 	return $html !== '' ? $html : mikrotik_dash_empty(__('No health readings are available for this scope.', 'mikrotik'));
@@ -1227,10 +1363,11 @@ function mikrotik_fleet_body_health(array $sites, string $category): string {
  * Render the RouterOS version distribution and pending upgrades.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_firmware(array $sites): string {
+function mikrotik_fleet_body_firmware(array $sites, ?int $lines = null): string {
 	$devices = mikrotik_fleet_devices($sites);
 
 	if (!cacti_sizeof($devices)) {
@@ -1273,7 +1410,9 @@ function mikrotik_fleet_body_firmware(array $sites): string {
 		. mikrotik_dash_th(__('Devices', 'mikrotik'), true, 'right')
 		. '</tr></thead><tbody>';
 
-	foreach ($versions as $version => $count) {
+	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(4) + 1 + cacti_sizeof($versions)), mikrotik_fleet_tile_lines(4) + 1, cacti_sizeof($versions), 1);
+
+	foreach (array_slice($versions, 0, $keep, true) as $version => $count) {
 		$html .= '<tr><td>' . html_escape((string) $version) . '</td>'
 			. mikrotik_dash_num_td(number_format_i18n($count, 0), $count, mikrotik_dash_meter($count / cacti_sizeof($devices) * 100))
 			. '</tr>';
@@ -1333,10 +1472,11 @@ function mikrotik_dash_collector_status(): array {
  * processes and each collector's schedule.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_polling(array $sites): string {
+function mikrotik_fleet_body_polling(array $sites, ?int $lines = null): string {
 	$stats   = mikrotik_dash_parse_stats((string) read_config_option('stats_mikrotik'));
 	$running = (int) db_fetch_cell('SELECT COUNT(*) FROM plugin_mikrotik_processes');
 	$enabled = read_config_option('mikrotik_enabled')     === 'on';
@@ -1355,14 +1495,38 @@ function mikrotik_fleet_body_polling(array $sites): string {
 		mikrotik_dash_tile(mikrotik_dash_value($ping['max'], ' ms'), __('Slowest Response', 'mikrotik')),
 	]);
 
-	$html .= '<table class="mikrotikDashTable"><thead><tr>'
+	$collectors = mikrotik_dash_collector_status();
+	$checked    = (int) read_config_option('mikrotik_latestversioncheck');
+	$budget     = mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(8) + 1 + cacti_sizeof($collectors) + ($checked > 0 ? 1 : 0));
+	$keep       = mikrotik_fleet_take($budget, mikrotik_fleet_tile_lines(8) + 1, cacti_sizeof($collectors));
+
+	if ($keep > 0 || $budget === null) {
+		$html .= mikrotik_fleet_collector_table(array_slice($collectors, 0, $keep, true));
+	}
+
+	if ($checked > 0 && mikrotik_fleet_take($budget, mikrotik_fleet_tile_lines(8) + 1 + $keep, 1) > 0) {
+		$html .= '<p class="mikrotikDashNote">' . html_escape(__('Latest RouterOS version last checked %s ago.', mikrotik_dash_duration(time() - $checked), 'mikrotik')) . '</p>';
+	}
+
+	return $html;
+}
+
+/**
+ * Render the collector schedule table of the Polling Status card.
+ *
+ * @param array $collectors The collectors from mikrotik_dash_collector_status().
+ *
+ * @return string
+ */
+function mikrotik_fleet_collector_table(array $collectors): string {
+	$html = '<table class="mikrotikDashTable"><thead><tr>'
 		. mikrotik_dash_th(__('Collector', 'mikrotik'))
 		. mikrotik_dash_th(__('Frequency', 'mikrotik'), true, 'right')
 		. mikrotik_dash_th(__('Last Run', 'mikrotik'), true, 'right')
 		. mikrotik_dash_th(__('State', 'mikrotik'), false, 'center')
 		. '</tr></thead><tbody>';
 
-	foreach (mikrotik_dash_collector_status() as $collector) {
+	foreach ($collectors as $collector) {
 		$ago = $collector['lastrun'] > 0 ? __('%s ago', mikrotik_dash_duration(time() - $collector['lastrun']), 'mikrotik') : __('N/A', 'mikrotik');
 
 		$html .= '<tr><td>' . html_escape($collector['label']) . '</td>'
@@ -1372,15 +1536,7 @@ function mikrotik_fleet_body_polling(array $sites): string {
 			. '</tr>';
 	}
 
-	$html .= '</tbody></table>';
-
-	$checked = (int) read_config_option('mikrotik_latestversioncheck');
-
-	if ($checked > 0) {
-		$html .= '<p class="mikrotikDashNote">' . html_escape(__('Latest RouterOS version last checked %s ago.', mikrotik_dash_duration(time() - $checked), 'mikrotik')) . '</p>';
-	}
-
-	return $html;
+	return $html . '</tbody></table>';
 }
 
 /**
@@ -1388,15 +1544,18 @@ function mikrotik_fleet_body_polling(array $sites): string {
  * meters, throughput and client counts, with the Device Dashboard drilldown.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_devices(array $sites): string {
+function mikrotik_fleet_body_devices(array $sites, ?int $lines = null): string {
 	$devices = mikrotik_fleet_devices($sites);
 
 	if (!cacti_sizeof($devices)) {
 		return mikrotik_dash_empty(__('No MikroTik devices have been discovered for this scope yet.', 'mikrotik'));
 	}
+
+	$devices = array_slice($devices, 0, mikrotik_fleet_take(mikrotik_fleet_budget($lines, 1 + cacti_sizeof($devices)), 1, cacti_sizeof($devices), 1));
 
 	$html = '<table class="mikrotikDashTable"><thead><tr><th></th>'
 		. mikrotik_dash_th(__('Device', 'mikrotik'))
@@ -1439,14 +1598,17 @@ function mikrotik_fleet_body_devices(array $sites): string {
 }
 
 /**
- * Render the inner body of a Fleet Dashboard card.
+ * Render the inner body of a Fleet Dashboard card. With a row limit (an
+ * Intropage panel) the body fits that many rows and counts what it left out
+ * in mikrotik_fleet_cut(); the Fleet Dashboard passes none.
  *
  * @param string $key   The card identifier.
  * @param int[]  $sites The Site scope.
+ * @param ?int   $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_card_body(string $key, array $sites): string {
+function mikrotik_fleet_card_body(string $key, array $sites, ?int $lines = null): string {
 	switch ($key) {
 		case 'overview':
 			return mikrotik_fleet_body_overview($sites);
@@ -1459,33 +1621,33 @@ function mikrotik_fleet_card_body(string $key, array $sites): string {
 		case 'traffic':
 			return mikrotik_fleet_body_traffic($sites);
 		case 'top_interfaces':
-			return mikrotik_fleet_body_top_interfaces($sites);
+			return mikrotik_fleet_body_top_interfaces($sites, $lines);
 		case 'dhcp':
-			return mikrotik_fleet_body_dhcp($sites);
+			return mikrotik_fleet_body_dhcp($sites, $lines);
 		case 'dhcp_servers':
-			return mikrotik_fleet_body_dhcp_servers($sites);
+			return mikrotik_fleet_body_dhcp_servers($sites, $lines);
 		case 'pppoe':
-			return mikrotik_fleet_body_users($sites, 1);
+			return mikrotik_fleet_body_users($sites, 1, $lines);
 		case 'hotspot':
-			return mikrotik_fleet_body_users($sites, 0);
+			return mikrotik_fleet_body_users($sites, 0, $lines);
 		case 'queues':
-			return mikrotik_fleet_body_queues($sites);
+			return mikrotik_fleet_body_queues($sites, $lines);
 		case 'trees':
-			return mikrotik_fleet_body_trees($sites);
+			return mikrotik_fleet_body_trees($sites, $lines);
 		case 'wireless':
-			return mikrotik_fleet_body_wireless($sites);
+			return mikrotik_fleet_body_wireless($sites, $lines);
 		case 'health_temp':
-			return mikrotik_fleet_body_health($sites, 'temperature');
+			return mikrotik_fleet_body_health($sites, 'temperature', $lines);
 		case 'health_power':
-			return mikrotik_fleet_body_health($sites, 'power');
+			return mikrotik_fleet_body_health($sites, 'power', $lines);
 		case 'health_fans':
-			return mikrotik_fleet_body_health($sites, 'fan');
+			return mikrotik_fleet_body_health($sites, 'fan', $lines);
 		case 'firmware':
-			return mikrotik_fleet_body_firmware($sites);
+			return mikrotik_fleet_body_firmware($sites, $lines);
 		case 'polling':
-			return mikrotik_fleet_body_polling($sites);
+			return mikrotik_fleet_body_polling($sites, $lines);
 		case 'devices':
-			return mikrotik_fleet_body_devices($sites);
+			return mikrotik_fleet_body_devices($sites, $lines);
 	}
 
 	return '';
