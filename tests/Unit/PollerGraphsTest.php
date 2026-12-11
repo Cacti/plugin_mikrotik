@@ -145,3 +145,50 @@ describe('mikrotik_dq_graphs() Test Data Source gate', function () {
 		expect($out)->toContain('Skipping Data Query Graph');
 	});
 });
+
+it('treats a fan reporting 0 RPM as a reported health metric', function () {
+	expect(mikrotik_health_value_reported('HlFanSpeed1', '0'))->toBeTrue()
+		->and(mikrotik_health_value_reported('HlFanSpeed2', '2400'))->toBeTrue()
+		->and(mikrotik_health_value_reported('HlFanSpeed1', null))->toBeFalse()
+		->and(mikrotik_health_value_reported('HlFanSpeed1', ''))->toBeFalse()
+		->and(mikrotik_health_value_reported('HlFanSpeed1', 'NULL'))->toBeFalse()
+		->and(mikrotik_health_value_reported('HlFanSpeed1', 'no fan'))->toBeFalse()
+		->and(mikrotik_health_value_reported('HlBoardTemperature', '0'))->toBeFalse()
+		->and(mikrotik_health_value_reported('HlBoardTemperature', '41'))->toBeTrue();
+});
+
+it('creates the fan graph for a stopped fan but skips unreported health metrics', function () {
+	$saved = [$GLOBALS['device_hashes'] ?? null, $GLOBALS['device_query_hashes'] ?? null, $GLOBALS['device_health_hashes'] ?? null];
+
+	$GLOBALS['device_hashes']        = [];
+	$GLOBALS['device_query_hashes']  = [];
+	$GLOBALS['device_health_hashes'] = [
+		'HlFanSpeed1'        => 'fan1-hash',
+		'HlFanSpeed2'        => 'fan2-hash',
+		'HlBoardTemperature' => 'board-hash',
+	];
+
+	$looked_up = [];
+
+	mikrotik_test_mock_db('db_fetch_assoc', 'FROM plugin_mikrotik_system', [
+		['host_id' => 9, 'description' => 'router', 'hostname' => '192.0.2.1'],
+	]);
+	mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_system_health', [
+		'HlFanSpeed1' => '0', 'HlFanSpeed2' => null, 'HlBoardTemperature' => null,
+	]);
+	mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM graph_templates WHERE hash', function ($sql, $params) use (&$looked_up) {
+		$looked_up[] = $params[0];
+
+		return '';
+	});
+
+	try {
+		ob_start();
+		add_host_based_graphs();
+		ob_end_clean();
+	} finally {
+		[$GLOBALS['device_hashes'], $GLOBALS['device_query_hashes'], $GLOBALS['device_health_hashes']] = $saved;
+	}
+
+	expect($looked_up)->toBe(['fan1-hash']);
+});
