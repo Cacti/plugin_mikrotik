@@ -82,6 +82,21 @@ function mikrotik_intropage_test_stub_api(): void {
 	}
 }
 
+/**
+ * Mock every requested Site as an existing Site.
+ *
+ * @return void
+ */
+function mikrotik_intropage_test_known_sites(): void {
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+		return strpos($sql, 'FROM sites') !== false && strpos($sql, 'WHERE id IN') !== false;
+	}, function ($sql, $params) {
+		return array_map(function ($id) {
+			return ['id' => $id];
+		}, $params);
+	});
+}
+
 beforeAll(function () {
 	require_once dirname(__DIR__, 2) . '/setup.php';
 	require_once dirname(__DIR__, 2) . '/includes/intropage.php';
@@ -316,6 +331,25 @@ describe('Intropage sync', function () {
 			->and($GLOBALS['__test_intropage']['unregistered'])->toBe(['mikrotik_fleet_retired']);
 	});
 
+	it('repairs a registration whose panel ids differ even when the count matches', function () {
+		mikrotik_intropage_test_stub_api();
+
+		$panels   = mikrotik_intropage_panels();
+		$existing = array_map(function ($panel) {
+			return ['panel_id' => $panel['panel_id']];
+		}, $panels);
+
+		$existing[0] = ['panel_id' => 'mikrotik_fleet_retired'];
+
+		$GLOBALS['__test_config_options']['mikrotik_intropage_sync'] = mikrotik_intropage_hash($panels);
+		$GLOBALS['__test_intropage']['existing']                     = $existing;
+
+		mikrotik_intropage_sync();
+
+		expect(cacti_sizeof($GLOBALS['__test_intropage']['registered']))->toBe(cacti_sizeof($panels))
+			->and($GLOBALS['__test_intropage']['unregistered'])->toBe(['mikrotik_fleet_retired']);
+	});
+
 	it('logs a rejected panel', function () {
 		mikrotik_intropage_test_stub_api();
 
@@ -368,6 +402,7 @@ describe('Intropage panel rendering', function () {
 			['host_id' => 2, 'description' => 'r2', 'status' => 1, 'disabled' => '', 'site_id' => 12, 'availability' => 50, 'cur_time' => 1, 'cpuPercent' => 0, 'memUsed' => 0, 'diskUsed' => 0, 'licVersion' => '7.16'],
 		]);
 
+		mikrotik_intropage_test_known_sites();
 		mikrotik_intropage_update(['id' => 42, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [12, 11]]], 0);
 
 		$saved = $GLOBALS['__test_panel_results'][0];
@@ -388,9 +423,22 @@ describe('Intropage panel rendering', function () {
 			['host_id' => 1, 'description' => 'r1', 'status' => 3, 'disabled' => '', 'site_id' => 15, 'availability' => 100, 'cur_time' => 1, 'cpuPercent' => 5, 'memUsed' => 5, 'diskUsed' => 5, 'licVersion' => '7.16'],
 		]);
 
+		mikrotik_intropage_test_known_sites();
 		mikrotik_intropage_update(['id' => 7, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => '16,15']], 0);
 
 		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('green');
+	});
+
+	it('falls back to all Sites when only deleted Sites remain in the panel filter', function () {
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'WHERE 1=1') !== false && $params === [];
+		}, [
+			['host_id' => 1, 'description' => 'r1', 'status' => 1, 'disabled' => '', 'site_id' => 0, 'availability' => 0, 'cur_time' => 1, 'cpuPercent' => 0, 'memUsed' => 0, 'diskUsed' => 0, 'licVersion' => '7.16'],
+		]);
+
+		mikrotik_intropage_update(['id' => 8, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [998, 999]]], 0);
+
+		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('red');
 	});
 
 	it('shows a not in use notice for an optional card without data', function () {

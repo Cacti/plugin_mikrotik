@@ -92,8 +92,9 @@ function mikrotik_intropage_hash(array $panels): string {
 
 /**
  * Register the panels with Intropage when their definitions changed since the
- * last sync, a registration is missing or $force is set, and withdraw panels
- * this plugin registered that are no longer defined.
+ * last sync, the registered panel ids differ from the defined ones or $force
+ * is set, and withdraw panels this plugin registered that are no longer
+ * defined.
  *
  * @param bool $force Re-register even when nothing changed.
  *
@@ -107,8 +108,13 @@ function mikrotik_intropage_sync(bool $force = false): void {
 	$panels     = mikrotik_intropage_panels();
 	$hash       = mikrotik_intropage_hash($panels);
 	$registered = intropage_get_panel_registrations('mikrotik');
+	$defined    = array_column($panels, 'panel_id');
+	$present    = array_column($registered, 'panel_id');
 
-	if (!$force && read_config_option('mikrotik_intropage_sync', true) === $hash && cacti_sizeof($registered) === cacti_sizeof($panels)) {
+	sort($defined);
+	sort($present);
+
+	if (!$force && read_config_option('mikrotik_intropage_sync', true) === $hash && $present === $defined) {
 		return;
 	}
 
@@ -123,8 +129,6 @@ function mikrotik_intropage_sync(bool $force = false): void {
 			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel['panel_id'] . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
 		}
 	}
-
-	$defined = array_column($panels, 'panel_id');
 
 	foreach ($registered as $row) {
 		if (!in_array($row['panel_id'], $defined, true)) {
@@ -332,7 +336,8 @@ function mikrotik_intropage_render(string $key, array $sites, int $lines = 5): a
 
 /**
  * Intropage update function for every MikroTik panel. The Site scope comes
- * from the panel's 'site' variable (all Sites when absent) and the row limit
+ * from the panel's 'site' variable, normalized like the Fleet Dashboard's
+ * (all Sites when absent or when only deleted Sites remain), and the row limit
  * from the panel's height.
  *
  * @param array $panel   The Intropage panel (panel_id, id, vars, ...).
@@ -341,7 +346,8 @@ function mikrotik_intropage_render(string $key, array $sites, int $lines = 5): a
  * @return void
  */
 function mikrotik_intropage_update(array $panel, int $user_id): void {
-	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'), mikrotik_intropage_lines($panel, $user_id));
+	$sites  = mikrotik_fleet_known_sites(mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
+	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), $sites, mikrotik_intropage_lines($panel, $user_id));
 
 	$panel['data']  = $result['data'];
 	$panel['alarm'] = $result['alarm'];
