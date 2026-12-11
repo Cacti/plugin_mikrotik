@@ -287,6 +287,11 @@ if (!function_exists('cacti_sizeof')) {
 
 if (!function_exists('is_realm_allowed')) {
 	function is_realm_allowed($realm, $check_user = false) {
+		// A user checked by id is limited to the realms a test grants it.
+		if ($check_user !== false && isset($GLOBALS['__test_user_realms'])) {
+			return in_array((int) $realm, $GLOBALS['__test_user_realms'][(int) $check_user] ?? array(), true);
+		}
+
 		return true;
 	}
 }
