@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 12:08-0500\n"
+"POT-Creation-Date: 2026-12-11 12:25-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -137,15 +137,11 @@ msgid "5 Minutes"
 msgstr ""
 
 #: includes/dashboard_common.php
+msgid "Selected"
+msgstr ""
+
+#: includes/dashboard_common.php
 msgid "# Selected"
-msgstr ""
-
-#: includes/dashboard_common.php
-msgid "Check All"
-msgstr ""
-
-#: includes/dashboard_common.php
-msgid "Uncheck All"
 msgstr ""
 
 #: includes/dashboard_common.php
@@ -746,6 +742,10 @@ msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by cl
 msgstr ""
 
 #: includes/dashboard_fleet.php
+msgid "All Sites"
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "No Site"
 msgstr ""
 
@@ -1085,10 +1085,6 @@ msgstr ""
 
 #: includes/dashboard_fleet.php
 msgid "PPPoE"
-msgstr ""
-
-#: includes/dashboard_fleet.php
-msgid "All Sites"
 msgstr ""
 
 #: includes/intropage.php

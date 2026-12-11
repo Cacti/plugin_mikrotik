@@ -25,8 +25,12 @@ Graphs for multiple MikroTik features including, but not limited to:
   layout and auto-refresh interval are remembered per user. Cards for optional
   collectors (DHCP, PPPoE, HotSpot, Simple Queues, Queue Trees, Wireless) and
   for each health category (temperature, power supplies, fans) appear only
-  when that data has been collected. The Site filter selects any combination of
-  Sites and "No Site"; selecting none shows all Sites
+  when that data has been collected. The Site filter lists "All Sites" first,
+  then "No Site" and the Sites holding MikroTik devices, and selects any
+  combination of them: choosing All Sites clears the other choices, choosing
+  any other entry clears All Sites, and clearing everything selects All Sites.
+  It uses Cacti's own "N Selected" multi-select where Cacti ships select2, and
+  jQuery UI MultiSelect on older Cacti releases
 
 * Every Fleet Dashboard card as an Intropage panel (see Intropage integration)
 

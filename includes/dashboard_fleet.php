@@ -166,16 +166,16 @@ function mikrotik_fleet_scope(array $sites): array {
 }
 
 /**
- * The Site filter options: "No Site", each Site holding MikroTik devices and
- * any selected Site, so a selection can always be cleared. Selecting none
- * means all Sites.
+ * The Site filter options: "All Sites" (-1), "No Site" (0), each Site holding
+ * MikroTik devices and any selected Site, so a selection can always be
+ * cleared.
  *
  * @param int[] $selected The selected site ids.
  *
  * @return array<int, string>
  */
 function mikrotik_fleet_site_options(array $selected = []): array {
-	$options = [0 => __('No Site', 'mikrotik')];
+	$options = [-1 => __('All Sites', 'mikrotik'), 0 => __('No Site', 'mikrotik')];
 
 	$rows = db_fetch_assoc('SELECT DISTINCT s.id, s.name
 		FROM plugin_mikrotik_system AS ms
@@ -1798,9 +1798,9 @@ function mikrotik_fleet_dashboard(): void {
 			'label'    => __('Site', 'mikrotik'),
 			'url'      => 'mikrotik.php?action=fleet&site=',
 			'options'  => mikrotik_fleet_site_options($sites),
-			'selected' => $sites,
+			'selected' => cacti_sizeof($sites) ? $sites : [-1],
 			'multiple' => true,
-			'none'     => __('All Sites', 'mikrotik'),
+			'all'      => __('All Sites', 'mikrotik'),
 		],
 	], false, $absent, $meta, $refresh);
 

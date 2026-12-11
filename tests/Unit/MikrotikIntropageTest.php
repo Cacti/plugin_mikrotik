@@ -126,25 +126,64 @@ describe('Fleet Dashboard Site scope', function () {
 			->and(mikrotik_fleet_known_sites([0]))->toBe([0]);
 	});
 
-	it('offers No Site, the Sites holding devices and any selected Site', function () {
+	it('offers All Sites first, then No Site, the Sites holding devices and any selected Site', function () {
 		mikrotik_test_mock_db('db_fetch_assoc', 'FROM plugin_mikrotik_system', [['id' => '2', 'name' => 'Branch']]);
 		mikrotik_test_mock_db('db_fetch_assoc_prepared', 'FROM sites', [['id' => '9', 'name' => 'Empty']]);
 
-		expect(mikrotik_fleet_site_options([2, 9]))->toBe([0 => 'No Site', 2 => 'Branch', 9 => 'Empty']);
+		expect(mikrotik_fleet_site_options([2, 9]))->toBe([-1 => 'All Sites', 0 => 'No Site', 2 => 'Branch', 9 => 'Empty']);
 	});
 
-	it('renders the Site filter as a multiple select with the selection kept', function () {
+	/**
+	 * Render the Site filter toolbar for a selection.
+	 *
+	 * @param array $selected The selected values.
+	 *
+	 * @return string
+	 */
+	function mikrotik_intropage_test_site_toolbar(array $selected): string {
 		ob_start();
 		mikrotik_dash_toolbar([
-			['id' => 'site', 'label' => 'Site', 'url' => 'mikrotik.php?action=fleet&site=', 'options' => [0 => 'No Site', 2 => 'Branch', 9 => 'Lab'], 'selected' => [0, 9], 'multiple' => true, 'none' => 'All Sites'],
+			['id' => 'site', 'label' => 'Site', 'url' => 'mikrotik.php?action=fleet&site=', 'options' => [-1 => 'All Sites', 0 => 'No Site', 2 => 'Branch', 9 => 'Lab'], 'selected' => $selected, 'multiple' => true, 'all' => 'All Sites'],
 		], false, [], [], 0);
-		$html = (string) ob_get_clean();
 
-		expect($html)->toContain('<select id="site" class="mikrotikSiteFilter" multiple')
-			->and($html)->toContain('data-none-text="All Sites"')
-			->and($html)->toContain('<option value="0" selected>No Site</option>')
-			->and($html)->toContain('<option value="2">Branch</option>')
-			->and($html)->toContain('<option value="9" selected>Lab</option>');
+		return (string) ob_get_clean();
+	}
+
+	it('renders the Site filter as Cacti core\'s select2 count control with All Sites first', function () {
+		$html = mikrotik_intropage_test_site_toolbar([0, 9]);
+
+		expect($html)->toContain('<select id="site" class="mikrotikSiteFilter select2-multi-count" multiple')
+			->and($html)->toContain('data-select-all-value="-1" data-select-all-text="All Sites"')
+			->and($html)->toMatch('#<option value="-1">All Sites</option><option value="0" selected>No Site</option><option value="2">Branch</option><option value="9" selected>Lab</option>#');
+	});
+
+	it('selects All Sites for the all Sites scope', function () {
+		expect(mikrotik_intropage_test_site_toolbar([-1]))->toContain('<option value="-1" selected>All Sites</option><option value="0">No Site</option>');
+	});
+
+	it('falls back to jQuery UI MultiSelect on a Cacti without select2', function () {
+		$base = $GLOBALS['config']['base_path'];
+
+		$GLOBALS['config']['base_path'] = __DIR__;
+
+		$html = mikrotik_intropage_test_site_toolbar([-1]);
+
+		$GLOBALS['config']['base_path'] = $base;
+
+		expect($html)->toContain('<select id="site" class="mikrotikSiteFilter multiselect" multiple')
+			->and($html)->not->toContain('select2-multi-count');
+	});
+
+	it('applies the All Sites rules in the filter script', function () {
+		$node = trim((string) shell_exec('command -v node 2>/dev/null'));
+
+		if ($node === '') {
+			$this->markTestSkipped('Node.js is not installed');
+		}
+
+		exec(escapeshellarg($node) . ' ' . escapeshellarg(dirname(__DIR__) . '/js/site_filter.cjs') . ' 2>&1', $output, $status);
+
+		expect($status)->toBe(0, implode("\n", $output));
 	});
 });
 

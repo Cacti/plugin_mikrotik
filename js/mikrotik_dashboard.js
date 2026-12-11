@@ -242,10 +242,11 @@ function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
 	window.mikrotikDashTimerGuard = observer;
 }
 
-/* The value of a multi-select Site filter: the selected site ids in ascending
- * order joined by ',', or -1 (all Sites) when none is selected. */
-function mikrotikDashSiteValue(filter) {
-	var values = ($(filter).val() || []).map(function(value) {
+/* The value of a Site filter selection (its option values): the selected site
+ * ids in ascending order joined by ',', or -1 (all Sites) when All Sites (-1)
+ * is selected or nothing is. */
+function mikrotikDashSiteValue(selected) {
+	var values = (selected || []).map(function(value) {
 		return Number.parseInt(value, 10);
 	}).filter(function(value) {
 		return !Number.isNaN(value);
@@ -253,42 +254,102 @@ function mikrotikDashSiteValue(filter) {
 		return a - b;
 	});
 
-	return values.length ? values.join(',') : '-1';
+	return values.length && values.indexOf(-1) === -1 ? values.join(',') : '-1';
 }
 
-/* Wire the multi-select Site filter (select#site.mikrotikSiteFilter): enhance it
- * with jQuery UI MultiSelect when Cacti ships it (else it stays a native
- * multiple select) and, once the selection is closed or changed, reload the
- * dashboard for the selected Sites. */
+/* Apply the Site filter's All Sites rule to its selected values after the
+ * user checked or unchecked one: All Sites (-1) clears every other Site, any
+ * other Site clears All Sites, and an empty selection becomes All Sites.
+ * Returns the values to select. */
+function mikrotikDashSiteExclusive(selected, value, checked) {
+	var all    = String(value) === '-1';
+	var values = (selected || []).map(String).filter(function(option) {
+		return !checked || (all ? option === '-1' : option !== '-1');
+	});
+
+	return values.length ? values : ['-1'];
+}
+
+/* Redraw an open select2 dropdown's checkboxes to match the selection. */
+function mikrotikDashSiteRedraw(instance) {
+	if (instance && instance.results && instance.results.setClasses) {
+		instance.results.setClasses();
+	}
+}
+
+/* Wire the multi-select Site filter (select#site.mikrotikSiteFilter). Where
+ * Cacti ships select2 the filter carries Cacti core's select2-multi-count class
+ * and core's applySkin() turns it into its "N Selected" control; the All Sites
+ * rule is applied through select2's own events so the open dropdown redraws.
+ * Older Cacti releases get jQuery UI MultiSelect without its header. Either
+ * way the dashboard reloads once, when the closed selection differs from the
+ * current scope. */
 function mikrotikDashSiteFilter(cfg) {
 	$('select.mikrotikSiteFilter').each(function() {
 		var filter = $(this);
 
 		function apply() {
-			var site = mikrotikDashSiteValue(filter);
+			var site = mikrotikDashSiteValue(filter.val());
 
 			if (site !== String(cfg.scope) && filter.data('url')) {
 				mikrotikDashLoad(filter.data('url') + encodeURIComponent(site));
 			}
 		}
 
-		if (typeof $.fn.multiselect === 'function') {
+		filter.off('.mikrotikSite');
+
+		if (filter.hasClass('select2-multi-count')) {
+			filter.on('select2:select.mikrotikSite', function(event) {
+				var instance = filter.data('select2');
+
+				if (!instance) {
+					return;
+				}
+
+				if (String(event.params.data.id) === '-1') {
+					filter.find('option:selected').not('[value="-1"]').each(function() {
+						instance.trigger('unselect', {data: {id: this.value, text: this.text, element: this}});
+					});
+				} else {
+					var all = filter.find('option[value="-1"]:selected');
+
+					if (all.length) {
+						instance.trigger('unselect', {data: {id: '-1', text: all.text(), element: all[0]}});
+					}
+				}
+
+				mikrotikDashSiteRedraw(instance);
+			}).on('select2:unselect.mikrotikSite', function() {
+				var instance = filter.data('select2');
+				var all      = filter.find('option[value="-1"]');
+
+				if (instance && all.length && !filter.find('option:selected').length) {
+					instance.trigger('select', {data: {id: '-1', text: all.text(), element: all[0]}});
+				}
+
+				mikrotikDashSiteRedraw(instance);
+			}).on('select2:close.mikrotikSite', apply);
+		} else if (typeof $.fn.multiselect === 'function') {
 			filter.multiselect({
-				noneSelectedText: filter.data('noneText'),
+				noneSelectedText: filter.data('selectAllText'),
 				selectedText: filter.data('selectedText'),
-				checkAllText: filter.data('checkAllText'),
-				uncheckAllText: filter.data('uncheckAllText'),
 				selectedList: 2,
-				header: true,
+				header: false,
 				height: 'auto',
+				click: function(event, ui) {
+					// The widget updates the <option>s only after this callback returns.
+					setTimeout(function() {
+						filter.val(mikrotikDashSiteExclusive(filter.val(), ui.value, ui.checked));
+						filter.multiselect('refresh');
+					}, 0);
+				},
 				close: apply
 			});
 		} else {
-			filter.off('change.mikrotik').on('change.mikrotik', apply);
+			filter.on('change.mikrotikSite', apply);
 		}
 	});
 }
-
 /* Wire a dashboard grid to the shared card chrome plus the plugin's extras:
  * the Site/Device pickers, Cacti's timespan selector, the auto-refresh
  * interval and the manual refresh-all. */
@@ -502,7 +563,11 @@ function initMikrotikDashboard() {
 	});
 }
 
-/* Lets the Node regression test (tests/js/page_timer_guard.cjs) load the guard. */
+/* Lets the Node regression tests under tests/js load the guard and the Site filter rules. */
 if (typeof module !== 'undefined' && module.exports) {
-	module.exports = {mikrotikDashGuardPageTimer: mikrotikDashGuardPageTimer};
+	module.exports = {
+		mikrotikDashGuardPageTimer: mikrotikDashGuardPageTimer,
+		mikrotikDashSiteValue: mikrotikDashSiteValue,
+		mikrotikDashSiteExclusive: mikrotikDashSiteExclusive
+	};
 }
