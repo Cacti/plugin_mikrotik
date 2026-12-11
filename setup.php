@@ -721,7 +721,11 @@ function mikrotik_config_arrays(): void {
 		'HlProcessorTemperature' => '05b5e6381976d49dc460418551dc8ccf',
 		'HlSensorTemperature'    => 'c8f7d27b3eede759c355dfe075995620',
 		'HlTemperature'          => 'bf336909dbede294a0dbfe77082b64f6',
-		'HlVoltage'              => 'a8d04f1326b164ca9dd5368ea91dff67'
+		'HlVoltage'              => 'a8d04f1326b164ca9dd5368ea91dff67',
+		'HlFanSpeed1'            => '7b78415b2270b9d0dddeba2430987715',
+		'HlFanSpeed2'            => '7b0c76fb4d31a9d28518b6abbfbf2da7',
+		'HlBoardTemperature'     => 'f0906a730972fecd03a0f600a58a4ea2',
+		'HlProcessorFrequency'   => 'e1045051581c6a126678edb9cb81c1d1'
 	];
 
 	$device_query_hashes = [
@@ -731,6 +735,9 @@ function mikrotik_config_arrays(): void {
 		'dff839be04a5844e4d1033567f411c99',
 		'7dd90372956af1dc8ec7b859a678f227',
 		'25e2a46f8b3e160aed7e1d4ef3504cc3',
+		'92851beeffcaf13735366a876ac3d8fa',
+		'c63dfb86881117583c1dd9f201c88aa8',
+		'012da8da68d82bc3b5d5fe9788589549',
 	];
 
 	$graph_template_hashes = [
@@ -787,6 +794,17 @@ function mikrotik_config_arrays(): void {
 		'ac69d7ecba65c00e19d6db4ebc5132fd',
 		'b6089dfa8d9b3638d8ff650e97376c90',
 		'8b0b279ce963a63addfc211cb5fea19c',
+		'7b78415b2270b9d0dddeba2430987715',
+		'7b0c76fb4d31a9d28518b6abbfbf2da7',
+		'f0906a730972fecd03a0f600a58a4ea2',
+		'e1045051581c6a126678edb9cb81c1d1',
+		'a57cd92ecb5bcfb25735a3faa97c5618',
+		'fc437d0fcbc097be52404deed5605ad4',
+		'3054cc4f3cf736b98f7e632375d1ec2a',
+		'53990d2d69f105f610c49eb0d11ef93b',
+		'80a89cea75505aa32a0f6ac5c02cda2f',
+		'70e0c778c2ede7c8a5929153bee322c7',
+		'1cea8b6bdbdef653ab06003286ca307b',
 	];
 
 	$host_template_hashes = [
