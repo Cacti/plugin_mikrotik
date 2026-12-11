@@ -245,6 +245,12 @@ describe('Intropage panel rendering', function () {
 			->and(mikrotik_intropage_alarm('unknown'))->toBe('grey');
 	});
 
+	it('links the scoped panel stylesheet under the Cacti URL path with the plugin version', function () {
+		mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM plugin_config', '3.6');
+
+		expect(mikrotik_intropage_css_link())->toBe("<link rel='stylesheet' href='/cacti/plugins/mikrotik/css/intropage.css?v=3.6'>");
+	});
+
 	it('falls back when the HTML would not fit the panel data column', function () {
 		expect(mikrotik_intropage_fit('small', 'fallback'))->toBe('small')
 			->and(mikrotik_intropage_fit(str_repeat('x', 60000), 'fallback'))->toBe('fallback')
@@ -266,7 +272,8 @@ describe('Intropage panel rendering', function () {
 		expect($saved['user_id'])->toBe(0)
 			->and($saved['panel']['id'])->toBe(42)
 			->and($saved['panel']['alarm'])->toBe('red')
-			->and($saved['panel']['data'])->toContain('plugins/mikrotik/css/mikrotik.css')
+			->and(substr_count($saved['panel']['data'], '<link '))->toBe(1)
+			->and($saved['panel']['data'])->toStartWith("<link rel='stylesheet' href='/cacti/plugins/mikrotik/css/intropage.css?v=")
 			->and($saved['panel']['data'])->toContain('mikrotikFleetTiles')
 			->and($saved['panel']['data'])->not->toContain('ccCardHeader');
 	});
@@ -275,6 +282,7 @@ describe('Intropage panel rendering', function () {
 		$result = mikrotik_intropage_render('pppoe', [13]);
 
 		expect($result['alarm'])->toBe('grey')
+			->and(substr_count($result['data'], '<link '))->toBe(1)
 			->and($result['data'])->toContain('Not in use');
 	});
 
@@ -299,6 +307,7 @@ describe('Intropage panel rendering', function () {
 		$result = mikrotik_intropage_render('devices', [14]);
 
 		expect(strlen($result['data']))->toBeLessThan(60000)
+			->and(substr_count($result['data'], '<link '))->toBe(1)
 			->and($result['data'])->toContain('mikrotikFleetTiles')
 			->and($result['data'])->toContain('mikrotik.php?action=fleet&amp;site=14')
 			->and($result['data'])->not->toContain('router-1<')

@@ -146,7 +146,8 @@ is registered and the plugin works as before.
   fleet data is not scoped per user, so Intropage's panel permissions decide
   who sees them. A panel holds the card body without the dashboard card
   toolbar; its alarm follows the card's severity (down red, warning yellow, up
-  green, otherwise grey).
+  green, otherwise grey). Each panel links `css/intropage.css`, which holds
+  only the card body rules, scoped to `mikrotik*` classes.
 
 * A card for an optional collector, or a health category, that has no data
   for the selected Sites shows a short "not in use" notice with a grey alarm.

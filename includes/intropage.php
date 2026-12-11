@@ -90,12 +90,7 @@ function mikrotik_intropage_panels(): array {
  * @return string
  */
 function mikrotik_intropage_hash(array $panels): string {
-	$version = db_fetch_cell_prepared('SELECT version
-		FROM plugin_config
-		WHERE directory = ?',
-		['mikrotik']);
-
-	return sha1((string) json_encode($panels) . '|' . $version);
+	return sha1((string) json_encode($panels) . '|' . mikrotik_intropage_version());
 }
 
 /**
@@ -206,16 +201,28 @@ function mikrotik_intropage_alarm(string $state): string {
 }
 
 /**
- * The stylesheet link the card bodies need inside Intropage.
+ * The installed plugin version, as Cacti recorded it.
  *
  * @return string
  */
-function mikrotik_intropage_stylesheet(): string {
+function mikrotik_intropage_version(): string {
+	return (string) db_fetch_cell_prepared('SELECT version
+		FROM plugin_config
+		WHERE directory = ?',
+		['mikrotik']);
+}
+
+/**
+ * The link to the panel stylesheet (css/intropage.css): Intropage loads only
+ * the shared Card API stylesheet, and mikrotik.css also styles core Card API
+ * classes, so the panels link a stylesheet scoped to mikrotik* classes.
+ *
+ * @return string
+ */
+function mikrotik_intropage_css_link(): string {
 	global $config;
 
-	$file = $config['base_path'] . '/plugins/mikrotik/css/mikrotik.css';
-
-	return '<link rel="stylesheet" type="text/css" href="' . html_escape($config['url_path'] . 'plugins/mikrotik/css/mikrotik.css?v=' . (is_file($file) ? (int) filemtime($file) : 0)) . '">';
+	return "<link rel='stylesheet' href='" . html_escape($config['url_path'] . 'plugins/mikrotik/css/intropage.css?v=' . rawurlencode(mikrotik_intropage_version())) . "'>";
 }
 
 /**
@@ -226,7 +233,7 @@ function mikrotik_intropage_stylesheet(): string {
  * @return string
  */
 function mikrotik_intropage_notice(string $message): string {
-	return mikrotik_intropage_stylesheet() . mikrotik_dash_empty($message);
+	return mikrotik_intropage_css_link() . mikrotik_dash_empty($message);
 }
 
 /**
@@ -243,7 +250,7 @@ function mikrotik_intropage_fallback(string $key, array $sites): string {
 
 	$url = $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . mikrotik_fleet_site_value($sites);
 
-	return mikrotik_intropage_stylesheet()
+	return mikrotik_intropage_css_link()
 		. ($key === 'devices' ? mikrotik_fleet_body_overview($sites) : '')
 		. '<p class="mikrotikDashNote">' . __esc('This card holds too much data to show here.', 'mikrotik')
 		. ' <a href="' . html_escape($url) . '">' . __esc('Open the Fleet Dashboard', 'mikrotik') . '</a></p>';
@@ -282,7 +289,7 @@ function mikrotik_intropage_render(string $key, array $sites): array {
 		return ['data' => mikrotik_intropage_notice(__('Not in use: this data is not collected for the selected Sites.', 'mikrotik')), 'alarm' => 'grey'];
 	}
 
-	$html = mikrotik_intropage_stylesheet() . '<div class="mikrotikIntropagePanel">' . mikrotik_fleet_card_body($key, $sites) . '</div>';
+	$html = mikrotik_intropage_css_link() . '<div class="mikrotikIntropagePanel">' . mikrotik_fleet_card_body($key, $sites) . '</div>';
 
 	return [
 		'data'  => mikrotik_intropage_fit($html, mikrotik_intropage_fallback($key, $sites)),
