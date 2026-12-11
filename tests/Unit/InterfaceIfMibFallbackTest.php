@@ -30,7 +30,75 @@
 mikrotik_test_load_functions('poller_mikrotik.php', [
 	'mikrotik_interface_ifmib_oids',
 	'mikrotik_interface_fallback_rows',
+	'mikrotik_splitBaseIndex',
+	'mikrotik_ifmib_walk',
+	'mikrotik_interfaces_ifmib_fallback',
 ]);
+
+if (!defined('SNMP_WEBUI')) {
+	define('SNMP_WEBUI', 1);
+}
+
+if (!function_exists('cacti_snmp_walk')) {
+	function cacti_snmp_walk(...$args) {
+		return $GLOBALS['__mikrotik_snmp_walks'][$args[2]] ?? [];
+	}
+}
+
+// debug() comes from poller_graphs.php, which other test files load whole;
+// declaring a stub here would collide with it
+if (!defined('MIKROTIK_POLLER_GRAPHS_NO_MAIN')) {
+	define('MIKROTIK_POLLER_GRAPHS_NO_MAIN', true);
+}
+
+ob_start();
+require_once dirname(__DIR__, 2) . '/poller_graphs.php';
+ob_get_clean();
+
+/**
+ * @return array<string, mixed> A device row as the poller reads it from host.
+ */
+function interface_fallback_host(): array {
+	return [
+		'id' => 4, 'description' => 'chr', 'hostname' => '192.0.2.1', 'snmp_community' => 'public',
+		'snmp_version' => 2, 'snmp_username' => '', 'snmp_password' => '', 'snmp_auth_protocol' => '',
+		'snmp_priv_passphrase' => '', 'snmp_priv_protocol' => '', 'snmp_context' => '', 'snmp_port' => 161,
+		'snmp_timeout' => 500, 'max_oids' => 10, 'snmp_engine_id' => '',
+	];
+}
+
+/**
+ * Stubs the IF-MIB walks from column => [ifIndex => value].
+ *
+ * @param array<string, array<string, string>> $columns The walked values.
+ *
+ * @return void
+ */
+function interface_fallback_walks(array $columns): void {
+	$GLOBALS['__mikrotik_snmp_walks'] = [];
+
+	foreach (mikrotik_interface_ifmib_oids() as $column => $oid) {
+		foreach ($columns[$column] ?? [] as $index => $value) {
+			$GLOBALS['__mikrotik_snmp_walks'][$oid][] = ['oid' => $oid . '.' . $index, 'value' => $value];
+		}
+	}
+}
+
+/**
+ * @return array<int, array<string, mixed>> The db_execute_prepared() calls made.
+ */
+function interface_fallback_writes(): array {
+	return array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'db_execute_prepared';
+	}));
+}
+
+beforeEach(function () {
+	mikrotik_test_reset_db_mocks();
+
+	$GLOBALS['__test_db_calls']       = [];
+	$GLOBALS['__mikrotik_snmp_walks'] = [];
+});
 
 function interface_fallback_ifmib(): array {
 	return [
@@ -75,25 +143,74 @@ test('#60: a PPPoE session missing from the MikroTik table is added under its if
 	expect($rows[15])->toBe(['name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4']);
 });
 
-test('non-numeric counters, bad indexes and unnamed interfaces are not stored', function () {
+test('an interface missing a counter, a bad index or a name is not stored', function () {
 	$rows = mikrotik_interface_fallback_rows([
-		'name'    => ['3' => 'vlan10', 'x' => 'bogus', '4' => '<>'],
-		'RxBytes' => ['3' => "1'; DROP TABLE host; --"],
-		'TxBytes' => ['3' => '12'],
+		'name'      => ['3' => 'vlan10', '5' => 'vlan20', 'x' => 'bogus', '4' => '<>'],
+		'RxBytes'   => ['3' => "1'; DROP TABLE host; --", '5' => '7', 'x' => '1', '4' => '1'],
+		'TxBytes'   => ['3' => '12', '5' => '8', 'x' => '1', '4' => '1'],
+		'RxPackets' => ['3' => '1', '5' => '1', 'x' => '1', '4' => '1'],
+		'TxPackets' => ['3' => '1', '5' => '1', 'x' => '1', '4' => '1'],
 	], []);
 
-	expect(array_keys($rows))->toBe([3])
-		->and($rows[3]['RxBytes'])->toBe('0')
-		->and($rows[3]['TxBytes'])->toBe('12')
-		->and($rows[3]['RxPackets'])->toBe('0');
+	expect(array_keys($rows))->toBe([5]);
 });
 
 test('long interface names are cut to the 40 character column', function () {
-	$rows = mikrotik_interface_fallback_rows(['name' => ['9' => str_repeat('a', 60)]], []);
+	$rows = mikrotik_interface_fallback_rows([
+		'name'      => ['9' => str_repeat('a', 60)],
+		'RxBytes'   => ['9' => '1'],
+		'TxBytes'   => ['9' => '1'],
+		'RxPackets' => ['9' => '1'],
+		'TxPackets' => ['9' => '1'],
+	], []);
 
 	expect(mb_strlen($rows[9]['name']))->toBe(40);
 });
 
 test('nothing is returned without IF-MIB names', function () {
 	expect(mikrotik_interface_fallback_rows(['RxBytes' => ['1' => '5']], []))->toBe([]);
+});
+
+test('a failed counter walk leaves every interface alone instead of zeroing its baseline', function () {
+	$full = interface_fallback_ifmib();
+
+	unset($full['TxBytes']);
+	interface_fallback_walks($full);
+
+	mikrotik_interfaces_ifmib_fallback(interface_fallback_host(), 1700000000);
+
+	expect(interface_fallback_writes())->toBe([]);
+});
+
+test('#60: a PPPoE session that reconnects under a new ifIndex moves its row and restarts its rates', function () {
+	interface_fallback_walks([
+		'name'      => ['22' => '<pppoe-alice>'],
+		'RxBytes'   => ['22' => '300'],
+		'TxBytes'   => ['22' => '400'],
+		'RxPackets' => ['22' => '3'],
+		'TxPackets' => ['22' => '4'],
+	]);
+
+	mikrotik_interfaces_ifmib_fallback(interface_fallback_host(), 1700000000);
+
+	$writes = interface_fallback_writes();
+	$upsert = $writes[0];
+
+	// Rows are keyed by (host_id, name): the duplicate key update must move the index
+	expect($upsert['sql'])->toContain('`index`=VALUES(`index`)')
+		->and($upsert['params'])->toBe([4, 22, 'pppoe-alice', '300', '400', '3', '4']);
+
+	// The baselines compare against the old index, so they must be reset before it changes
+	$reset = strpos($upsert['sql'], 'prevRxBytes=IF(`index`=VALUES(`index`), prevRxBytes, 0)');
+
+	preg_match('/^\s*`index`=VALUES\(`index`\),/m', $upsert['sql'], $move, PREG_OFFSET_CAPTURE);
+
+	expect($reset)->not->toBeFalse()
+		->and($move)->not->toBeEmpty()
+		->and($reset)->toBeLessThan($move[0][1]);
+
+	// Interfaces not seen this cycle are marked absent, nothing is deleted
+	expect($writes)->toHaveCount(2)
+		->and($writes[1]['sql'])->toContain('SET present = 0')
+		->and($writes[1]['params'])->toBe([4, 1700000000]);
 });

@@ -3293,10 +3293,16 @@ function mikrotik_interface_fallback_rows(array $ifmib, array $existing): array 
 
 		$row = ['name' => mb_substr($name, 0, 40)];
 
+		// A counter the walk did not return must not be stored as 0: that
+		// would reset its rate baseline (see mikrotik_interfaces_ifmib_fallback())
 		foreach (['RxBytes', 'TxBytes', 'RxPackets', 'TxPackets'] as $column) {
 			$value = trim((string) ($ifmib[$column][$index] ?? ''));
 
-			$row[$column] = ctype_digit($value) ? $value : '0';
+			if (!ctype_digit($value)) {
+				continue 2;
+			}
+
+			$row[$column] = $value;
 		}
 
 		$rows[(int) $index] = $row;
@@ -3316,6 +3322,8 @@ function mikrotik_interface_fallback_rows(array $ifmib, array $existing): array 
  */
 function mikrotik_ifmib_walk(array $host, string $oid): array {
 	// @codeCoverageIgnoreStart
+	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
 	$values = [];
 
 	$walk = cacti_snmp_walk($host['hostname'], $host['snmp_community'], $oid, $host['snmp_version'],
@@ -3341,9 +3349,11 @@ function mikrotik_ifmib_walk(array $host, string $oid): array {
 /**
  * Fills in interface counters from IF-MIB where the MikroTik interface
  * statistics table has none (see mikrotik_interface_fallback_rows()), then
- * marks interfaces that neither table reported this cycle as absent and drops
- * absent rows that a present interface of the same name has replaced, such as
- * a PPPoE session that reconnected under a new ifIndex.
+ * marks interfaces that neither table reported this cycle as absent.
+ *
+ * Interfaces are keyed by name, so a PPPoE session that reconnects under a new
+ * ifIndex updates its existing row: the row takes the new index, and its rate
+ * baselines are cleared because they belong to the previous session.
  *
  * @param array $host  The Cacti host row.
  * @param int   $since Database UNIX time taken before this cycle's
@@ -3353,23 +3363,20 @@ function mikrotik_ifmib_walk(array $host, string $oid): array {
  */
 function mikrotik_interfaces_ifmib_fallback(array $host, int $since): void {
 	// @codeCoverageIgnoreStart
+	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
 	$ifmib = [];
 
 	foreach (mikrotik_interface_ifmib_oids() as $column => $oid) {
 		$ifmib[$column] = mikrotik_ifmib_walk($host, $oid);
 
-		// No IF-MIB on this device (or SNMPv1 without Counter64): keep the MikroTik data as is
-		if ($column == 'name' && !cacti_sizeof($ifmib[$column])) {
-			debug('No IF-MIB interface names on ' . $host['description'] . ', skipping the IF-MIB fallback');
+		// No IF-MIB names or a failed counter walk (SNMPv1 has no Counter64):
+		// keep the MikroTik data rather than store a missing counter as 0
+		if (!cacti_sizeof($ifmib[$column])) {
+			debug('IF-MIB ' . $column . ' walk returned nothing on ' . $host['description'] . ', skipping the IF-MIB fallback');
 
 			return;
 		}
-	}
-
-	if (!cacti_sizeof($ifmib['RxBytes']) && !cacti_sizeof($ifmib['TxBytes'])) {
-		debug('No IF-MIB 64-bit counters on ' . $host['description'] . ', skipping the IF-MIB fallback');
-
-		return;
 	}
 
 	$existing = array_rekey(db_fetch_assoc_prepared('SELECT `index`, name, RxBytes, TxBytes
@@ -3393,10 +3400,16 @@ function mikrotik_interfaces_ifmib_fallback(array $host, int $since): void {
 			array_push($params, $host['id'], $index, $row['name'], $row['RxBytes'], $row['TxBytes'], $row['RxPackets'], $row['TxPackets']);
 		}
 
+		// The prev* resets read the old `index`, so they come before it changes
 		db_execute_prepared('INSERT INTO plugin_mikrotik_interfaces
 			(host_id, `index`, name, RxBytes, TxBytes, RxPackets, TxPackets, present, last_seen)
 			VALUES ' . implode(', ', $values) . '
-			ON DUPLICATE KEY UPDATE name=VALUES(name),
+			ON DUPLICATE KEY UPDATE
+			prevRxBytes=IF(`index`=VALUES(`index`), prevRxBytes, 0),
+			prevTxBytes=IF(`index`=VALUES(`index`), prevTxBytes, 0),
+			prevRxPackets=IF(`index`=VALUES(`index`), prevRxPackets, 0),
+			prevTxPackets=IF(`index`=VALUES(`index`), prevTxPackets, 0),
+			`index`=VALUES(`index`),
 			RxBytes=VALUES(RxBytes), TxBytes=VALUES(TxBytes),
 			RxPackets=VALUES(RxPackets), TxPackets=VALUES(TxPackets),
 			present=1, last_seen=NOW()',
@@ -3410,17 +3423,6 @@ function mikrotik_interfaces_ifmib_fallback(array $host, int $since): void {
 		AND present = 1
 		AND last_seen < FROM_UNIXTIME(?)',
 		[$host['id'], $since]);
-
-	db_execute_prepared('DELETE old
-		FROM plugin_mikrotik_interfaces AS old
-		INNER JOIN plugin_mikrotik_interfaces AS cur
-		ON cur.host_id = old.host_id
-		AND cur.name = old.name
-		AND cur.`index` != old.`index`
-		AND cur.present = 1
-		WHERE old.host_id = ?
-		AND old.present = 0',
-		[$host['id']]);
 	// @codeCoverageIgnoreEnd
 }
 
