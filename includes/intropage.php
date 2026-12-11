@@ -123,22 +123,29 @@ function mikrotik_intropage_sync(bool $force = false): void {
 	$enabled = array_column($registered, 'enabled', 'panel_id');
 
 	foreach ($panels as $panel) {
-		// Keep a panel an administrator disabled in Intropage disabled.
-		if (isset($enabled[$panel['panel_id']])) {
-			$panel['enabled'] = (bool) $enabled[$panel['panel_id']];
-		}
+		$panel_id = $panel['panel_id'];
 
-		$result = intropage_register_panel($panel);
+		// A panel an administrator disabled in Intropage stays disabled: its
+		// definition is updated in place, because registering it disabled
+		// would delete its retained data and dashboard placements.
+		if (isset($enabled[$panel_id]) && !$enabled[$panel_id]) {
+			unset($panel['panel_id'], $panel['enabled']);
+
+			$result = intropage_update_panel_registration($panel_id, $panel);
+		} else {
+			$result = intropage_register_panel($panel);
+		}
 
 		if ($result !== true) {
 			$synced = false;
 
-			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel['panel_id'] . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
+			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel_id . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
+		} elseif (!mikrotik_intropage_move_system_rows($panel_id)) {
+			// The sync state is not recorded, so the next poller run retries.
+			$synced = false;
 
-			continue;
+			cacti_log('WARNING: Unable to move the dashboard placements of the Intropage panel ' . $panel_id . ' to per user rows', false, 'MIKROTIK');
 		}
-
-		mikrotik_intropage_move_system_rows($panel['panel_id']);
 	}
 
 	foreach ($registered as $row) {
@@ -157,13 +164,16 @@ function mikrotik_intropage_sync(bool $force = false): void {
  * PANEL_SYSTEM panel. Intropage serves that row to every user and does not
  * remove it when the panel becomes PANEL_USER, so each dashboard placement of
  * it moves to a data row of the placement's user (rendered for that user on
- * the next poll), and the shared row is deleted.
+ * the next poll), and the shared row is deleted. When a row cannot be
+ * created or a placement cannot be moved, nothing is deleted: placements
+ * already moved stay on their user's row, the rest stay on the shared row and
+ * the next sync retries them.
  *
  * @param string $panel_id The panel id.
  *
- * @return void
+ * @return bool False when a placement could not be moved.
  */
-function mikrotik_intropage_move_system_rows(string $panel_id): void {
+function mikrotik_intropage_move_system_rows(string $panel_id): bool {
 	$shared = db_fetch_cell_prepared('SELECT id
 		FROM plugin_intropage_panel_data
 		WHERE panel_id = ?
@@ -171,7 +181,7 @@ function mikrotik_intropage_move_system_rows(string $panel_id): void {
 		[$panel_id]);
 
 	if (empty($shared)) {
-		return;
+		return true;
 	}
 
 	$users = db_fetch_assoc_prepared('SELECT DISTINCT user_id
@@ -188,21 +198,23 @@ function mikrotik_intropage_move_system_rows(string $panel_id): void {
 			[$panel_id, $user['user_id']]);
 
 		if (empty($own)) {
-			db_execute_prepared("INSERT INTO plugin_intropage_panel_data
+			$inserted = db_execute_prepared("INSERT INTO plugin_intropage_panel_data
 				(panel_id, user_id, priority, alarm, refresh_interval, trend_interval, height, last_update)
 				SELECT panel_id, ?, priority, 'grey', refresh_interval, trend_interval, height, DATE_SUB(NOW(), INTERVAL refresh_interval + 1 SECOND)
 				FROM plugin_intropage_panel_data
 				WHERE id = ?",
 				[$user['user_id'], $shared]);
 
-			$own = db_fetch_insert_id();
+			$own = $inserted ? db_fetch_insert_id() : 0;
 		}
 
-		db_execute_prepared('UPDATE plugin_intropage_panel_dashboard
+		if (empty($own) || !db_execute_prepared('UPDATE plugin_intropage_panel_dashboard
 			SET panel_id = ?
 			WHERE panel_id = ?
 			AND user_id = ?',
-			[$own, $shared, $user['user_id']]);
+			[$own, $shared, $user['user_id']])) {
+			return false;
+		}
 	}
 
 	db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
@@ -212,6 +224,8 @@ function mikrotik_intropage_move_system_rows(string $panel_id): void {
 	db_execute_prepared('DELETE FROM plugin_intropage_panel_data
 		WHERE id = ?',
 		[$shared]);
+
+	return true;
 }
 
 /**

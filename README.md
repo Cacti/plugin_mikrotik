@@ -153,7 +153,8 @@ is registered and the plugin works as before.
   realm. When an existing install re-registers the panels, the shared data
   row they kept as system panels is deleted and every dashboard placement of
   it moves to a data row of its own user. Re-registering keeps a panel an
-  administrator disabled in Intropage disabled. A panel holds the card body without the dashboard card
+  administrator disabled in Intropage disabled, updating its definition in
+  place so its data and dashboard placements are kept. A panel holds the card body without the dashboard card
   toolbar; its alarm follows the card's severity (down red, warning yellow, up
   green, otherwise grey). Each panel links `css/intropage.css`, which holds
   only the card body rules, scoped to `mikrotik*` classes.

@@ -65,6 +65,12 @@ function mikrotik_intropage_test_stub_api(): void {
 			return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
 		}
 
+		function intropage_update_panel_registration(string $panel_id, array $fields) {
+			$GLOBALS['__test_intropage']['updated'][$panel_id] = $fields;
+
+			return true;
+		}
+
 		function intropage_get_panel_registrations(string $plugin = ''): array {
 			return $GLOBALS['__test_intropage']['existing'] ?? [];
 		}
@@ -375,7 +381,7 @@ describe('Intropage sync', function () {
 			->and($GLOBALS['__test_intropage']['unregistered'])->toBe(['mikrotik_fleet_retired']);
 	});
 
-	it('keeps a panel an administrator disabled in Intropage disabled', function () {
+	it('updates a panel an administrator disabled in Intropage in place, keeping it disabled', function () {
 		mikrotik_intropage_test_stub_api();
 
 		$GLOBALS['__test_intropage']['existing'] = [
@@ -385,9 +391,15 @@ describe('Intropage sync', function () {
 
 		mikrotik_intropage_sync(true);
 
-		expect($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_devices'])->toBeFalse()
-			->and($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_overview'])->toBeTrue()
-			->and($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_status'])->toBeTrue();
+		$updated = $GLOBALS['__test_intropage']['updated'];
+
+		expect(array_keys($updated))->toBe(['mikrotik_fleet_devices'])
+			->and($updated['mikrotik_fleet_devices'])->not->toHaveKey('enabled')
+			->and($updated['mikrotik_fleet_devices'])->not->toHaveKey('panel_id')
+			->and($updated['mikrotik_fleet_devices']['level'])->toBe(1)
+			->and($GLOBALS['__test_intropage']['registered'])->not->toContain('mikrotik_fleet_devices')
+			->and($GLOBALS['__test_intropage']['registered'])->toContain('mikrotik_fleet_overview')
+			->and($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_overview'])->toBeTrue();
 	});
 
 	it('moves the placements of a former system panel to per user rows and deletes the shared row', function () {
@@ -420,10 +432,31 @@ describe('Intropage sync', function () {
 		]);
 	});
 
-	it('leaves a panel without a shared row alone', function () {
-		mikrotik_intropage_move_system_rows('mikrotik_fleet_status');
+	it('keeps the shared row and does not record the sync when a placement cannot be moved', function () {
+		mikrotik_intropage_test_stub_api();
 
-		expect($GLOBALS['__test_db_calls'])->toBe([]);
+		mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
+			return strpos($sql, 'AND user_id = 0') !== false && $params === ['mikrotik_fleet_overview'];
+		}, '40');
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_intropage_panel_dashboard') !== false && $params === ['40'];
+		}, [['user_id' => '4']]);
+
+		$GLOBALS['__test_insert_id'] = 0;
+
+		mikrotik_intropage_sync(true);
+
+		$deletes = array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return strpos($call['sql'], 'DELETE') !== false;
+		});
+
+		expect($deletes)->toBe([])
+			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Unable to move the dashboard placements of the Intropage panel mikrotik_fleet_overview');
+	});
+
+	it('leaves a panel without a shared row alone', function () {
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_status'))->toBeTrue()
+			->and($GLOBALS['__test_db_calls'])->toBe([]);
 	});
 
 	it('logs a rejected panel', function () {
