@@ -28,6 +28,7 @@
     <source>
         <include>
             <file>setup.php</file>
+            <file>includes/intropage.php</file>
             <file>poller_mikrotik.php</file>
             <file>poller_graphs.php</file>
         </include>

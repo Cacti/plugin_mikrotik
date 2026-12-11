@@ -19,7 +19,7 @@
 
 /*
  * Fleet Dashboard: a high-level overview across every MikroTik device (or the
- * devices of one Cacti Site), on the same draggable card grid as the Device
+ * devices of the selected Cacti Sites), on the same draggable card grid as the Device
  * Dashboard. Device rows carry the drilldown glyph into the Device Dashboard.
  * Cards for optional collectors (DHCP, PPPoE, HotSpot, Simple Queues, Queue
  * Trees, Wireless) and for each health category appear only when that data
@@ -29,99 +29,199 @@
 include_once(__DIR__ . '/dashboard_common.php');
 
 /**
- * Resolve the Site the Fleet Dashboard is scoped to. A valid 'site' request
- * variable wins and is remembered; otherwise the remembered Site is used.
+ * Normalize a Site scope to a sorted list of unique site ids. Accepts an
+ * array of ids or a comma separated list (a single legacy id included); -1 or
+ * an empty value means all Sites (an empty list), 0 means devices without a
+ * Site, and pieces that are not whole numbers are dropped.
  *
- * @return int The site id, 0 for devices without a Site, or -1 for all.
+ * @param mixed $value The requested or remembered Site scope.
+ *
+ * @return int[] The site ids; empty for all Sites.
  */
-function mikrotik_fleet_resolve_site(): int {
-	$valid = function (int $site): bool {
-		if ($site === -1 || $site === 0) {
-			return true;
+function mikrotik_fleet_site_list($value): array {
+	$pieces = is_array($value) ? $value : explode(',', is_scalar($value) ? (string) $value : '');
+	$sites  = [];
+
+	foreach ($pieces as $piece) {
+		if (!is_scalar($piece) || !preg_match('/^\s*-?[0-9]+\s*$/', (string) $piece)) {
+			continue;
 		}
 
-		return $site > 0 && (int) db_fetch_cell_prepared('SELECT COUNT(*) FROM sites WHERE id = ?', [$site]) > 0;
-	};
+		$site = (int) $piece;
 
-	if (isset_request_var('site')) {
-		$candidate = (string) get_nfilter_request_var('site');
+		if ($site === -1) {
+			return [];
+		}
 
-		if (preg_match('/^-?[0-9]+$/', $candidate) && $valid((int) $candidate)) {
-			if ((int) read_user_setting('mikrotik_fleet_site', -1) !== (int) $candidate) {
-				set_user_setting('mikrotik_fleet_site', (int) $candidate);
-			}
-
-			return (int) $candidate;
+		if ($site >= 0) {
+			$sites[$site] = $site;
 		}
 	}
 
-	$stored = (int) read_user_setting('mikrotik_fleet_site', -1);
+	sort($sites);
 
-	return $valid($stored) ? $stored : -1;
+	return array_values($sites);
 }
 
 /**
- * The host condition (over alias 'h') and bound values for a Site scope.
+ * The request/setting value of a Site scope: the comma separated site ids, or
+ * -1 for all Sites.
  *
- * @param int $site The site id, 0 for no Site, or -1 for all.
+ * @param int[] $sites The Site scope.
+ *
+ * @return string
+ */
+function mikrotik_fleet_site_value(array $sites): string {
+	return cacti_sizeof($sites) ? implode(',', $sites) : '-1';
+}
+
+/**
+ * A comma separated list of $count prepared statement placeholders.
+ *
+ * @param int $count The number of placeholders.
+ *
+ * @return string
+ */
+function mikrotik_fleet_placeholders(int $count): string {
+	return implode(', ', array_fill(0, max(1, $count), '?'));
+}
+
+/**
+ * Drop the Sites of a scope that no longer exist, keeping 0 (no Site).
+ *
+ * @param int[] $sites The Site scope.
+ *
+ * @return int[]
+ */
+function mikrotik_fleet_known_sites(array $sites): array {
+	$ids = array_values(array_filter($sites, function ($site) {
+		return $site > 0;
+	}));
+
+	if (!cacti_sizeof($ids)) {
+		return $sites;
+	}
+
+	$rows  = db_fetch_assoc_prepared('SELECT id
+		FROM sites
+		WHERE id IN (' . mikrotik_fleet_placeholders(cacti_sizeof($ids)) . ')',
+		$ids);
+	$known = array_map('intval', array_column(is_array($rows) ? $rows : [], 'id'));
+
+	return array_values(array_filter($sites, function ($site) use ($known) {
+		return $site === 0 || in_array($site, $known, true);
+	}));
+}
+
+/**
+ * Resolve the Sites the Fleet Dashboard is scoped to. A 'site' request
+ * variable (a comma separated list of site ids) wins and is remembered;
+ * otherwise the remembered Sites are used.
+ *
+ * @return int[] The site ids (0 for devices without a Site); empty for all.
+ */
+function mikrotik_fleet_resolve_site(): array {
+	if (isset_request_var('site')) {
+		$sites = mikrotik_fleet_known_sites(mikrotik_fleet_site_list(get_filter_request_var('site', FILTER_VALIDATE_IS_NUMERIC_LIST)));
+		$value = mikrotik_fleet_site_value($sites);
+
+		if ((string) read_user_setting('mikrotik_fleet_site', '-1') !== $value) {
+			set_user_setting('mikrotik_fleet_site', $value);
+		}
+
+		return $sites;
+	}
+
+	return mikrotik_fleet_known_sites(mikrotik_fleet_site_list(read_user_setting('mikrotik_fleet_site', '-1')));
+}
+
+/**
+ * The host condition (over alias 'h') and bound values for a Site scope. Site
+ * 0 matches devices without a Site, including those whose Site was deleted.
+ *
+ * @param int[] $sites The site ids; empty for all Sites.
  *
  * @return array{0: string, 1: array}
  */
-function mikrotik_fleet_scope(int $site): array {
-	if ($site < 0) {
+function mikrotik_fleet_scope(array $sites): array {
+	if (!cacti_sizeof($sites)) {
 		return ['1=1', []];
 	}
 
-	return ['h.site_id = ?', [$site]];
+	$ids = array_values(array_filter($sites, function ($site) {
+		return $site > 0;
+	}));
+
+	$clauses = [];
+
+	if (cacti_sizeof($ids)) {
+		$clauses[] = 'h.site_id IN (' . mikrotik_fleet_placeholders(cacti_sizeof($ids)) . ')';
+	}
+
+	if (in_array(0, $sites, true)) {
+		$clauses[] = 'NOT EXISTS (SELECT 1 FROM sites AS ns WHERE ns.id = h.site_id)';
+	}
+
+	return ['(' . implode(' OR ', $clauses) . ')', $ids];
 }
 
 /**
- * The Site picker options: All Sites, each Site holding MikroTik devices, and
- * "No Site" when some devices are not assigned to one.
+ * The Site filter options: "No Site", each Site holding MikroTik devices and
+ * any selected Site, so a selection can always be cleared. Selecting none
+ * means all Sites.
+ *
+ * @param int[] $selected The selected site ids.
  *
  * @return array<int, string>
  */
-function mikrotik_fleet_site_options(): array {
-	$options = [-1 => __('All Sites', 'mikrotik')];
+function mikrotik_fleet_site_options(array $selected = []): array {
+	$options = [0 => __('No Site', 'mikrotik')];
 
-	$rows = db_fetch_assoc('SELECT DISTINCT h.site_id, s.name
+	$rows = db_fetch_assoc('SELECT DISTINCT s.id, s.name
 		FROM plugin_mikrotik_system AS ms
 		INNER JOIN host AS h
 		ON h.id = ms.host_id
-		LEFT JOIN sites AS s
+		INNER JOIN sites AS s
 		ON s.id = h.site_id
 		ORDER BY s.name');
 
-	$unassigned = false;
-
 	foreach ((is_array($rows) ? $rows : []) as $row) {
-		if ((int) $row['site_id'] > 0 && $row['name'] !== null) {
-			$options[(int) $row['site_id']] = (string) $row['name'];
-		} else {
-			$unassigned = true;
-		}
+		$options[(int) $row['id']] = (string) $row['name'];
 	}
 
-	if ($unassigned) {
-		$options[0] = __('No Site', 'mikrotik');
+	$missing = array_values(array_filter($selected, function ($site) use ($options) {
+		return $site > 0 && !isset($options[$site]);
+	}));
+
+	if (cacti_sizeof($missing)) {
+		$rows = db_fetch_assoc_prepared('SELECT id, name
+			FROM sites
+			WHERE id IN (' . mikrotik_fleet_placeholders(cacti_sizeof($missing)) . ')
+			ORDER BY name',
+			$missing);
+
+		foreach ((is_array($rows) ? $rows : []) as $row) {
+			$options[(int) $row['id']] = (string) $row['name'];
+		}
 	}
 
 	return $options;
 }
-
 /**
  * The scoped devices with their latest system readings and per-device rollups
  * (interface throughput, DHCP leases, PPPoE sessions). Memoized per Site.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return array<int, array<string, mixed>>
  */
-function mikrotik_fleet_devices(int $site): array {
+function mikrotik_fleet_devices(array $sites): array {
 	static $cache = [];
 
-	if (!array_key_exists($site, $cache)) {
-		[$where, $params] = mikrotik_fleet_scope($site);
+	$key = implode(',', $sites);
+
+	if (!array_key_exists($key, $cache)) {
+		[$where, $params] = mikrotik_fleet_scope($sites);
 
 		$rows = db_fetch_assoc_prepared("SELECT ms.host_id, h.description, h.hostname, h.status, h.disabled,
 			h.site_id, h.availability, h.cur_time, COALESCE(s.name, '') AS site_name,
@@ -159,24 +259,26 @@ function mikrotik_fleet_devices(int $site): array {
 			ORDER BY h.description",
 			$params);
 
-		$cache[$site] = is_array($rows) ? $rows : [];
+		$cache[$key] = is_array($rows) ? $rows : [];
 	}
 
-	return $cache[$site];
+	return $cache[$key];
 }
 
 /**
  * Availability counts and resource rollups across the scoped devices.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return array<string, mixed>
  */
-function mikrotik_fleet_stats(int $site): array {
+function mikrotik_fleet_stats(array $sites): array {
 	static $cache = [];
 
-	if (array_key_exists($site, $cache)) {
-		return $cache[$site];
+	$key = implode(',', $sites);
+
+	if (array_key_exists($key, $cache)) {
+		return $cache[$key];
 	}
 
 	$stats = [
@@ -195,7 +297,7 @@ function mikrotik_fleet_stats(int $site): array {
 		'ping'         => [],
 	];
 
-	foreach (mikrotik_fleet_devices($site) as $device) {
+	foreach (mikrotik_fleet_devices($sites) as $device) {
 		$status = mikrotik_dash_device_status($device['status'], $device['disabled']);
 
 		$stats['total']++;
@@ -217,7 +319,7 @@ function mikrotik_fleet_stats(int $site): array {
 		}
 	}
 
-	$cache[$site] = $stats;
+	$cache[$key] = $stats;
 
 	return $stats;
 }
@@ -242,18 +344,18 @@ function mikrotik_fleet_range(array $values): array {
  * optional constant extra condition over the table alias 't'. Memoized.
  *
  * @param string $table The plugin table.
- * @param int    $site  The Site scope.
+ * @param int[]  $sites The Site scope.
  * @param string $extra An optional constant condition.
  *
  * @return bool
  */
-function mikrotik_fleet_has_rows(string $table, int $site, string $extra = ''): bool {
+function mikrotik_fleet_has_rows(string $table, array $sites, string $extra = ''): bool {
 	static $cache = [];
 
-	$key = $table . '|' . $site . '|' . $extra;
+	$key = $table . '|' . implode(',', $sites) . '|' . $extra;
 
 	if (!array_key_exists($key, $cache)) {
-		[$where, $params] = mikrotik_fleet_scope($site);
+		[$where, $params] = mikrotik_fleet_scope($sites);
 
 		$cache[$key] = (bool) db_fetch_cell_prepared("SELECT 1
 			FROM $table AS t
@@ -272,100 +374,121 @@ function mikrotik_fleet_has_rows(string $table, int $site, string $extra = ''): 
 /**
  * The scoped health sensors. Memoized per Site.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return array
  */
-function mikrotik_fleet_sensors(int $site): array {
+function mikrotik_fleet_sensors(array $sites): array {
 	static $cache = [];
 
-	if (!array_key_exists($site, $cache)) {
-		[$where, $params] = mikrotik_fleet_scope($site);
+	$key = implode(',', $sites);
 
-		$cache[$site] = mikrotik_dash_sensors($where, $params);
+	if (!array_key_exists($key, $cache)) {
+		[$where, $params] = mikrotik_fleet_scope($sites);
+
+		$cache[$key] = mikrotik_dash_sensors($where, $params);
 	}
 
-	return $cache[$site];
+	return $cache[$key];
 }
 
 /**
- * The Fleet Dashboard card registry for a Site: title, column span (out of 8)
- * and whether the card clips with a "show more" control. Optional-collector
- * cards are listed only while their collector is enabled and has collected
- * data; health cards only when the scoped devices report that category.
- *
- * @param int $site The Site scope.
+ * Every Fleet Dashboard card in its default order: title, column span (out of
+ * 8) and whether the card clips with a "show more" control.
  *
  * @return array<string, array{title: string, span: int, expandable: bool}>
  */
-function mikrotik_fleet_card_meta(int $site): array {
-	$meta = [
-		'overview'  => ['title' => __('Fleet Overview', 'mikrotik'),      'span' => 4, 'expandable' => false],
-		'status'    => ['title' => __('Status Distribution', 'mikrotik'), 'span' => 4, 'expandable' => false],
-		'resources' => ['title' => __('Fleet Resources', 'mikrotik'),     'span' => 4, 'expandable' => false],
-		'gauges'    => ['title' => __('Fleet Gauges', 'mikrotik'),        'span' => 4, 'expandable' => false],
+function mikrotik_fleet_card_catalog(): array {
+	return [
+		'overview'       => ['title' => __('Fleet Overview', 'mikrotik'),       'span' => 4, 'expandable' => false],
+		'status'         => ['title' => __('Status Distribution', 'mikrotik'),  'span' => 4, 'expandable' => false],
+		'resources'      => ['title' => __('Fleet Resources', 'mikrotik'),      'span' => 4, 'expandable' => false],
+		'gauges'         => ['title' => __('Fleet Gauges', 'mikrotik'),         'span' => 4, 'expandable' => false],
+		'traffic'        => ['title' => __('Fleet Traffic', 'mikrotik'),        'span' => 4, 'expandable' => false],
+		'top_interfaces' => ['title' => __('Busiest Interfaces', 'mikrotik'),   'span' => 4, 'expandable' => true],
+		'dhcp'           => ['title' => __('DHCP Addresses', 'mikrotik'),       'span' => 4, 'expandable' => false],
+		'dhcp_servers'   => ['title' => __('DHCP Servers', 'mikrotik'),         'span' => 4, 'expandable' => true],
+		'pppoe'          => ['title' => __('PPPoE Clients', 'mikrotik'),        'span' => 4, 'expandable' => true],
+		'hotspot'        => ['title' => __('HotSpot Users', 'mikrotik'),        'span' => 4, 'expandable' => true],
+		'queues'         => ['title' => __('Simple Queues', 'mikrotik'),        'span' => 4, 'expandable' => true],
+		'trees'          => ['title' => __('Queue Trees', 'mikrotik'),          'span' => 4, 'expandable' => true],
+		'wireless'       => ['title' => __('Wireless', 'mikrotik'),             'span' => 4, 'expandable' => true],
+		'health_temp'    => ['title' => __('Fleet Temperatures', 'mikrotik'),   'span' => 4, 'expandable' => true],
+		'health_power'   => ['title' => __('Fleet Power Supplies', 'mikrotik'), 'span' => 4, 'expandable' => true],
+		'health_fans'    => ['title' => __('Fleet Fans', 'mikrotik'),           'span' => 4, 'expandable' => true],
+		'firmware'       => ['title' => __('RouterOS Versions', 'mikrotik'),    'span' => 4, 'expandable' => true],
+		'polling'        => ['title' => __('Polling Status', 'mikrotik'),       'span' => 4, 'expandable' => true],
+		'devices'        => ['title' => __('Devices', 'mikrotik'),              'span' => 8, 'expandable' => true],
 	];
-
-	if (mikrotik_dash_collector_enabled('mikrotik_interfaces_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_interfaces', $site)) {
-		$meta['traffic']        = ['title' => __('Fleet Traffic', 'mikrotik'),            'span' => 4, 'expandable' => false];
-		$meta['top_interfaces'] = ['title' => __('Busiest Interfaces', 'mikrotik'),       'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_dash_collector_enabled('mikrotik_dns_dhcp_list_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_dhcp', $site)) {
-		$meta['dhcp']         = ['title' => __('DHCP Addresses', 'mikrotik'),             'span' => 4, 'expandable' => false];
-		$meta['dhcp_servers'] = ['title' => __('DHCP Servers', 'mikrotik'),               'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_dash_collector_enabled('mikrotik_queues_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_users', $site, 't.userType = 1')) {
-		$meta['pppoe'] = ['title' => __('PPPoE Clients', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_dash_collector_enabled('mikrotik_users_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_users', $site, 't.userType = 0')) {
-		$meta['hotspot'] = ['title' => __('HotSpot Users', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_dash_collector_enabled('mikrotik_queues_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_queues', $site)) {
-		$meta['queues'] = ['title' => __('Simple Queues', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_dash_collector_enabled('mikrotik_trees_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_trees', $site)) {
-		$meta['trees'] = ['title' => __('Queue Trees', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (mikrotik_fleet_has_rows('plugin_mikrotik_wireless_aps', $site) || mikrotik_fleet_has_rows('plugin_mikrotik_wireless_registrations', $site)) {
-		$meta['wireless'] = ['title' => __('Wireless', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	$sensors = mikrotik_fleet_sensors($site);
-
-	if (cacti_sizeof(mikrotik_dash_sensors_in($sensors, 'temperature'))) {
-		$meta['health_temp'] = ['title' => __('Fleet Temperatures', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (cacti_sizeof(mikrotik_dash_sensors_in($sensors, 'power')) || cacti_sizeof(mikrotik_dash_sensors_in($sensors, 'state'))) {
-		$meta['health_power'] = ['title' => __('Fleet Power Supplies', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	if (cacti_sizeof(mikrotik_dash_sensors_in($sensors, 'fan'))) {
-		$meta['health_fans'] = ['title' => __('Fleet Fans', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	}
-
-	$meta['firmware'] = ['title' => __('RouterOS Versions', 'mikrotik'), 'span' => 4, 'expandable' => true];
-	$meta['polling']  = ['title' => __('Polling Status', 'mikrotik'),    'span' => 4, 'expandable' => true];
-	$meta['devices']  = ['title' => __('Devices', 'mikrotik'),           'span' => 8, 'expandable' => true];
-
-	return $meta;
 }
 
 /**
+ * Whether a Fleet Dashboard card applies to a Site scope. Optional-collector
+ * cards apply only while their collector is enabled and has collected data;
+ * health cards only when the scoped devices report that category.
+ *
+ * @param string $key   The card identifier.
+ * @param int[]  $sites The Site scope.
+ *
+ * @return bool
+ */
+function mikrotik_fleet_card_available(string $key, array $sites): bool {
+	switch ($key) {
+		case 'traffic':
+		case 'top_interfaces':
+			return mikrotik_dash_collector_enabled('mikrotik_interfaces_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_interfaces', $sites);
+		case 'dhcp':
+		case 'dhcp_servers':
+			return mikrotik_dash_collector_enabled('mikrotik_dns_dhcp_list_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_dhcp', $sites);
+		case 'pppoe':
+			return mikrotik_dash_collector_enabled('mikrotik_queues_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_users', $sites, 't.userType = 1');
+		case 'hotspot':
+			return mikrotik_dash_collector_enabled('mikrotik_users_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_users', $sites, 't.userType = 0');
+		case 'queues':
+			return mikrotik_dash_collector_enabled('mikrotik_queues_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_queues', $sites);
+		case 'trees':
+			return mikrotik_dash_collector_enabled('mikrotik_trees_freq') && mikrotik_fleet_has_rows('plugin_mikrotik_trees', $sites);
+		case 'wireless':
+			return mikrotik_fleet_has_rows('plugin_mikrotik_wireless_aps', $sites) || mikrotik_fleet_has_rows('plugin_mikrotik_wireless_registrations', $sites);
+		case 'health_temp':
+			return cacti_sizeof(mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'temperature')) > 0;
+		case 'health_power':
+			return cacti_sizeof(mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'power')) > 0 || cacti_sizeof(mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'state')) > 0;
+		case 'health_fans':
+			return cacti_sizeof(mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'fan')) > 0;
+	}
+
+	return array_key_exists($key, mikrotik_fleet_card_catalog());
+}
+
+/**
+ * The Fleet Dashboard card registry for a Site scope: the catalogue cards
+ * that apply to it (see mikrotik_fleet_card_available()).
+ *
+ * @param int[] $sites The Site scope.
+ *
+ * @return array<string, array{title: string, span: int, expandable: bool}>
+ */
+function mikrotik_fleet_card_meta(array $sites): array {
+	$meta = [];
+
+	foreach (mikrotik_fleet_card_catalog() as $key => $card) {
+		if (mikrotik_fleet_card_available($key, $sites)) {
+			$meta[$key] = $card;
+		}
+	}
+
+	return $meta;
+}
+/**
  * Render the Fleet Overview tiles.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_overview(int $site): string {
-	$stats = mikrotik_fleet_stats($site);
+function mikrotik_fleet_body_overview(array $sites): string {
+	$stats = mikrotik_fleet_stats($sites);
 
 	if ($stats['total'] === 0) {
 		return mikrotik_dash_empty(__('No MikroTik devices have been discovered for this scope yet.', 'mikrotik'));
@@ -374,7 +497,7 @@ function mikrotik_fleet_body_overview(int $site): string {
 	$upgrades = 0;
 	$latest   = (string) read_config_option('mikrotik_latestversion');
 
-	foreach (mikrotik_fleet_devices($site) as $device) {
+	foreach (mikrotik_fleet_devices($sites) as $device) {
 		if ($latest !== '' && (string) $device['licVersion'] !== '' && version_compare((string) $device['licVersion'], $latest, '<')) {
 			$upgrades++;
 		}
@@ -394,12 +517,12 @@ function mikrotik_fleet_body_overview(int $site): string {
 /**
  * Render the Status Distribution bar.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_status(int $site): string {
-	$stats = mikrotik_fleet_stats($site);
+function mikrotik_fleet_body_status(array $sites): string {
+	$stats = mikrotik_fleet_stats($sites);
 
 	$html = mikrotik_dash_stack([
 		['count' => $stats['up'],   'class' => 'up',   'label' => __('Up', 'mikrotik')],
@@ -424,12 +547,12 @@ function mikrotik_fleet_body_status(int $site): string {
 /**
  * Render the min/avg/max CPU, memory and disk bullets.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_resources(int $site): string {
-	$stats = mikrotik_fleet_stats($site);
+function mikrotik_fleet_body_resources(array $sites): string {
+	$stats = mikrotik_fleet_stats($sites);
 
 	if ($stats['reporting'] === 0) {
 		return mikrotik_dash_empty(__('No reachable devices are reporting resources yet.', 'mikrotik'));
@@ -448,12 +571,12 @@ function mikrotik_fleet_body_resources(int $site): string {
 /**
  * Render the average CPU, memory and disk gauges.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_gauges(int $site): string {
-	$stats = mikrotik_fleet_stats($site);
+function mikrotik_fleet_body_gauges(array $sites): string {
+	$stats = mikrotik_fleet_stats($sites);
 
 	if ($stats['reporting'] === 0) {
 		return mikrotik_dash_empty(__('No reachable devices are reporting resources yet.', 'mikrotik'));
@@ -474,12 +597,12 @@ function mikrotik_fleet_body_gauges(int $site): string {
 /**
  * Render the fleet interface throughput tiles.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_traffic(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_traffic(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$row = db_fetch_row_prepared("SELECT COUNT(*) AS ifaces,
 		SUM(CASE WHEN i.curRxBytes > 0 OR i.curTxBytes > 0 THEN 1 ELSE 0 END) AS active,
@@ -561,12 +684,12 @@ function mikrotik_fleet_rate_table(array $rows, string $label, string $empty, ar
 /**
  * Render the busiest interfaces across the scope.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_top_interfaces(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_top_interfaces(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$rows = db_fetch_assoc_prepared("SELECT i.host_id, h.description, i.name, i.curRxBytes AS rin, i.curTxBytes AS rout
 		FROM plugin_mikrotik_interfaces AS i
@@ -597,12 +720,12 @@ function mikrotik_dash_dhcp_window(): int {
 /**
  * Render the DHCP address tiles and distributions.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_dhcp(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_dhcp(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$row = db_fetch_row_prepared("SELECT COUNT(*) AS total,
 		SUM(CASE WHEN d.dynamic = 0 THEN 1 ELSE 0 END) AS static_leases,
@@ -663,12 +786,12 @@ function mikrotik_dash_dhcp_summary(array $row): string {
 /**
  * Render the per-server DHCP lease breakdown.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_dhcp_servers(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_dhcp_servers(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$rows = db_fetch_assoc_prepared("SELECT d.host_id, h.description, d.server, COUNT(*) AS total,
 		SUM(CASE WHEN d.status = 'bound' AND d.last_updated >= NOW() - INTERVAL ? SECOND THEN 1 ELSE 0 END) AS active,
@@ -715,13 +838,13 @@ function mikrotik_fleet_body_dhcp_servers(int $site): string {
  * Render a PPPoE (userType 1) or HotSpot (userType 0) user summary and the
  * busiest sessions.
  *
- * @param int $site      The Site scope.
- * @param int $user_type 1 for PPPoE, 0 for HotSpot.
+ * @param int[] $sites     The Site scope.
+ * @param int   $user_type 1 for PPPoE, 0 for HotSpot.
  *
  * @return string
  */
-function mikrotik_fleet_body_users(int $site, int $user_type): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_users(array $sites, int $user_type): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS sessions, COUNT(DISTINCT u.host_id) AS devices,
 		SUM(u.curBytesIn) AS rin, SUM(u.curBytesOut) AS rout, SUM(u.bytesIn) AS total_in, SUM(u.bytesOut) AS total_out
@@ -778,12 +901,12 @@ function mikrotik_fleet_body_users(int $site, int $user_type): string {
 /**
  * Render the Simple Queue summary and the busiest queues.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_queues(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_queues(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS queues,
 		SUM(CASE WHEN q.curBytesIn > 0 OR q.curBytesOut > 0 THEN 1 ELSE 0 END) AS active,
@@ -829,12 +952,12 @@ function mikrotik_fleet_body_queues(int $site): string {
 /**
  * Render the Queue Tree summary and the busiest trees.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_trees(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_trees(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS trees,
 		SUM(CASE WHEN t.curBytes > 0 THEN 1 ELSE 0 END) AS active,
@@ -898,12 +1021,12 @@ function mikrotik_fleet_body_trees(int $site): string {
 /**
  * Render the wireless access point and client summary.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_wireless(int $site): string {
-	[$where, $params] = mikrotik_fleet_scope($site);
+function mikrotik_fleet_body_wireless(array $sites): string {
+	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$aps = db_fetch_assoc_prepared("SELECT a.host_id, h.description, a.apSSID, a.apBand, a.apClientCount, a.apNoiseFloor, a.apOverallTxCCQ
 		FROM plugin_mikrotik_wireless_aps AS a
@@ -1003,13 +1126,13 @@ function mikrotik_fleet_sensor_ranges(array $sensors): array {
 /**
  * Render the fleet health cards: temperatures, power supplies and fans.
  *
- * @param int    $site     The Site scope.
+ * @param int[]  $sites    The Site scope.
  * @param string $category 'temperature', 'power' or 'fan'.
  *
  * @return string
  */
-function mikrotik_fleet_body_health(int $site, string $category): string {
-	$sensors = mikrotik_fleet_sensors($site);
+function mikrotik_fleet_body_health(array $sites, string $category): string {
+	$sensors = mikrotik_fleet_sensors($sites);
 	$list    = mikrotik_dash_sensors_in($sensors, $category);
 	$html    = '';
 
@@ -1103,12 +1226,12 @@ function mikrotik_fleet_body_health(int $site, string $category): string {
 /**
  * Render the RouterOS version distribution and pending upgrades.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_firmware(int $site): string {
-	$devices = mikrotik_fleet_devices($site);
+function mikrotik_fleet_body_firmware(array $sites): string {
+	$devices = mikrotik_fleet_devices($sites);
 
 	if (!cacti_sizeof($devices)) {
 		return mikrotik_dash_empty(__('No MikroTik devices have been discovered for this scope yet.', 'mikrotik'));
@@ -1209,16 +1332,16 @@ function mikrotik_dash_collector_status(): array {
  * Render the Polling Status card: the last poller summary, the collector
  * processes and each collector's schedule.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_polling(int $site): string {
+function mikrotik_fleet_body_polling(array $sites): string {
 	$stats   = mikrotik_dash_parse_stats((string) read_config_option('stats_mikrotik'));
 	$running = (int) db_fetch_cell('SELECT COUNT(*) FROM plugin_mikrotik_processes');
 	$enabled = read_config_option('mikrotik_enabled')     === 'on';
 	$api     = read_config_option('mikrotik_api_enabled') === 'on';
-	$fleet   = mikrotik_fleet_stats($site);
+	$fleet   = mikrotik_fleet_stats($sites);
 	$ping    = mikrotik_fleet_range($fleet['ping']);
 
 	$html = mikrotik_dash_tiles([
@@ -1264,12 +1387,12 @@ function mikrotik_fleet_body_polling(int $site): string {
  * Render the scoped Devices table: availability, RouterOS, uptime, resource
  * meters, throughput and client counts, with the Device Dashboard drilldown.
  *
- * @param int $site The Site scope.
+ * @param int[] $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_body_devices(int $site): string {
-	$devices = mikrotik_fleet_devices($site);
+function mikrotik_fleet_body_devices(array $sites): string {
+	$devices = mikrotik_fleet_devices($sites);
 
 	if (!cacti_sizeof($devices)) {
 		return mikrotik_dash_empty(__('No MikroTik devices have been discovered for this scope yet.', 'mikrotik'));
@@ -1318,51 +1441,51 @@ function mikrotik_fleet_body_devices(int $site): string {
 /**
  * Render the inner body of a Fleet Dashboard card.
  *
- * @param string $key  The card identifier.
- * @param int    $site The Site scope.
+ * @param string $key   The card identifier.
+ * @param int[]  $sites The Site scope.
  *
  * @return string
  */
-function mikrotik_fleet_card_body(string $key, int $site): string {
+function mikrotik_fleet_card_body(string $key, array $sites): string {
 	switch ($key) {
 		case 'overview':
-			return mikrotik_fleet_body_overview($site);
+			return mikrotik_fleet_body_overview($sites);
 		case 'status':
-			return mikrotik_fleet_body_status($site);
+			return mikrotik_fleet_body_status($sites);
 		case 'resources':
-			return mikrotik_fleet_body_resources($site);
+			return mikrotik_fleet_body_resources($sites);
 		case 'gauges':
-			return mikrotik_fleet_body_gauges($site);
+			return mikrotik_fleet_body_gauges($sites);
 		case 'traffic':
-			return mikrotik_fleet_body_traffic($site);
+			return mikrotik_fleet_body_traffic($sites);
 		case 'top_interfaces':
-			return mikrotik_fleet_body_top_interfaces($site);
+			return mikrotik_fleet_body_top_interfaces($sites);
 		case 'dhcp':
-			return mikrotik_fleet_body_dhcp($site);
+			return mikrotik_fleet_body_dhcp($sites);
 		case 'dhcp_servers':
-			return mikrotik_fleet_body_dhcp_servers($site);
+			return mikrotik_fleet_body_dhcp_servers($sites);
 		case 'pppoe':
-			return mikrotik_fleet_body_users($site, 1);
+			return mikrotik_fleet_body_users($sites, 1);
 		case 'hotspot':
-			return mikrotik_fleet_body_users($site, 0);
+			return mikrotik_fleet_body_users($sites, 0);
 		case 'queues':
-			return mikrotik_fleet_body_queues($site);
+			return mikrotik_fleet_body_queues($sites);
 		case 'trees':
-			return mikrotik_fleet_body_trees($site);
+			return mikrotik_fleet_body_trees($sites);
 		case 'wireless':
-			return mikrotik_fleet_body_wireless($site);
+			return mikrotik_fleet_body_wireless($sites);
 		case 'health_temp':
-			return mikrotik_fleet_body_health($site, 'temperature');
+			return mikrotik_fleet_body_health($sites, 'temperature');
 		case 'health_power':
-			return mikrotik_fleet_body_health($site, 'power');
+			return mikrotik_fleet_body_health($sites, 'power');
 		case 'health_fans':
-			return mikrotik_fleet_body_health($site, 'fan');
+			return mikrotik_fleet_body_health($sites, 'fan');
 		case 'firmware':
-			return mikrotik_fleet_body_firmware($site);
+			return mikrotik_fleet_body_firmware($sites);
 		case 'polling':
-			return mikrotik_fleet_body_polling($site);
+			return mikrotik_fleet_body_polling($sites);
 		case 'devices':
-			return mikrotik_fleet_body_devices($site);
+			return mikrotik_fleet_body_devices($sites);
 	}
 
 	return '';
@@ -1371,34 +1494,34 @@ function mikrotik_fleet_card_body(string $key, int $site): string {
 /**
  * The header severity accent of a Fleet Dashboard card.
  *
- * @param string $key  The card identifier.
- * @param int    $site The Site scope.
+ * @param string $key   The card identifier.
+ * @param int[]  $sites The Site scope.
  *
  * @return string 'up', 'recovering', 'down' or ''.
  */
-function mikrotik_fleet_card_state(string $key, int $site): string {
+function mikrotik_fleet_card_state(string $key, array $sites): string {
 	switch ($key) {
 		case 'overview':
 		case 'status':
 		case 'devices':
-			$stats = mikrotik_fleet_stats($site);
+			$stats = mikrotik_fleet_stats($sites);
 
 			return $stats['down'] > 0 ? 'down' : ($stats['rec'] > 0 ? 'recovering' : ($stats['up'] > 0 ? 'up' : ''));
 		case 'resources':
 		case 'gauges':
-			$stats = mikrotik_fleet_stats($site);
+			$stats = mikrotik_fleet_stats($sites);
 
 			return mikrotik_dash_pct_severity(mikrotik_fleet_range($stats['cpu'])['max']);
 		case 'health_temp':
 			$max = null;
 
-			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($site), 'temperature') as $sensor) {
+			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'temperature') as $sensor) {
 				$max = $max === null ? $sensor['value'] : max($max, $sensor['value']);
 			}
 
 			return mikrotik_dash_temp_severity($max);
 		case 'health_power':
-			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($site), 'state') as $sensor) {
+			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'state') as $sensor) {
 				if ((int) $sensor['value'] === 0) {
 					return 'down';
 				}
@@ -1406,7 +1529,7 @@ function mikrotik_fleet_card_state(string $key, int $site): string {
 
 			return '';
 		case 'health_fans':
-			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($site), 'fan') as $sensor) {
+			foreach (mikrotik_dash_sensors_in(mikrotik_fleet_sensors($sites), 'fan') as $sensor) {
 				if ($sensor['value'] <= 0) {
 					return 'recovering';
 				}
@@ -1434,19 +1557,19 @@ function mikrotik_fleet_card_state(string $key, int $site): string {
  * Render a complete Fleet Dashboard card.
  *
  * @param string $key      The card identifier.
- * @param int    $site     The Site scope.
+ * @param int[]  $sites    The Site scope.
  * @param bool   $expanded Whether the card opens expanded.
  *
  * @return string '' for an unknown key.
  */
-function mikrotik_fleet_render_card(string $key, int $site, bool $expanded = false): string {
-	$meta = mikrotik_fleet_card_meta($site);
+function mikrotik_fleet_render_card(string $key, array $sites, bool $expanded = false): string {
+	$meta = mikrotik_fleet_card_meta($sites);
 
 	if (!isset($meta[$key])) {
 		return '';
 	}
 
-	return mikrotik_dash_card_chrome($key, $meta[$key]['title'], $meta[$key]['span'], $meta[$key]['expandable'], $expanded, mikrotik_fleet_card_state($key, $site), mikrotik_fleet_card_body($key, $site));
+	return mikrotik_dash_card_chrome($key, $meta[$key]['title'], $meta[$key]['span'], $meta[$key]['expandable'], $expanded, mikrotik_fleet_card_state($key, $sites), mikrotik_fleet_card_body($key, $sites));
 }
 
 /**
@@ -1459,16 +1582,16 @@ function mikrotik_fleet_card_ajax(): string {
 		return mikrotik_dash_json(['error' => __('Invalid request. Please try again.', 'mikrotik')]);
 	}
 
-	$site = mikrotik_fleet_resolve_site();
-	$key  = isset_request_var('card') ? (string) get_nfilter_request_var('card') : '';
+	$sites = mikrotik_fleet_resolve_site();
+	$key   = isset_request_var('card') ? (string) get_nfilter_request_var('card') : '';
 
-	if (!isset(mikrotik_fleet_card_meta($site)[$key])) {
+	if (!isset(mikrotik_fleet_card_meta($sites)[$key])) {
 		return mikrotik_dash_json(['error' => __('Unknown card.', 'mikrotik')]);
 	}
 
 	$expanded = isset_request_var('expanded') && get_nfilter_request_var('expanded') === '1';
 
-	return mikrotik_dash_json(['card' => $key, 'html' => mikrotik_fleet_render_card($key, $site, $expanded)]);
+	return mikrotik_dash_json(['card' => $key, 'html' => mikrotik_fleet_render_card($key, $sites, $expanded)]);
 }
 
 /**
@@ -1481,9 +1604,9 @@ function mikrotik_fleet_layout_save(): string {
 		return mikrotik_dash_json(['error' => __('Invalid request. Please try again.', 'mikrotik')]);
 	}
 
-	$site = mikrotik_fleet_resolve_site();
+	$sites = mikrotik_fleet_resolve_site();
 
-	return mikrotik_dash_layout_store('mikrotik_fleet_layout', array_keys(mikrotik_fleet_card_meta($site)));
+	return mikrotik_dash_layout_store('mikrotik_fleet_layout', array_keys(mikrotik_fleet_card_meta($sites)));
 }
 
 /**
@@ -1494,13 +1617,14 @@ function mikrotik_fleet_layout_save(): string {
 function mikrotik_fleet_dashboard(): void {
 	global $config;
 
-	$site      = mikrotik_fleet_resolve_site();
-	$meta      = mikrotik_fleet_card_meta($site);
+	$sites     = mikrotik_fleet_resolve_site();
+	$scope     = mikrotik_fleet_site_value($sites);
+	$meta      = mikrotik_fleet_card_meta($sites);
 	$available = array_keys($meta);
 	$layout    = mikrotik_dash_layout_normalize(json_decode((string) read_user_setting('mikrotik_fleet_layout', '', true), true), $available);
 	$absent    = array_values(array_diff($available, $layout['order']));
 	$refresh   = (int) read_user_setting('mikrotik_fleet_refresh', 0);
-	$page      = $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . $site . '&header=false';
+	$page      = $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . $scope . '&header=false';
 
 	mikrotik_dash_print_css();
 	mikrotik_dash_print_scripts();
@@ -1508,23 +1632,25 @@ function mikrotik_fleet_dashboard(): void {
 
 	mikrotik_dash_toolbar([
 		[
-			'id'       => 'mikrotik_dashboard_site',
+			'id'       => 'site',
 			'label'    => __('Site', 'mikrotik'),
 			'url'      => 'mikrotik.php?action=fleet&site=',
-			'options'  => mikrotik_fleet_site_options(),
-			'selected' => $site,
+			'options'  => mikrotik_fleet_site_options($sites),
+			'selected' => $sites,
+			'multiple' => true,
+			'none'     => __('All Sites', 'mikrotik'),
 		],
 	], false, $absent, $meta, $refresh);
 
 	print '<div id="mikrotik_dashboard" class="ccGrid"'
 		. ' data-card-action="fleet_card" data-layout-action="fleet_layout" data-refresh-action="fleet_refresh"'
-		. ' data-scope-param="site" data-scope="' . $site . '"'
+		. ' data-scope-param="site" data-scope="' . html_escape($scope) . '"'
 		. ' data-refresh-page="' . html_escape($page) . '"'
 		. ' data-core-timer="' . html_escape((string) json_encode(mikrotik_dash_core_timer())) . '"'
-		. ' data-reload="' . html_escape('mikrotik.php?action=fleet&site=' . $site) . '">';
+		. ' data-reload="' . html_escape('mikrotik.php?action=fleet&site=' . $scope) . '">';
 
 	foreach ($layout['order'] as $key) {
-		print mikrotik_fleet_render_card($key, $site, !empty($layout['expanded'][$key]));
+		print mikrotik_fleet_render_card($key, $sites, !empty($layout['expanded'][$key]));
 	}
 
 	print '</div>';

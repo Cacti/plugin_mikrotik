@@ -913,7 +913,10 @@ function mikrotik_dash_print_refresh(int $seconds, string $page): void {
  * timespan selector, the add-card catalogue and the refresh controls.
  *
  * @param array    $pickers  Each: id, label, url (value is appended), options
- *                           (value => label) and selected.
+ *                           (value => label) and selected; a multiple picker
+ *                           (the Site filter) also sets multiple, takes a
+ *                           list of selected values and names its empty
+ *                           selection with none.
  * @param bool     $timespan Whether to offer Cacti's graph timespans.
  * @param string[] $absent   Card keys not currently on the page.
  * @param array    $meta     The card registry (key => title, ...).
@@ -931,11 +934,23 @@ function mikrotik_dash_toolbar(array $pickers, bool $timespan, array $absent, ar
 	print '<div class="ccToolbar">';
 
 	foreach ($pickers as $picker) {
+		$multiple = !empty($picker['multiple']);
+		$selected = array_map('strval', is_array($picker['selected']) ? $picker['selected'] : [$picker['selected']]);
+
 		print '<label class="ccToolbarLabel" for="' . html_escape($picker['id']) . '">' . html_escape($picker['label']) . '</label>';
-		print '<select id="' . html_escape($picker['id']) . '" class="mikrotikDashPicker" data-url="' . html_escape($picker['url']) . '">';
+
+		if ($multiple) {
+			print '<select id="' . html_escape($picker['id']) . '" class="mikrotikSiteFilter" multiple data-url="' . html_escape($picker['url']) . '"'
+				. ' data-none-text="' . html_escape($picker['none'] ?? '') . '"'
+				. ' data-selected-text="' . __esc('# Selected', 'mikrotik') . '"'
+				. ' data-check-all-text="' . __esc('Check All', 'mikrotik') . '"'
+				. ' data-uncheck-all-text="' . __esc('Uncheck All', 'mikrotik') . '">';
+		} else {
+			print '<select id="' . html_escape($picker['id']) . '" class="mikrotikDashPicker" data-url="' . html_escape($picker['url']) . '">';
+		}
 
 		foreach ($picker['options'] as $value => $label) {
-			print '<option value="' . html_escape((string) $value) . '"' . ((string) $value === (string) $picker['selected'] ? ' selected' : '') . '>' . html_escape($label) . '</option>';
+			print '<option value="' . html_escape((string) $value) . '"' . (in_array((string) $value, $selected, true) ? ' selected' : '') . '>' . html_escape($label) . '</option>';
 		}
 
 		print '</select>';

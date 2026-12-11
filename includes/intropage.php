@@ -1,0 +1,309 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Intropage integration: every Fleet Dashboard card is registered as an
+ * Intropage panel through Intropage's registration API. Panels register on
+ * install, re-sync from the poller (hash-checked, so cheap when unchanged) and
+ * unregister on uninstall. Intropage includes this file to call
+ * mikrotik_intropage_update(), which renders the card body for the panel.
+ * Everything here is a no-op when Intropage is not installed.
+ */
+
+include_once(__DIR__ . '/dashboard_fleet.php');
+
+/**
+ * The Intropage panel width for a Fleet Dashboard card span (out of 8).
+ *
+ * @param int $span The card's column span.
+ *
+ * @return string
+ */
+function mikrotik_intropage_width(int $span): string {
+	if ($span <= 2) {
+		return 'quarter-panel';
+	}
+
+	return $span >= 6 ? 'full-panel' : 'half-panel';
+}
+
+/**
+ * The Intropage panel definitions, one per Fleet Dashboard card.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function mikrotik_intropage_panels(): array {
+	$panels = [];
+
+	foreach (mikrotik_fleet_card_catalog() as $key => $card) {
+		$panels[] = [
+			'panel_id'     => 'mikrotik_fleet_' . $key,
+			'plugin'       => 'mikrotik',
+			'name'         => $card['title'],
+			'description'  => __('The %s card of the MikroTik Fleet Dashboard.', $card['title'], 'mikrotik'),
+			'class'        => 'mikrotik',
+			// PANEL_SYSTEM: the fleet data is not scoped per user.
+			'level'        => 0,
+			'width'        => mikrotik_intropage_width($card['span']),
+			'height'       => $card['expandable'] ? 'double' : 'normal',
+			'refresh'      => 300,
+			'trefresh'     => 0,
+			'update_func'  => 'mikrotik_intropage_update',
+			'include_file' => 'plugins/mikrotik/includes/intropage.php',
+			'enabled'      => true,
+			'request_vars' => [
+				['name' => 'site', 'type' => 'string', 'required' => false, 'default' => '-1'],
+			],
+		];
+	}
+
+	return $panels;
+}
+
+/**
+ * The sync state of a set of panel definitions: a hash of the definitions and
+ * the installed plugin version.
+ *
+ * @param array<int, array<string, mixed>> $panels The panel definitions.
+ *
+ * @return string
+ */
+function mikrotik_intropage_hash(array $panels): string {
+	$version = db_fetch_cell_prepared('SELECT version
+		FROM plugin_config
+		WHERE directory = ?',
+		['mikrotik']);
+
+	return sha1((string) json_encode($panels) . '|' . $version);
+}
+
+/**
+ * Register the panels with Intropage when their definitions changed since the
+ * last sync, a registration is missing or $force is set, and withdraw panels
+ * this plugin registered that are no longer defined.
+ *
+ * @param bool $force Re-register even when nothing changed.
+ *
+ * @return void
+ */
+function mikrotik_intropage_sync(bool $force = false): void {
+	if (!function_exists('intropage_register_panel')) {
+		return;
+	}
+
+	$panels     = mikrotik_intropage_panels();
+	$hash       = mikrotik_intropage_hash($panels);
+	$registered = intropage_get_panel_registrations('mikrotik');
+
+	if (!$force && read_config_option('mikrotik_intropage_sync', true) === $hash && cacti_sizeof($registered) === cacti_sizeof($panels)) {
+		return;
+	}
+
+	$synced = true;
+
+	foreach ($panels as $panel) {
+		$result = intropage_register_panel($panel);
+
+		if ($result !== true) {
+			$synced = false;
+
+			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel['panel_id'] . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
+		}
+	}
+
+	$defined = array_column($panels, 'panel_id');
+
+	foreach ($registered as $row) {
+		if (!in_array($row['panel_id'], $defined, true)) {
+			intropage_unregister_panel($row['panel_id']);
+		}
+	}
+
+	if ($synced) {
+		set_config_option('mikrotik_intropage_sync', $hash);
+	}
+}
+
+/**
+ * Withdraw every panel this plugin registered with Intropage and forget the
+ * sync state.
+ *
+ * @return void
+ */
+function mikrotik_intropage_unregister(): void {
+	if (function_exists('intropage_unregister_plugin_panels')) {
+		intropage_unregister_plugin_panels('mikrotik');
+	}
+
+	db_execute_prepared('DELETE FROM settings
+		WHERE name = ?',
+		['mikrotik_intropage_sync']);
+}
+
+/**
+ * The Fleet Dashboard card a panel renders, or '' for an unknown panel.
+ *
+ * @param string $panel_id The Intropage panel id.
+ *
+ * @return string
+ */
+function mikrotik_intropage_card_key(string $panel_id): string {
+	$prefix = 'mikrotik_fleet_';
+
+	if (strncmp($panel_id, $prefix, strlen($prefix)) !== 0) {
+		return '';
+	}
+
+	$key = substr($panel_id, strlen($prefix));
+
+	return array_key_exists($key, mikrotik_fleet_card_catalog()) ? $key : '';
+}
+
+/**
+ * Map a card severity to an Intropage alarm color.
+ *
+ * @param string $state The card severity ('up', 'recovering', 'down', ...).
+ *
+ * @return string 'red', 'yellow', 'green' or 'grey'.
+ */
+function mikrotik_intropage_alarm(string $state): string {
+	switch ($state) {
+		case 'down':
+		case 'crit':
+		case 'error':
+			return 'red';
+		case 'recovering':
+		case 'warn':
+		case 'warning':
+			return 'yellow';
+		case 'up':
+		case 'ok':
+			return 'green';
+	}
+
+	return 'grey';
+}
+
+/**
+ * The stylesheet link the card bodies need inside Intropage.
+ *
+ * @return string
+ */
+function mikrotik_intropage_stylesheet(): string {
+	global $config;
+
+	$file = $config['base_path'] . '/plugins/mikrotik/css/mikrotik.css';
+
+	return '<link rel="stylesheet" type="text/css" href="' . html_escape($config['url_path'] . 'plugins/mikrotik/css/mikrotik.css?v=' . (is_file($file) ? (int) filemtime($file) : 0)) . '">';
+}
+
+/**
+ * A short panel notice.
+ *
+ * @param string $message The message.
+ *
+ * @return string
+ */
+function mikrotik_intropage_notice(string $message): string {
+	return mikrotik_intropage_stylesheet() . mikrotik_dash_empty($message);
+}
+
+/**
+ * The short stand-in for a card too large for an Intropage panel: a link to
+ * the Fleet Dashboard, after the fleet overview for the Devices card.
+ *
+ * @param string $key   The card identifier.
+ * @param int[]  $sites The Site scope.
+ *
+ * @return string
+ */
+function mikrotik_intropage_fallback(string $key, array $sites): string {
+	global $config;
+
+	$url = $config['url_path'] . 'plugins/mikrotik/mikrotik.php?action=fleet&site=' . mikrotik_fleet_site_value($sites);
+
+	return mikrotik_intropage_stylesheet()
+		. ($key === 'devices' ? mikrotik_fleet_body_overview($sites) : '')
+		. '<p class="mikrotikDashNote">' . __esc('This card holds too much data to show here.', 'mikrotik')
+		. ' <a href="' . html_escape($url) . '">' . __esc('Open the Fleet Dashboard', 'mikrotik') . '</a></p>';
+}
+
+/**
+ * Keep panel HTML within Intropage's data column, using the fallback when the
+ * HTML is too large.
+ *
+ * @param string $html     The panel HTML.
+ * @param string $fallback The short stand-in.
+ * @param int    $limit    The largest HTML size, in bytes.
+ *
+ * @return string
+ */
+function mikrotik_intropage_fit(string $html, string $fallback, int $limit = 60000): string {
+	return strlen($html) < $limit ? $html : $fallback;
+}
+
+/**
+ * Render a panel: the card body (no card chrome) and its alarm, a "not in
+ * use" notice for an optional card with no data in the Site scope, or a
+ * notice for an unknown panel.
+ *
+ * @param string $key   The card identifier ('' when unknown).
+ * @param int[]  $sites The Site scope.
+ *
+ * @return array{data: string, alarm: string}
+ */
+function mikrotik_intropage_render(string $key, array $sites): array {
+	if ($key === '') {
+		return ['data' => mikrotik_intropage_notice(__('This MikroTik panel is no longer available.', 'mikrotik')), 'alarm' => 'grey'];
+	}
+
+	if (!mikrotik_fleet_card_available($key, $sites)) {
+		return ['data' => mikrotik_intropage_notice(__('Not in use: this data is not collected for the selected Sites.', 'mikrotik')), 'alarm' => 'grey'];
+	}
+
+	$html = mikrotik_intropage_stylesheet() . '<div class="mikrotikIntropagePanel">' . mikrotik_fleet_card_body($key, $sites) . '</div>';
+
+	return [
+		'data'  => mikrotik_intropage_fit($html, mikrotik_intropage_fallback($key, $sites)),
+		'alarm' => mikrotik_intropage_alarm(mikrotik_fleet_card_state($key, $sites)),
+	];
+}
+
+/**
+ * Intropage update function for every MikroTik panel. The Site scope comes
+ * from the panel's 'site' variable (all Sites when absent).
+ *
+ * @param array $panel   The Intropage panel (panel_id, id, vars, ...).
+ * @param int   $user_id The Intropage user (0 for the poller).
+ *
+ * @return void
+ */
+function mikrotik_intropage_update(array $panel, int $user_id): void {
+	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
+
+	$panel['data']  = $result['data'];
+	$panel['alarm'] = $result['alarm'];
+
+	save_panel_result($panel, $user_id);
+}

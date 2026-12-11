@@ -242,6 +242,53 @@ function mikrotikDashGuardPageTimer(grid, gridSelector, match) {
 	window.mikrotikDashTimerGuard = observer;
 }
 
+/* The value of a multi-select Site filter: the selected site ids in ascending
+ * order joined by ',', or -1 (all Sites) when none is selected. */
+function mikrotikDashSiteValue(filter) {
+	var values = ($(filter).val() || []).map(function(value) {
+		return Number.parseInt(value, 10);
+	}).filter(function(value) {
+		return !Number.isNaN(value);
+	}).sort(function(a, b) {
+		return a - b;
+	});
+
+	return values.length ? values.join(',') : '-1';
+}
+
+/* Wire the multi-select Site filter (select#site.mikrotikSiteFilter): enhance it
+ * with jQuery UI MultiSelect when Cacti ships it (else it stays a native
+ * multiple select) and, once the selection is closed or changed, reload the
+ * dashboard for the selected Sites. */
+function mikrotikDashSiteFilter(cfg) {
+	$('select.mikrotikSiteFilter').each(function() {
+		var filter = $(this);
+
+		function apply() {
+			var site = mikrotikDashSiteValue(filter);
+
+			if (site !== String(cfg.scope) && filter.data('url')) {
+				mikrotikDashLoad(filter.data('url') + encodeURIComponent(site));
+			}
+		}
+
+		if (typeof $.fn.multiselect === 'function') {
+			filter.multiselect({
+				noneSelectedText: filter.data('noneText'),
+				selectedText: filter.data('selectedText'),
+				checkAllText: filter.data('checkAllText'),
+				uncheckAllText: filter.data('uncheckAllText'),
+				selectedList: 2,
+				header: true,
+				height: 'auto',
+				close: apply
+			});
+		} else {
+			filter.off('change.mikrotik').on('change.mikrotik', apply);
+		}
+	});
+}
+
 /* Wire a dashboard grid to the shared card chrome plus the plugin's extras:
  * the Site/Device pickers, Cacti's timespan selector, the auto-refresh
  * interval and the manual refresh-all. */
@@ -395,6 +442,8 @@ function initMikrotikDashboard() {
 				}
 			});
 		});
+
+		mikrotikDashSiteFilter(cfg);
 
 		// Changing the timespan re-renders the dashboard so Cacti's session timespan
 		// selector picks up predefined_timespan, which drives the graph cards and
