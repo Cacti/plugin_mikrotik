@@ -87,7 +87,7 @@ function mikrotik_intropage_panels(): array {
  * @return string
  */
 function mikrotik_intropage_hash(array $panels): string {
-	return sha1((string) json_encode($panels) . '|' . mikrotik_intropage_version());
+	return hash('sha256', (string) json_encode($panels) . '|' . mikrotik_intropage_version());
 }
 
 /**

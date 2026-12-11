@@ -1139,10 +1139,11 @@ function mikrotik_fleet_body_trees(array $sites, ?int $lines = null): string {
  * Render the wireless access point and client summary.
  *
  * @param int[] $sites The Site scope.
+ * @param ?int  $lines The panel row limit; null for none.
  *
  * @return string
  */
-function mikrotik_fleet_body_wireless(array $sites): string {
+function mikrotik_fleet_body_wireless(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
 	$aps = db_fetch_assoc_prepared("SELECT a.host_id, h.description, a.apSSID, a.apBand, a.apClientCount, a.apNoiseFloor, a.apOverallTxCCQ

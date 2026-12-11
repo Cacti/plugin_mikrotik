@@ -499,4 +499,31 @@ describe('Intropage panel rendering', function () {
 			->and(mikrotik_fleet_cut())->toBe(2)
 			->and(substr_count(mikrotik_dash_dhcp_summary($row, 7), 'mikrotikDashSection'))->toBe(2);
 	});
+
+	it('fits the Wireless card to the panel rows', function () {
+		$aps = [];
+
+		for ($i = 1; $i <= 4; $i++) {
+			$aps[] = ['host_id' => $i, 'description' => 'ap-' . $i, 'apSSID' => 'ssid-' . $i, 'apBand' => '5ghz', 'apClientCount' => $i, 'apNoiseFloor' => -100, 'apOverallTxCCQ' => 90];
+		}
+
+		mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM plugin_mikrotik_wireless_aps', '1');
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_mikrotik_wireless_aps') !== false && $params === [20];
+		}, $aps);
+		mikrotik_test_mock_db('db_fetch_row_prepared', 'FROM plugin_mikrotik_wireless_registrations', ['clients' => 3, 'strength' => -60, 'snr' => 30, 'weakest' => -70]);
+
+		$normal = mikrotik_intropage_render('wireless', [20], 5)['data'];
+
+		expect($normal)->toContain('mikrotikFleetTiles')
+			->and($normal)->not->toContain('ssid-1')
+			->and(mikrotik_fleet_cut())->toBe(4)
+			->and($normal)->toContain('more</a>');
+
+		$double = mikrotik_intropage_render('wireless', [20], 10)['data'];
+
+		expect(substr_count($double, '<tr'))->toBe(5)
+			->and(mikrotik_fleet_cut())->toBe(0)
+			->and($double)->not->toContain('more</a>');
+	});
 });
