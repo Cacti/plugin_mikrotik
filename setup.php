@@ -1292,11 +1292,19 @@ function mikrotik_host_top(): void {
 			$ssl_array['on'] = __('Yes (currently unreachable)', 'mikrotik');
 		}
 
+		// A device without stored credentials starts on SSL when api-ssl answers
+		$has_credentials = isset($is_tik['user']);
+		$ssl_value       = $has_credentials ? (string) ($is_tik['ssl'] ?? '') : ($ssl_available ? 'on' : '');
+
+		if ($ssl_value !== 'on') {
+			$ssl_description .= ' ' . __('Without SSL the RouterOS API sends the password unencrypted.', 'mikrotik');
+		}
+
 		$mikrotik_ssl_field = [
 			'method'        => 'drop_array',
 			'friendly_name' => __('SSL', 'mikrotik'),
 			'description'   => $ssl_description,
-			'value'         => (isset($is_tik['ssl']) ? $is_tik['ssl'] : ''),
+			'value'         => $ssl_value,
 			'default'       => '',
 			'array'         => $ssl_array
 		];

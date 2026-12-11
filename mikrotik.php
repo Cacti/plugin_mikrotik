@@ -24,6 +24,7 @@
 
 chdir('../../');
 include('./include/auth.php');
+include_once('./plugins/mikrotik/includes/dashboard_common.php');
 
 set_default_action('devices');
 
@@ -592,6 +593,7 @@ function mikrotik_interfaces(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT mti.*, h.hostname, h.description, h.disabled,
@@ -906,6 +908,7 @@ function mikrotik_queues(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT mtq.*, h.hostname, h.description, h.disabled
@@ -1161,6 +1164,7 @@ function mikrotik_trees(): void {
 
 	$sql_where = "WHERE hrswls.name!=''";
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -1415,6 +1419,7 @@ function mikrotik_wireless_aps(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -1744,6 +1749,7 @@ function mikrotik_users(): void {
 
 	$sql_where = "WHERE hrswr.name!=''";
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -2092,6 +2098,7 @@ function mikrotik_devices(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('status') != '-1') {
@@ -3363,6 +3370,7 @@ function mikrotik_health(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT hs.*, h.hostname, h.description
@@ -3665,6 +3673,7 @@ function mikrotik_wireless_regs(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	/* A MAC can map to several names; prefer DHCP-provided names (source 0) over DNS fallbacks, then the newest, so rows are not duplicated. */
@@ -3933,6 +3942,7 @@ function mikrotik_dhcp(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -4180,6 +4190,7 @@ function mikrotik_dns(bool $export = false): void {
 									INNER JOIN host AS h
 									ON dns.host_id=h.id
 									WHERE type != "-1"
+									AND ' . mikrotik_allowed_host_clause() . '
 									ORDER BY type');
 
 		if (cacti_sizeof($types)) {
@@ -4255,6 +4266,7 @@ function mikrotik_dns(bool $export = false): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 
 	if (get_request_var('device') != '-1') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
@@ -4361,25 +4373,7 @@ function mikrotik_dns(bool $export = false): void {
 
 		print '<script type="text/javascript" ' . plugin_mikrotik_csp_nonce() . '>$(function() { $("a.hyperLink, img").tooltip(); });</script>';
 	} else {
-		$output = '';
-
-		foreach ($display_text as $id => $data) {
-			$output .= ($output != '' ? ',' : '') . $data['display'];
-		}
-
-		$output .= PHP_EOL;
-
-		if (cacti_sizeof($data_rows)) {
-			foreach ($data_rows as $row) {
-				$output .= '"' .
-					$row['description'] . '","' .
-					$row['type'] . '","' .
-					$row['data'] . '","' .
-					$row['name'] . '",' .
-					$row['ttl'] . ',"' .
-					$row['last_updated'] . '"' . PHP_EOL;
-			}
-		}
+		$output = mikrotik_csv_export($display_text, $data_rows);
 
 		header('Content-type: application/csv');
 		header('Content-Disposition: attachment; filename=mikrotik_dns.csv');
@@ -4545,6 +4539,7 @@ function mikrotik_list(bool $export = false): void {
 									FROM plugin_mikrotik_lists AS lists
 									INNER JOIN host AS h
 									ON lists.host_id=h.id
+									WHERE ' . mikrotik_allowed_host_clause() . '
 									ORDER BY list');
 
 		if (cacti_sizeof($lists)) {
@@ -4599,6 +4594,7 @@ function mikrotik_list(bool $export = false): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 
 	if (get_request_var('device') != '-1') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
@@ -4693,31 +4689,72 @@ function mikrotik_list(bool $export = false): void {
 
 		print '<script type="text/javascript" ' . plugin_mikrotik_csp_nonce() . '>$(function() { $("a.hyperLink, img").tooltip(); });</script>';
 	} else {
-		$output = '';
-
-		foreach ($display_text as $id => $data) {
-			$output .= ($output != '' ? ',' : '') . $data['display'];
-		}
-
-		$output .= PHP_EOL;
-
-		if (cacti_sizeof($data_rows)) {
-			foreach ($data_rows as $row) {
-				$output .= '"' .
-					$row['description'] . '","' .
-					$row['list'] . '","' .
-					$row['address'] . '","' .
-					$row['dynamic'] . '","' .
-					$row['disabled'] . '","' .
-					$row['timeout'] . ',"' .
-					$row['last_updated'] . '"' . PHP_EOL;
-			}
-		}
+		$output = mikrotik_csv_export($display_text, $data_rows);
 
 		header('Content-type: application/csv');
 		header('Content-Disposition: attachment; filename=mikrotik_lists.csv');
 		print $output;
 	}
+}
+
+/**
+ * Builds one CSV line. Every cell is quoted with embedded quotes doubled, and
+ * a non-numeric cell starting with = + - @ tab or carriage return is prefixed
+ * with ' so a spreadsheet does not evaluate it as a formula: DNS cache entries
+ * and address list values come from the router and its clients.
+ *
+ * @param array<int, mixed> $fields The cell values.
+ *
+ * @return string The line, ending in PHP_EOL.
+ */
+function mikrotik_csv_line(array $fields): string {
+	$cells = [];
+
+	foreach ($fields as $field) {
+		$field = (string) $field;
+
+		if ($field !== '' && !is_numeric($field) && strpbrk($field[0], "=+-@\t\r") !== false) {
+			$field = "'" . $field;
+		}
+
+		$cells[] = '"' . str_replace('"', '""', $field) . '"';
+	}
+
+	return implode(',', $cells) . PHP_EOL;
+}
+
+/**
+ * Builds a CSV export: a header line from a list view's column definitions,
+ * then one line per row with the same columns. A definition key such as
+ * 'dns.ttl' reads the row's 'ttl' value.
+ *
+ * @param array<string, array<string, mixed>> $display_text The list view columns.
+ * @param array<int, array<string, mixed>>    $data_rows    The rows to export.
+ *
+ * @return string
+ */
+function mikrotik_csv_export(array $display_text, array $data_rows): string {
+	$columns = [];
+	$headers = [];
+
+	foreach ($display_text as $key => $data) {
+		$columns[] = substr((string) $key, (int) strrpos('.' . $key, '.'));
+		$headers[] = $data['display'];
+	}
+
+	$output = mikrotik_csv_line($headers);
+
+	foreach ($data_rows as $row) {
+		$fields = [];
+
+		foreach ($columns as $column) {
+			$fields[] = $row[$column] ?? '';
+		}
+
+		$output .= mikrotik_csv_line($fields);
+	}
+
+	return $output;
 }
 
 /**
@@ -4776,6 +4813,7 @@ function mikrotik_device_options(): void {
 		FROM plugin_mikrotik_system AS hrs
 		INNER JOIN host AS h
 		ON hrs.host_id = h.id
+		WHERE ' . mikrotik_allowed_host_clause() . '
 		ORDER BY description');
 
 	foreach ($hosts as $h) {

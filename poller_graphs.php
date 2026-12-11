@@ -364,7 +364,7 @@ function add_host_dq_graphs(int $host_id, int $dq, string $field = '', string $r
 function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 	global $config;
 
-	$php_bin = cacti_escapeshellarg(read_config_option('path_php_binary'));
+	$php_bin = (string) read_config_option('path_php_binary');
 	$base    = $config['base_path'];
 
 	$name = db_fetch_cell_prepared('SELECT name
@@ -402,10 +402,10 @@ function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 
 		print "NOTE: Adding Graph: '$name' for Host: " . $host_id . PHP_EOL;
 
-		$command = $php_bin . ' -q ' . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
-			" --graph-template-id=$graph_template_id" .
-			' --graph-type=cg' .
-			' --host-id=' . $host_id;
+		$command = [$php_bin, '-q', $base . '/cli/add_graphs.php',
+			'--graph-template-id=' . $graph_template_id,
+			'--graph-type=cg',
+			'--host-id=' . $host_id];
 
 		execute_automation($command, 'Template Graph', $name);
 	}
@@ -430,7 +430,7 @@ function mikrotik_gt_graph(int $host_id, int $graph_template_id): void {
 function add_summary_graphs(int $host_id, int $host_template): void {
 	global $config;
 
-	$php_bin = cacti_escapeshellarg(read_config_option('path_php_binary'));
+	$php_bin = (string) read_config_option('path_php_binary');
 	$base    = $config['base_path'];
 
 	$return_code = 0;
@@ -439,14 +439,14 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 		// add the host
 		debug('Adding Host');
 
-		$command = $php_bin . ' -q ' . cacti_escapeshellarg($base . '/cli/add_device.php') .
-			" --description='Summary Device' --ip=summary --template=$host_template --version=0 --avail=none";
+		$command = [$php_bin, '-q', $base . '/cli/add_device.php',
+			'--description=Summary Device', '--ip=summary', '--template=' . $host_template, '--version=0', '--avail=none'];
 
 		execute_automation($command, 'Device Creation', 'Summary Device');
 	} else {
 		debug('Reindexing Host');
 
-		$command = $php_bin . ' -q ' . cacti_escapeshellarg($base . '/cli/poller_reindex_hosts.php') . " -id=$host_id -qid=All";
+		$command = [$php_bin, '-q', $base . '/cli/poller_reindex_hosts.php', '-id=' . $host_id, '-qid=All'];
 
 		execute_automation($command, 'Device Re-Index', 'Summary Device');
 	}
@@ -497,10 +497,10 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 
 				print "NOTE: Adding item for Graph Template: '$name' for Host: '$host_id'" . PHP_EOL;
 
-				$command = $php_bin . ' -q ' . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
-					' --graph-template-id=' . cacti_escapeshellarg($gt['graph_template_id']) .
-					' --graph-type=cg' .
-					' --host-id=' . $host_id;
+				$command = [$php_bin, '-q', $base . '/cli/add_graphs.php',
+					'--graph-template-id=' . (int) $gt['graph_template_id'],
+					'--graph-type=cg',
+					'--host-id=' . $host_id];
 
 				execute_automation($command, 'Template Graphs', $name);
 			}
@@ -546,7 +546,7 @@ function add_summary_graphs(int $host_id, int $host_template): void {
 function mikrotik_dq_graphs(int $host_id, int $query_id, int $graph_template_id, int $query_type_id, string $field = '', string $regex = '', bool $include = true): void {
 	global $config, $php_bin, $path_grid;
 
-	$php_bin = cacti_escapeshellarg(read_config_option('path_php_binary'));
+	$php_bin = (string) read_config_option('path_php_binary');
 	$base    = $config['base_path'];
 
 	if ($field == '') {
@@ -599,11 +599,12 @@ function mikrotik_dq_graphs(int $host_id, int $query_id, int $graph_template_id,
 					continue;
 				}
 
-				$command = $php_bin . ' -q ' . cacti_escapeshellarg($base . '/cli/add_graphs.php') .
-					" --graph-template-id=$graph_template_id --graph-type=ds" .
-					" --snmp-query-type-id=$query_type_id --host-id=" . $host_id .
-					" --snmp-query-id=$query_id --snmp-field=" . cacti_escapeshellarg($field) .
-					' --snmp-value=' . cacti_escapeshellarg($field_value);
+				// An argument list, not a shell string: field values come from the device
+				$command = [$php_bin, '-q', $base . '/cli/add_graphs.php',
+					'--graph-template-id=' . $graph_template_id, '--graph-type=ds',
+					'--snmp-query-type-id=' . $query_type_id, '--host-id=' . $host_id,
+					'--snmp-query-id=' . $query_id, '--snmp-field=' . $field,
+					'--snmp-value=' . $field_value];
 
 				execute_automation($command, 'Data Query Graph', $field_value);
 			}
@@ -612,25 +613,60 @@ function mikrotik_dq_graphs(int $host_id, int $query_id, int $graph_template_id,
 }
 
 /**
- * Runs a shell command (typically Cacti's add_graphs.php CLI tool) and
- * prints a success/warning summary of its output. Called from
+ * Runs a Cacti CLI tool (typically add_graphs.php) and prints a
+ * success/warning summary of its output. Called from
  * mikrotik_gt_graph(), add_summary_graphs(), and mikrotik_dq_graphs()
  * after building each graph-creation command.
  *
- * @param string $command     The shell command to execute.
- * @param string $type        A short label describing the command's
- *                            purpose, used in the printed summary.
- * @param string $field_value An identifying value (e.g. the graphed
- *                            item's field value) included in the
- *                            printed summary.
+ * The command is an argument list started without a shell, so values
+ * collected from the device, such as PPPoE user, queue and interface names,
+ * cannot be interpreted as shell syntax. Quoting cannot guarantee that on
+ * Windows, where cmd.exe does not honour the escaping
+ * cacti_escapeshellarg() applies.
+ *
+ * @param array<int, string> $command     The program and its arguments.
+ * @param string             $type        A short label describing the
+ *                                        command's purpose, used in the
+ *                                        printed summary.
+ * @param string             $field_value An identifying value (e.g. the
+ *                                        graphed item's field value)
+ *                                        included in the printed summary.
  *
  * @return void
  */
-function execute_automation(string $command, string $type, string $field_value = ''): void {
+function execute_automation(array $command, string $type, string $field_value = ''): void {
 	$return = 0;
 	$output = [];
+	$null    = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+	$binary  = (string) ($command[0] ?? '');
+	$process = false;
 
-	$lline = exec($command, $output, $return);
+	// A bare name is looked up on the PATH by proc_open() itself
+	if (strpbrk($binary, '/\\') === false || is_executable($binary)) {
+		$process = @proc_open(array_map('strval', $command), [
+			0 => ['file', $null, 'r'],
+			1 => ['pipe', 'w'],
+			2 => defined('STDERR') ? STDERR : ['file', $null, 'w'],
+		], $pipes);
+	}
+
+	if (is_resource($process)) {
+		$stdout = (string) stream_get_contents($pipes[1]);
+
+		fclose($pipes[1]);
+
+		$return = proc_close($process);
+
+		// Match exec(): one entry per line without trailing whitespace
+		foreach (explode("\n", rtrim($stdout, "\r\n")) as $line) {
+			if ($stdout !== '') {
+				$output[] = rtrim($line);
+			}
+		}
+	} else {
+		$return   = 1;
+		$output[] = 'Unable to start ' . $binary;
+	}
 
 	if ($return > 0) {
 		print "WARNING: Error for $type command and item '$field_value' Error Code:'$return'. Results below." . PHP_EOL;

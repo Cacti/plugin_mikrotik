@@ -26,6 +26,89 @@
  */
 
 /**
+ * The ids of the MikroTik devices the logged in user may see under Cacti's
+ * device and graph permissions, as returned by get_allowed_devices(). Memoized
+ * per request.
+ *
+ * Returns null when there is no web user, for example when a poller or the
+ * Intropage poller renders data, so those callers keep seeing every device.
+ *
+ * @param bool $reset Forget the memoized ids.
+ *
+ * @return array<int, int>|null
+ */
+function mikrotik_allowed_host_ids(bool $reset = false): ?array {
+	static $ids = null;
+
+	if ($reset) {
+		$ids = null;
+	}
+
+	$session_key = defined('SESS_USER_ID') ? SESS_USER_ID : 'sess_user_id';
+
+	if (empty($_SESSION[$session_key])) {
+		return null;
+	}
+
+	if ($ids === null) {
+		$ids        = [];
+		$total_rows = -1;
+
+		$hosts = get_allowed_devices('h.id IN (SELECT host_id FROM plugin_mikrotik_system)', 'description', '', $total_rows);
+
+		foreach ((is_array($hosts) ? $hosts : []) as $host) {
+			$ids[(int) $host['id']] = (int) $host['id'];
+		}
+	}
+
+	return $ids;
+}
+
+/**
+ * An SQL predicate limiting a host id column to the devices the logged in
+ * user may see (see mikrotik_allowed_host_ids()). The ids are integers.
+ *
+ * @param string $column The host id column, e.g. 'h.id'.
+ *
+ * @return string
+ */
+function mikrotik_allowed_host_clause(string $column = 'h.id'): string {
+	$ids = mikrotik_allowed_host_ids();
+
+	if ($ids === null) {
+		return '1=1';
+	}
+
+	return cacti_sizeof($ids) ? $column . ' IN (' . implode(',', $ids) . ')' : '1=0';
+}
+
+/**
+ * Appends mikrotik_allowed_host_clause() to a list view's WHERE clause, which
+ * is either empty or starts with 'WHERE'.
+ *
+ * @param string $sql_where The WHERE clause built so far.
+ * @param string $column    The host id column.
+ *
+ * @return string
+ */
+function mikrotik_permission_where(string $sql_where, string $column = 'h.id'): string {
+	return $sql_where . (strlen($sql_where) ? ' AND ' : 'WHERE ') . mikrotik_allowed_host_clause($column);
+}
+
+/**
+ * Whether the logged in user may see a device.
+ *
+ * @param int $host_id The host id.
+ *
+ * @return bool
+ */
+function mikrotik_host_allowed(int $host_id): bool {
+	$ids = mikrotik_allowed_host_ids();
+
+	return $ids === null || isset($ids[$host_id]);
+}
+
+/**
  * Emit the dashboard stylesheets: the shared Card API chrome and chart widgets
  * (only when the running Cacti core does not ship them), the plugin's base
  * rules and the active theme's override file when one is shipped.

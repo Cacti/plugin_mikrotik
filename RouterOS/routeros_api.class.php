@@ -24,6 +24,10 @@ class RouterosAPI {
 	var $timeout   = 3;     //  Connection attempt timeout and data read timeout
 	var $attempts  = 5;     //  Connection attempt count
 	var $delay     = 3;     //  Delay between connection attempts in seconds
+	var $max_word_bytes  = 8388608;   //  Largest single reply word accepted (8 MiB)
+	var $max_reply_bytes = 134217728; //  Largest whole reply accepted (128 MiB)
+	var $reply_timeout   = 300;       //  Seconds a whole reply may take, however steadily data arrives
+	private $read_deadline = 0.0;     //  microtime() by which the current reply must be complete
 
 	var $socket;            //  Variable for storing socket resource
 	var $socket_connected = false; //  True once the transport (incl. TLS handshake) opened on a connect() attempt
@@ -333,6 +337,10 @@ class RouterosAPI {
 		$data = '';
 
 		while (strlen($data) < $length) {
+			if ($this->read_deadline > 0 && microtime(true) >= $this->read_deadline) {
+				throw new RuntimeException('RouterOS API reply took longer than ' . $this->reply_timeout . ' seconds');
+			}
+
 			$chunk = fread($this->socket, $length - strlen($data));
 
 			if ($chunk === false || $chunk === '') {
@@ -359,10 +367,13 @@ class RouterosAPI {
 	public function read($parse = true) {
 		$RESPONSE     = [];
 		$receiveddone = false;
+		$total        = 0;
 
 		if (!is_resource($this->socket)) {
 			return $parse ? $this->parseResponse(['!fatal']) : ['!fatal'];
 		}
+
+		$this->read_deadline = $this->reply_timeout > 0 ? microtime(true) + $this->reply_timeout : 0.0;
 
 		try {
 			while (true) {
@@ -398,6 +409,17 @@ class RouterosAPI {
 					}
 				} else {
 					$LENGTH = $BYTE;
+				}
+
+				// A device controls these lengths: refuse one that would exhaust memory
+				if ($LENGTH > $this->max_word_bytes) {
+					throw new RuntimeException('RouterOS API reply word of ' . $LENGTH . ' bytes exceeds the ' . $this->max_word_bytes . ' byte limit');
+				}
+
+				$total += $LENGTH;
+
+				if ($total > $this->max_reply_bytes) {
+					throw new RuntimeException('RouterOS API reply exceeds the ' . $this->max_reply_bytes . ' byte limit');
 				}
 
 				$_ = '';

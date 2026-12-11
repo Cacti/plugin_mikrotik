@@ -1,0 +1,102 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * The MikroTik list views and dashboards are limited to the devices Cacti's
+ * device permissions allow the logged in user to see. Before this, any user
+ * with the MikroTik Viewer realm saw DHCP leases, PPPoE/HotSpot users, DNS
+ * caches and address lists of every MikroTik device.
+ */
+
+if (!function_exists('get_allowed_devices')) {
+	function get_allowed_devices($sql_where = '', $sql_order = 'description', $sql_limit = '', &$total_rows = 0, $user_id = 0, $device_id = 0) {
+		$GLOBALS['__test_allowed_devices_calls'][] = $sql_where;
+
+		return $GLOBALS['__test_allowed_devices'] ?? [];
+	}
+}
+
+require_once dirname(__DIR__, 2) . '/includes/dashboard_device.php';
+
+beforeEach(function () {
+	mikrotik_test_reset_db_mocks();
+
+	$GLOBALS['__test_allowed_devices']       = [['id' => 5], ['id' => 9]];
+	$GLOBALS['__test_allowed_devices_calls'] = [];
+
+	unset($_SESSION['sess_user_id']);
+	mikrotik_allowed_host_ids(true);
+});
+
+afterEach(function () {
+	unset($_SESSION['sess_user_id']);
+	mikrotik_allowed_host_ids(true);
+});
+
+test('a poller or CLI context without a web user is not restricted', function () {
+	expect(mikrotik_allowed_host_ids())->toBeNull()
+		->and(mikrotik_allowed_host_clause())->toBe('1=1')
+		->and(mikrotik_host_allowed(7))->toBeTrue()
+		->and(mikrotik_fleet_scope([3]))->toBe(['(h.site_id IN (?))', [3]])
+		->and($GLOBALS['__test_allowed_devices_calls'])->toBe([]);
+});
+
+test('a web user only sees the MikroTik devices Cacti allows', function () {
+	$_SESSION['sess_user_id'] = 12;
+
+	expect(mikrotik_allowed_host_clause())->toBe('h.id IN (5,9)')
+		->and(mikrotik_permission_where(''))->toBe('WHERE h.id IN (5,9)')
+		->and(mikrotik_permission_where("WHERE hrswr.name!=''"))->toBe("WHERE hrswr.name!='' AND h.id IN (5,9)")
+		->and(mikrotik_host_allowed(5))->toBeTrue()
+		->and(mikrotik_host_allowed(7))->toBeFalse()
+		->and(mikrotik_fleet_scope([]))->toBe(['h.id IN (5,9)', []])
+		->and(mikrotik_fleet_scope([3]))->toBe(['(h.site_id IN (?)) AND h.id IN (5,9)', [3]]);
+
+	// one permission lookup per request, limited to MikroTik devices
+	expect($GLOBALS['__test_allowed_devices_calls'])->toBe(['h.id IN (SELECT host_id FROM plugin_mikrotik_system)']);
+});
+
+test('a web user without any allowed device matches nothing', function () {
+	$_SESSION['sess_user_id']          = 12;
+	$GLOBALS['__test_allowed_devices'] = [];
+
+	expect(mikrotik_allowed_host_clause('h.id'))->toBe('1=0')
+		->and(mikrotik_permission_where(''))->toBe('WHERE 1=0');
+});
+
+test('the Device Dashboard refuses a device the user may not see', function () {
+	$_SESSION['sess_user_id'] = 12;
+
+	mikrotik_test_mock_db('db_fetch_cell_prepared', 'plugin_mikrotik_system', '1');
+
+	expect(mikrotik_dash_device_exists(5))->toBeTrue()
+		->and(mikrotik_dash_device_exists(7))->toBeFalse();
+});
+
+test('every MikroTik list view applies the permission clause', function () {
+	$source = plugin_test_read_source('mikrotik.php');
+
+	expect(substr_count($source, '$sql_where = mikrotik_permission_where($sql_where);'))
+		->toBe(substr_count($source, '$sql_order = get_order_string();'));
+});

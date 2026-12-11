@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 12:25-0500\n"
+"POT-Creation-Date: 2026-12-11 17:07-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -2043,6 +2043,10 @@ msgstr ""
 
 #: setup.php
 msgid "Yes (currently unreachable)"
+msgstr ""
+
+#: setup.php
+msgid "Without SSL the RouterOS API sends the password unencrypted."
 msgstr ""
 
 #: setup.php
