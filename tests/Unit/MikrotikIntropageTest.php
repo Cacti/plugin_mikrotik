@@ -166,10 +166,11 @@ describe('Intropage panel definitions', function () {
 			->and($ids)->toContain('mikrotik_fleet_health_fans');
 	});
 
-	it('maps card spans to panel widths', function () {
-		expect(mikrotik_intropage_width(2))->toBe('quarter-panel')
-			->and(mikrotik_intropage_width(4))->toBe('half-panel')
-			->and(mikrotik_intropage_width(8))->toBe('full-panel');
+	it('uses one Intropage column for every panel but the Devices table', function () {
+		$widths = array_column(mikrotik_intropage_panels(), 'width', 'panel_id');
+
+		expect($widths['mikrotik_fleet_devices'])->toBe('half-panel')
+			->and(array_unique(array_values(array_diff_key($widths, ['mikrotik_fleet_devices' => true]))))->toBe(['quarter-panel']);
 	});
 
 	it('maps panel ids back to cards', function () {

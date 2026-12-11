@@ -34,21 +34,6 @@
 include_once(__DIR__ . '/dashboard_fleet.php');
 
 /**
- * The Intropage panel width for a Fleet Dashboard card span (out of 8).
- *
- * @param int $span The card's column span.
- *
- * @return string
- */
-function mikrotik_intropage_width(int $span): string {
-	if ($span <= 2) {
-		return 'quarter-panel';
-	}
-
-	return $span >= 6 ? 'full-panel' : 'half-panel';
-}
-
-/**
  * The request variable type of the panels' 'site' variable: numeric_list when
  * the installed Intropage supports it, otherwise string, which older Intropage
  * versions require (they reject unknown types).
@@ -76,7 +61,8 @@ function mikrotik_intropage_panels(): array {
 			'class'        => 'mikrotik',
 			// PANEL_SYSTEM: the fleet data is not scoped per user.
 			'level'        => 0,
-			'width'        => mikrotik_intropage_width($card['span']),
+			// One Intropage column, except the wide Devices table (two columns).
+			'width'        => $key === 'devices' ? 'half-panel' : 'quarter-panel',
 			'height'       => $card['expandable'] ? 'double' : 'normal',
 			'refresh'      => 300,
 			'trefresh'     => 0,
