@@ -39,6 +39,7 @@ require_once __DIR__ . '/../../setup.php';
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_version_is_seven_plus');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter_pair');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_reply_lost');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_fetch');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_clamp_uint32');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_clean_dns_name');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_uptime_dhms');
@@ -651,6 +652,35 @@ describe('mikrotik_api_reply_lost()', function () {
 		expect(mikrotik_api_reply_lost($api, ['!re', '=address=10.0.0.1', '!fatal'], ['id' => 7], 'Address List'))->toBeTrue();
 		expect($GLOBALS['__test_cacti_log'])->toHaveCount(1);
 		expect($GLOBALS['__test_cacti_log'][0])->toContain('Device[7] RouterOS API Address List reply ended early');
+		expect($api->connected)->toBeFalse();
+
+		fclose($router);
+	});
+});
+
+describe('mikrotik_api_fetch()', function () {
+	it('sends the command and returns the finished reply unparsed', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x11=address=10.0.0.1\x05!done\x00");
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_fetch($api, '/ip/firewall/address-list/print', ['id' => 7], 'Address List'))->toBe(['!re', '=address=10.0.0.1', '!done']);
+		expect(fread($router, 64))->toContain('/ip/firewall/address-list/print');
+		expect($GLOBALS['__test_cacti_log'])->toBe([]);
+		expect($api->connected)->toBeTrue();
+
+		fclose($router);
+	});
+
+	it('returns null and closes the connection when the reply is cut off', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x11=address");
+		stream_socket_shutdown($router, STREAM_SHUT_WR);
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_fetch($api, '/ip/dns/cache/print', ['id' => 7], 'DNS Cache'))->toBeNull();
+		expect($GLOBALS['__test_cacti_log'])->toHaveCount(1);
+		expect($GLOBALS['__test_cacti_log'][0])->toContain('Device[7] RouterOS API DNS Cache reply ended early');
 		expect($api->connected)->toBeFalse();
 
 		fclose($router);
