@@ -808,7 +808,7 @@ function mikrotik_dash_body_wireless(int $host_id): string {
 				. mikrotik_dash_num_td($ap['apFreq'] !== null ? number_format_i18n((float) $ap['apFreq'], 0) . ' MHz' : __('N/A', 'mikrotik'), $ap['apFreq'])
 				. mikrotik_dash_num_td(number_format_i18n((int) $ap['apClientCount'], 0), (int) $ap['apClientCount'])
 				. mikrotik_dash_num_td($ap['apNoiseFloor'] !== null ? $ap['apNoiseFloor'] . ' dBm' : __('N/A', 'mikrotik'), $ap['apNoiseFloor'])
-				. mikrotik_dash_num_td($ap['apOverallTxCCQ'] !== null ? $ap['apOverallTxCCQ'] . '%' : __('N/A', 'mikrotik'), $ap['apOverallTxCCQ'])
+				. mikrotik_dash_num_td(mikrotik_dash_value($ap['apOverallTxCCQ'] !== null ? (float) $ap['apOverallTxCCQ'] : null, '%'), $ap['apOverallTxCCQ'])
 				. '</tr>';
 		}
 
