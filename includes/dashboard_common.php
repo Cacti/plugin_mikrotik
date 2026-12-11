@@ -48,7 +48,7 @@ function mikrotik_dash_print_css(): void {
 	print get_md5_include_css('plugins/mikrotik/css/mikrotik.css');
 
 	$theme   = get_selected_theme();
-	$shipped = ['classic', 'dark', 'deepness', 'midwinter', 'modern', 'paper-plane', 'paw', 'sunrise'];
+	$shipped = ['classic', 'dark', 'deepness', 'emerald', 'midwinter', 'modern', 'paper-plane', 'paw', 'sunrise'];
 
 	if (in_array($theme, $shipped, true) && file_exists($config['base_path'] . '/plugins/mikrotik/css/' . $theme . '.css')) {
 		print get_md5_include_css('plugins/mikrotik/css/' . $theme . '.css');

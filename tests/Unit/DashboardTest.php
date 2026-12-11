@@ -192,7 +192,7 @@ it('emits the plugin pill modifier the theme stylesheets colour', function () {
 		->and(mikrotik_dash_pill('Warn', 'recovering'))->toContain('mikrotikDashPill--warn')
 		->and(mikrotik_dash_pill('<b>', ''))->toContain('mikrotikDashPill--unknown">&lt;b&gt;</span>');
 
-	foreach (['classic', 'dark', 'deepness', 'midwinter', 'modern', 'paper-plane', 'paw', 'sunrise'] as $theme) {
+	foreach (['classic', 'dark', 'deepness', 'emerald', 'midwinter', 'modern', 'paper-plane', 'paw', 'sunrise'] as $theme) {
 		expect(file_get_contents(dirname(__DIR__, 2) . '/css/' . $theme . '.css'))->toContain('.mikrotikDashPill--unknown');
 	}
 });
