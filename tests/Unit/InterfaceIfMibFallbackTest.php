@@ -60,10 +60,21 @@ ob_get_clean();
  */
 function interface_fallback_host(): array {
 	return [
-		'id' => 4, 'description' => 'chr', 'hostname' => '192.0.2.1', 'snmp_community' => 'public',
-		'snmp_version' => 2, 'snmp_username' => '', 'snmp_password' => '', 'snmp_auth_protocol' => '',
-		'snmp_priv_passphrase' => '', 'snmp_priv_protocol' => '', 'snmp_context' => '', 'snmp_port' => 161,
-		'snmp_timeout' => 500, 'max_oids' => 10, 'snmp_engine_id' => '',
+		'id'                   => 4,
+		'description'          => 'chr',
+		'hostname'             => '192.0.2.1',
+		'snmp_community'       => 'public',
+		'snmp_version'         => 2,
+		'snmp_username'        => '',
+		'snmp_password'        => '',
+		'snmp_auth_protocol'   => '',
+		'snmp_priv_passphrase' => '',
+		'snmp_priv_protocol'   => '',
+		'snmp_context'         => '',
+		'snmp_port'            => 161,
+		'snmp_timeout'         => 500,
+		'max_oids'             => 10,
+		'snmp_engine_id'       => '',
 	];
 }
 
