@@ -48,6 +48,16 @@ function mikrotik_intropage_test_stub_api(): void {
 			return in_array($panel['panel_id'], $GLOBALS['__test_intropage']['reject'] ?? [], true) ? ['rejected'] : true;
 		}
 
+		function intropage_registration_request_var_types(): array {
+			$types = ['integer' => '', 'numeric' => '', 'boolean' => '', 'alphanumeric' => '', 'string' => ''];
+
+			if (!empty($GLOBALS['__test_intropage_numeric_list'])) {
+				$types['numeric_list'] = '';
+			}
+
+			return $types;
+		}
+
 		function intropage_get_panel_registrations(string $plugin = ''): array {
 			return $GLOBALS['__test_intropage']['existing'] ?? [];
 		}
@@ -149,7 +159,7 @@ describe('Intropage panel definitions', function () {
 				->and(function_exists($panel['update_func']))->toBeTrue()
 				->and(strlen($panel['width']))->toBeLessThanOrEqual(20)
 				->and($panel['level'])->toBe(0)
-				->and($panel['request_vars'])->toBe([['name' => 'site', 'type' => 'string', 'required' => false, 'default' => '-1']]);
+				->and($panel['request_vars'])->toBe([['name' => 'site', 'type' => mikrotik_intropage_site_var_type(), 'required' => false, 'default' => '-1']]);
 		}
 
 		expect($ids)->toContain('mikrotik_fleet_pppoe')
@@ -178,6 +188,32 @@ describe('Intropage sync', function () {
 		mikrotik_intropage_sync(true);
 
 		expect($GLOBALS['__test_intropage'])->toBe([]);
+	});
+
+	it('declares the site variable as a string without Intropage', function () {
+		if (function_exists('intropage_registration_request_var_types')) {
+			$this->markTestSkipped('The Intropage API stubs are already declared.');
+		}
+
+		expect(mikrotik_intropage_site_var_type())->toBe('string');
+	});
+
+	it('declares the site variable as a numeric list only when Intropage supports it', function () {
+		mikrotik_intropage_test_stub_api();
+
+		$GLOBALS['__test_intropage_numeric_list'] = false;
+		$string                                   = mikrotik_intropage_site_var_type();
+		$before                                   = mikrotik_intropage_hash(mikrotik_intropage_panels());
+
+		$GLOBALS['__test_intropage_numeric_list'] = true;
+		$list                                     = mikrotik_intropage_site_var_type();
+		$after                                    = mikrotik_intropage_hash(mikrotik_intropage_panels());
+
+		$GLOBALS['__test_intropage_numeric_list'] = false;
+
+		expect($string)->toBe('string')
+			->and($list)->toBe('numeric_list')
+			->and($after)->not->toBe($before);
 	});
 
 	it('skips an unchanged, complete registration unless forced', function () {
@@ -276,6 +312,18 @@ describe('Intropage panel rendering', function () {
 			->and($saved['panel']['data'])->toStartWith("<link rel='stylesheet' href='/cacti/plugins/mikrotik/css/intropage.css?v=")
 			->and($saved['panel']['data'])->toContain('mikrotikFleetTiles')
 			->and($saved['panel']['data'])->not->toContain('ccCardHeader');
+	});
+
+	it('scopes a panel from a comma separated site string', function () {
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && $params === [15, 16];
+		}, [
+			['host_id' => 1, 'description' => 'r1', 'status' => 3, 'disabled' => '', 'site_id' => 15, 'availability' => 100, 'cur_time' => 1, 'cpuPercent' => 5, 'memUsed' => 5, 'diskUsed' => 5, 'licVersion' => '7.16'],
+		]);
+
+		mikrotik_intropage_update(['id' => 7, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => '16,15']], 0);
+
+		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('green');
 	});
 
 	it('shows a not in use notice for an optional card without data', function () {

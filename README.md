@@ -155,8 +155,9 @@ is registered and the plugin works as before.
   large fleet) shows a short summary and a link to the Fleet Dashboard
   instead.
 
-* Every panel declares a `site` request variable (type `string`, default `-1`)
-  that scopes it like the Fleet Dashboard's Site filter: `-1` or empty for all
+* Every panel declares a `site` request variable (type `numeric_list` when the
+  installed Intropage supports it, otherwise `string`; default `-1`) that
+  scopes it like the Fleet Dashboard's Site filter: `-1` or empty for all
   Sites, `0` for devices without a Site, a positive value for that Site, and
   comma separated combinations such as `3,7,0`. Intropage passes it to the
   panel as `$panel['vars']['site']` (an array of site ids or a comma separated

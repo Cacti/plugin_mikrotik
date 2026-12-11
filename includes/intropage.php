@@ -49,6 +49,17 @@ function mikrotik_intropage_width(int $span): string {
 }
 
 /**
+ * The request variable type of the panels' 'site' variable: numeric_list when
+ * the installed Intropage supports it, otherwise string, which older Intropage
+ * versions require (they reject unknown types).
+ *
+ * @return string
+ */
+function mikrotik_intropage_site_var_type(): string {
+	return (function_exists('intropage_registration_request_var_types') && isset(intropage_registration_request_var_types()['numeric_list'])) ? 'numeric_list' : 'string';
+}
+
+/**
  * The Intropage panel definitions, one per Fleet Dashboard card.
  *
  * @return array<int, array<string, mixed>>
@@ -73,7 +84,7 @@ function mikrotik_intropage_panels(): array {
 			'include_file' => 'plugins/mikrotik/includes/intropage.php',
 			'enabled'      => true,
 			'request_vars' => [
-				['name' => 'site', 'type' => 'string', 'required' => false, 'default' => '-1'],
+				['name' => 'site', 'type' => mikrotik_intropage_site_var_type(), 'required' => false, 'default' => '-1'],
 			],
 		];
 	}
