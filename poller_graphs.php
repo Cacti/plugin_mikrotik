@@ -253,7 +253,7 @@ function add_host_based_graphs(): void {
 
 			if (cacti_sizeof($health)) {
 				foreach ($device_health_hashes as $column => $hash) {
-					if (!empty($health[$column]) && $health[$column] != 'NULL') {
+					if (mikrotik_health_value_reported($column, $health[$column] ?? null)) {
 						$template = mikrotik_template_by_hash($hash);
 
 						if (!empty($template)) {
@@ -267,6 +267,30 @@ function add_host_based_graphs(): void {
 	} else {
 		debug('No Hosts Found');
 	}
+}
+
+/**
+ * Decides whether a device reports a health metric, so its health graph is
+ * created. Unsupported metrics are NULL (or the legacy 'NULL'/'' values). A
+ * stopped fan reports 0 RPM, so a numeric 0 counts as reported for the fan
+ * speed columns; other metrics keep requiring a non-zero value because some
+ * devices return 0 for sensors they cannot measure.
+ *
+ * @param string $column The plugin_mikrotik_system_health column.
+ * @param mixed  $value  The stored value.
+ *
+ * @return bool True when a graph should be created for the metric.
+ */
+function mikrotik_health_value_reported(string $column, $value): bool {
+	if ($value === null || $value === '' || $value === 'NULL') {
+		return false;
+	}
+
+	if (in_array($column, ['HlFanSpeed1', 'HlFanSpeed2'], true)) {
+		return is_numeric($value);
+	}
+
+	return !empty($value);
 }
 
 /**

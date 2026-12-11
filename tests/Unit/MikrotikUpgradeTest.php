@@ -57,6 +57,7 @@ it('adds the API port column and makes the uncollected wireless fields default t
 	$GLOBALS['__test_current_page'] = 'plugins.php';
 	mikrotik_test_mock_db('db_fetch_cell', 'plugin_config', '0.0.0');
 	mikrotik_test_mock_db('db_table_exists', 'plugin_mikrotik_wireless_registrations', true);
+	mikrotik_test_mock_db('db_table_exists', 'plugin_mikrotik_wireless_aps', true);
 
 	$restore = $GLOBALS['config']['base_path'];
 	$base    = sys_get_temp_dir() . '/mikrotik-upg-' . uniqid();
@@ -78,4 +79,5 @@ it('adds the API port column and makes the uncollected wireless fields default t
 	expect($sql)->toContain('ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `port`');
 	expect($sql)->toContain('MODIFY `TxStrengthCh0` int(11) NULL DEFAULT NULL');
 	expect($sql)->toContain('MODIFY `TxStrength` int(11) NULL DEFAULT NULL');
+	expect($sql)->toContain('MODIFY `apOverallTxCCQ` int(11) NULL DEFAULT NULL');
 });

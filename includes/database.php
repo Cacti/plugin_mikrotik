@@ -127,7 +127,7 @@ function mikrotik_setup_table(): void {
 			array('name' => 'apFreq', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => true),
 			array('name' => 'apBand', 'type' => 'varchar(40)', 'NULL' => true),
 			array('name' => 'apNoiseFloor', 'type' => 'int(11)', 'NULL' => true),
-			array('name' => 'apOverallTxCCQ', 'type' => 'int(11)', 'default' => '0'),
+			array('name' => 'apOverallTxCCQ', 'type' => 'int(11)', 'NULL' => true),
 			array('name' => 'apAuthClientCount', 'type' => 'int(10)', 'unsigned' => true, 'default' => '0'),
 			array('name' => 'last_seen', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'),
 			array('name' => 'present', 'type' => 'tinyint(3)', 'unsigned' => true, 'NULL' => false, 'default' => '1'),

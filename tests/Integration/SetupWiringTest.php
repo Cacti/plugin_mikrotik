@@ -95,6 +95,6 @@ describe('mikrotik_config_arrays() hash wiring', function () {
 
 		expect($GLOBALS['wireless_station_hashes'])->toBe(array());
 		expect($GLOBALS['wireless_reg_hashes'])->toBeArray();
-		expect($GLOBALS['wireless_reg_hashes'])->toHaveCount(5);
+		expect($GLOBALS['wireless_reg_hashes'])->toHaveCount(7);
 	});
 });

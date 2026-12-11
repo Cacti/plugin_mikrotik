@@ -3600,17 +3600,21 @@ function collect_wireless_aps_api(array &$host): bool {
 			(int) ($clients[$name] ?? 0) . ',' .
 			$freq . ',' .
 			db_qstr($band) . ',' .
-			(int) ($authClients[$name] ?? 0) . ')';
+			(int) ($authClients[$name] ?? 0) . ',NULL,NULL)';
 	}
 
+	// The wifi API reports neither noise floor nor CCQ, so store them as NULL
+	// (graphed as U) rather than keep a stale SNMP reading or default to 0.
 	if (cacti_sizeof($sql)) {
 		db_execute('INSERT INTO plugin_mikrotik_wireless_aps
-			(`host_id`, `index`, `apSSID`, `apBSSID`, `apClientCount`, `apFreq`, `apBand`, `apAuthClientCount`)
+			(`host_id`, `index`, `apSSID`, `apBSSID`, `apClientCount`, `apFreq`, `apBand`, `apAuthClientCount`, `apNoiseFloor`, `apOverallTxCCQ`)
 			VALUES ' . implode(', ', $sql) . '
 			ON DUPLICATE KEY UPDATE
 				apBSSID=VALUES(apBSSID), apClientCount=VALUES(apClientCount),
 				apFreq=VALUES(apFreq), apBand=VALUES(apBand),
-				apAuthClientCount=VALUES(apAuthClientCount), present=1, last_seen=NOW()');
+				apAuthClientCount=VALUES(apAuthClientCount),
+				apNoiseFloor=VALUES(apNoiseFloor), apOverallTxCCQ=VALUES(apOverallTxCCQ),
+				present=1, last_seen=NOW()');
 	}
 
 	db_execute_prepared('DELETE FROM plugin_mikrotik_wireless_aps

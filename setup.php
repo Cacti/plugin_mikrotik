@@ -230,6 +230,11 @@ function mikrotik_check_upgrade(): void {
 				MODIFY `TxStrength` int(11) NULL DEFAULT NULL');
 		}
 
+		if (db_table_exists('plugin_mikrotik_wireless_aps')) {
+			db_execute('ALTER TABLE plugin_mikrotik_wireless_aps
+				MODIFY `apOverallTxCCQ` int(11) NULL DEFAULT NULL');
+		}
+
 		if (!db_column_exists('plugin_mikrotik_mac2hostname', 'source')) {
 			db_execute("ALTER TABLE plugin_mikrotik_mac2hostname ADD COLUMN `source` tinyint unsigned NOT NULL default '0' AFTER `hostname`");
 		}
@@ -680,7 +685,9 @@ function mikrotik_config_arrays(): void {
 		'2c845abc422a651bb298211f6af3d332',
 		'ac69d7ecba65c00e19d6db4ebc5132fd',
 		'b6089dfa8d9b3638d8ff650e97376c90',
-		'8b0b279ce963a63addfc211cb5fea19c'
+		'8b0b279ce963a63addfc211cb5fea19c',
+		'a57cd92ecb5bcfb25735a3faa97c5618',
+		'fc437d0fcbc097be52404deed5605ad4'
 	];
 
 	$interface_hashes = [
