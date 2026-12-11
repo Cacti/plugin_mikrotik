@@ -160,70 +160,85 @@ function mikrotik_intropage_sync(bool $force = false): void {
 }
 
 /**
- * Retire the shared (user 0) data row a panel kept from when it was a
- * PANEL_SYSTEM panel. Intropage serves that row to every user and does not
- * remove it when the panel becomes PANEL_USER, so each dashboard placement of
- * it moves to a data row of the placement's user (rendered for that user on
- * the next poll), and the shared row is deleted. When a row cannot be
- * created or a placement cannot be moved, nothing is deleted: placements
- * already moved stay on their user's row, the rest stay on the shared row and
- * the next sync retries them.
+ * Retire the shared (user 0) data rows a panel kept from when it was a
+ * PANEL_SYSTEM panel. Intropage serves such a row to every user and does not
+ * remove it when the panel becomes PANEL_USER, but users' dashboards place the
+ * panel by that row's id. Each user placing it gets a data row of their own
+ * (reused when one exists, otherwise an empty one due at once, so the next
+ * poll fills it through the realm check), the user's placements move to it
+ * keeping their position and height, and the shared row goes with its
+ * render-cache entries. Running again finds no shared row and does nothing.
+ * When a row cannot be created or a placement cannot be moved, nothing is
+ * deleted: placements already moved stay on their user's row and the next
+ * sync retries the rest.
  *
  * @param string $panel_id The panel id.
  *
  * @return bool False when a placement could not be moved.
  */
 function mikrotik_intropage_move_system_rows(string $panel_id): bool {
-	$shared = db_fetch_cell_prepared('SELECT id
+	if (!db_table_exists('plugin_intropage_panel_data') || !db_table_exists('plugin_intropage_panel_dashboard')) {
+		return true;
+	}
+
+	$shared = db_fetch_assoc_prepared('SELECT id
 		FROM plugin_intropage_panel_data
 		WHERE panel_id = ?
 		AND user_id = 0',
 		[$panel_id]);
 
-	if (empty($shared)) {
-		return true;
-	}
+	// Older Intropage releases keep the height on the placement only.
+	$height = db_column_exists('plugin_intropage_panel_data', 'height') ? ', height' : '';
 
-	$users = db_fetch_assoc_prepared('SELECT DISTINCT user_id
-		FROM plugin_intropage_panel_dashboard
-		WHERE panel_id = ?
-		AND user_id > 0',
-		[$shared]);
-
-	foreach ((is_array($users) ? $users : []) as $user) {
-		$own = db_fetch_cell_prepared('SELECT id
-			FROM plugin_intropage_panel_data
+	foreach (array_column(is_array($shared) ? $shared : [], 'id') as $shared_id) {
+		$users = db_fetch_assoc_prepared('SELECT DISTINCT user_id
+			FROM plugin_intropage_panel_dashboard
 			WHERE panel_id = ?
-			AND user_id = ?',
-			[$panel_id, $user['user_id']]);
+			AND user_id > 0',
+			[$shared_id]);
 
-		if (empty($own)) {
-			$inserted = db_execute_prepared("INSERT INTO plugin_intropage_panel_data
-				(panel_id, user_id, priority, alarm, refresh_interval, trend_interval, height, last_update)
-				SELECT panel_id, ?, priority, 'grey', refresh_interval, trend_interval, height, DATE_SUB(NOW(), INTERVAL refresh_interval + 1 SECOND)
+		foreach ((is_array($users) ? $users : []) as $user) {
+			$own = db_fetch_cell_prepared('SELECT id
 				FROM plugin_intropage_panel_data
-				WHERE id = ?",
-				[$user['user_id'], $shared]);
+				WHERE panel_id = ?
+				AND user_id = ?',
+				[$panel_id, $user['user_id']]);
 
-			$own = $inserted ? db_fetch_insert_id() : 0;
+			if (empty($own)) {
+				$inserted = db_execute_prepared("INSERT INTO plugin_intropage_panel_data
+					(panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval$height, last_update)
+					SELECT panel_id, ?, '', priority, 'grey', refresh_interval, trend_interval$height, DATE_SUB(NOW(), INTERVAL refresh_interval + 1 SECOND)
+					FROM plugin_intropage_panel_data
+					WHERE id = ?",
+					[$user['user_id'], $shared_id]);
+
+				$own = $inserted ? db_fetch_insert_id() : 0;
+			}
+
+			// IGNORE: the user may already place their own row on that dashboard.
+			if (empty($own) || !db_execute_prepared('UPDATE IGNORE plugin_intropage_panel_dashboard
+				SET panel_id = ?
+				WHERE panel_id = ?
+				AND user_id = ?',
+				[$own, $shared_id, $user['user_id']])) {
+				return false;
+			}
 		}
 
-		if (empty($own) || !db_execute_prepared('UPDATE plugin_intropage_panel_dashboard
-			SET panel_id = ?
-			WHERE panel_id = ?
-			AND user_id = ?',
-			[$own, $shared, $user['user_id']])) {
-			return false;
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
+			WHERE panel_id = ?',
+			[$shared_id]);
+
+		if (db_table_exists('plugin_intropage_panel_render_cache')) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_render_cache
+				WHERE panel_data_id = ?',
+				[$shared_id]);
 		}
+
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+			WHERE id = ?',
+			[$shared_id]);
 	}
-
-	db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
-		WHERE panel_id = ?',
-		[$shared]);
-
-	db_execute_prepared('DELETE FROM plugin_intropage_panel_data
-		WHERE id = ?',
-		[$shared]);
 
 	return true;
 }

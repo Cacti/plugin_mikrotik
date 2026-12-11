@@ -150,9 +150,11 @@ is registered and the plugin works as before.
   user's panel is rendered for that user, and a user without the MikroTik
   Viewer realm (directly or through a user group) gets a short permission
   notice instead of fleet data, so an Intropage panel grant cannot bypass the
-  realm. When an existing install re-registers the panels, the shared data
-  row they kept as system panels is deleted and every dashboard placement of
-  it moves to a data row of its own user. Re-registering keeps a panel an
+  realm. When an existing install re-registers the panels, every dashboard
+  placement of the shared data row they kept as system panels moves, keeping
+  its position and height, to a data row of its own user (the user's existing
+  row, or a new one the next poll fills), and the shared row and its render
+  cache entries are deleted; running again changes nothing. Re-registering keeps a panel an
   administrator disabled in Intropage disabled, updating its definition in
   place so its data and dashboard placements are kept. A panel holds the card body without the dashboard card
   toolbar; its alarm follows the card's severity (down red, warning yellow, up

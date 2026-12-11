@@ -402,15 +402,31 @@ describe('Intropage sync', function () {
 			->and($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_overview'])->toBeTrue();
 	});
 
-	it('moves the placements of a former system panel to per user rows and deletes the shared row', function () {
-		mikrotik_intropage_test_stub_api();
-
-		mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
+	/**
+	 * Mock a former system panel: shared row 40 of mikrotik_fleet_overview,
+	 * placed by the given users, and the Intropage tables.
+	 *
+	 * @param array $users The users placing the shared row.
+	 *
+	 * @return void
+	 */
+	function mikrotik_intropage_test_shared_row(array $users): void {
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_', true);
+		mikrotik_test_mock_db('db_column_exists', 'plugin_intropage_panel_data.height', true);
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
 			return strpos($sql, 'AND user_id = 0') !== false && $params === ['mikrotik_fleet_overview'];
-		}, '40');
+		}, [['id' => '40']]);
 		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
 			return strpos($sql, 'FROM plugin_intropage_panel_dashboard') !== false && $params === ['40'];
-		}, [['user_id' => '3'], ['user_id' => '4']]);
+		}, array_map(function ($user) {
+			return ['user_id' => $user];
+		}, $users));
+	}
+
+	it('moves the placements of a former system panel to per user rows and deletes the shared row', function () {
+		mikrotik_intropage_test_stub_api();
+		mikrotik_intropage_test_shared_row(['3', '4']);
+
 		mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
 			return strpos($sql, 'AND user_id = ?') !== false && $params === ['mikrotik_fleet_overview', '3'];
 		}, '51');
@@ -420,27 +436,47 @@ describe('Intropage sync', function () {
 		mikrotik_intropage_sync(true);
 
 		$calls = array_map(function ($call) {
-			return [strtok(trim($call['sql']), ' '), $call['params']];
+			return [preg_replace('/\s+/', ' ', trim($call['sql'])), $call['params']];
 		}, $GLOBALS['__test_db_calls']);
 
-		expect($calls)->toBe([
-			['UPDATE', ['51', '40', '3']],
-			['INSERT', ['4', '40']],
-			['UPDATE', [52, '40', '4']],
-			['DELETE', ['40']],
-			['DELETE', ['40']],
-		]);
+		// Only the placements' panel_id changes, so their position and height stay.
+		expect($calls[0])->toBe(['UPDATE IGNORE plugin_intropage_panel_dashboard SET panel_id = ? WHERE panel_id = ? AND user_id = ?', ['51', '40', '3']])
+			->and($calls[1][0])->toStartWith('INSERT INTO plugin_intropage_panel_data (panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval, height, last_update)')
+			->and($calls[1][1])->toBe(['4', '40'])
+			->and($calls[2])->toBe(['UPDATE IGNORE plugin_intropage_panel_dashboard SET panel_id = ? WHERE panel_id = ? AND user_id = ?', [52, '40', '4']])
+			->and($calls[3])->toBe(['DELETE FROM plugin_intropage_panel_dashboard WHERE panel_id = ?', ['40']])
+			->and($calls[4])->toBe(['DELETE FROM plugin_intropage_panel_render_cache WHERE panel_data_id = ?', ['40']])
+			->and($calls[5])->toBe(['DELETE FROM plugin_intropage_panel_data WHERE id = ?', ['40']])
+			->and(cacti_sizeof($calls))->toBe(6);
+	});
+
+	it('does nothing on a second run once the shared row is gone', function () {
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_', true);
+
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_overview'))->toBeTrue()
+			->and($GLOBALS['__test_db_calls'])->toBe([]);
+	});
+
+	it('copies no height on an Intropage that keeps it on the placement only, and needs no render cache', function () {
+		mikrotik_intropage_test_shared_row(['4']);
+		mikrotik_test_mock_db('db_column_exists', 'plugin_intropage_panel_data.height', false);
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_render_cache', false);
+
+		$GLOBALS['__test_insert_id'] = 60;
+
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_overview'))->toBeTrue();
+
+		$sql = implode("\n", array_column($GLOBALS['__test_db_calls'], 'sql'));
+
+		expect($sql)->toContain('trend_interval, last_update)')
+			->and($sql)->not->toContain('height')
+			->and($sql)->not->toContain('render_cache')
+			->and($sql)->toContain('DELETE FROM plugin_intropage_panel_data');
 	});
 
 	it('keeps the shared row and does not record the sync when a placement cannot be moved', function () {
 		mikrotik_intropage_test_stub_api();
-
-		mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
-			return strpos($sql, 'AND user_id = 0') !== false && $params === ['mikrotik_fleet_overview'];
-		}, '40');
-		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
-			return strpos($sql, 'FROM plugin_intropage_panel_dashboard') !== false && $params === ['40'];
-		}, [['user_id' => '4']]);
+		mikrotik_intropage_test_shared_row(['4']);
 
 		$GLOBALS['__test_insert_id'] = 0;
 
@@ -454,7 +490,7 @@ describe('Intropage sync', function () {
 			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Unable to move the dashboard placements of the Intropage panel mikrotik_fleet_overview');
 	});
 
-	it('leaves a panel without a shared row alone', function () {
+	it('leaves the Intropage tables alone when they do not exist', function () {
 		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_status'))->toBeTrue()
 			->and($GLOBALS['__test_db_calls'])->toBe([]);
 	});
