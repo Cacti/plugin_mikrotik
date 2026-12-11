@@ -2325,15 +2325,13 @@ function collect_list_details(array &$host): void {
 	$api = mikrotik_api_open($host);
 
 	if ($api !== false) {
-		$noServer = false;
+		$read = mikrotik_api_fetch($api, '/ip/firewall/address-list/print', $host, 'Address List');
 
-		$api->write('/ip/firewall/address-list/print');
-
-		$read  = $api->read(false);
-
-		if (isset($read[0]) && $read[0] == '!trap') {
-			$noServer = true;
+		if ($read === null) {
+			return;
 		}
+
+		$noServer = isset($read[0]) && $read[0] == '!trap';
 
 		$array = $api->parseResponse($read);
 
@@ -2517,15 +2515,13 @@ function collect_dns_details(array &$host): void {
 	$api = mikrotik_api_open($host);
 
 	if ($api !== false) {
-		$noServer = false;
+		$read = mikrotik_api_fetch($api, '/ip/dns/cache/print', $host, 'DNS Cache');
 
-		$api->write('/ip/dns/cache/print');
-
-		$read  = $api->read(false);
-
-		if (isset($read[0]) && $read[0] == '!trap') {
-			$noServer = true;
+		if ($read === null) {
+			return;
 		}
+
+		$noServer = isset($read[0]) && $read[0] == '!trap';
 
 		$array = $api->parseResponse($read);
 
@@ -2683,15 +2679,13 @@ function collect_dhcp_details(array &$host): void {
 	$api = mikrotik_api_open($host);
 
 	if ($api !== false) {
-		$noServer = false;
+		$read = mikrotik_api_fetch($api, '/ip/dhcp-server/lease/print', $host, 'DHCP Lease');
 
-		$api->write('/ip/dhcp-server/lease/print');
-
-		$read  = $api->read(false);
-
-		if (isset($read[0]) && $read[0] == '!trap') {
-			$noServer = true;
+		if ($read === null) {
+			return;
 		}
+
+		$noServer = isset($read[0]) && $read[0] == '!trap';
 
 		$array = $api->parseResponse($read);
 
@@ -2844,9 +2838,12 @@ function collect_pppoe_users_api(array &$host): void {
 	$api = mikrotik_api_open($host);
 
 	if ($api !== false) {
-		$api->write('/ppp/active/getall');
+		$read = mikrotik_api_fetch($api, '/ppp/active/getall', $host, 'PPPoE User');
 
-		$read  = $api->read(false);
+		if ($read === null) {
+			return;
+		}
+
 		$array = $api->parseResponse($read);
 
 		$end = microtime(true);
@@ -3368,6 +3365,65 @@ function mikrotik_api_uptime_dhms(string $value): string {
 	$seconds %= 60;
 
 	return $days . ':' . $hours . ':' . $minutes . ':' . $seconds;
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Reports whether a RouterOS API reply ended before RouterOS finished it,
+ * which RouterosAPI::read() marks with '!fatal' when the connection closes
+ * or the read times out. A cut-off reply is not the full list, so the
+ * caller keeps the data it already has: this logs the failure and closes
+ * the connection, and the caller returns without writing.
+ *
+ * @param object $api  The RouterosAPI client the reply came from.
+ * @param array  $read The unparsed reply.
+ * @param array  $host The Cacti host row being collected.
+ * @param string $what What was being collected, for the log.
+ *
+ * @return bool True when the reply was cut off.
+ */
+function mikrotik_api_reply_lost($api, array $read, array $host, string $what): bool {
+	// @codeCoverageIgnoreStart
+	// Loaded through mikrotik_test_load_function(), whose eval() Clover cannot
+	// map; tests/Unit/PollerParsingTest.php covers both outcomes.
+	if (!in_array('!fatal', $read, true)) {
+		return false;
+	}
+
+	cacti_log('WARNING: Device[' . $host['id'] . '] RouterOS API ' . $what . ' reply ended early, keeping the previous data', false, 'MIKROTIK');
+
+	$api->disconnect();
+
+	return true;
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * Runs a RouterOS API command and returns its unparsed reply, or null when
+ * the reply was cut off (see mikrotik_api_reply_lost(), which logs it and
+ * closes the connection). Callers return on null so a partial list never
+ * replaces the stored one.
+ *
+ * @param object $api     A connected RouterosAPI client.
+ * @param string $command The API command to run.
+ * @param array  $host    The Cacti host row being collected.
+ * @param string $what    What is being collected, for the log.
+ *
+ * @return array|null The unparsed reply, or null when it was cut off.
+ */
+function mikrotik_api_fetch($api, string $command, array $host, string $what): ?array {
+	// @codeCoverageIgnoreStart
+	// Loaded through mikrotik_test_load_function(), whose eval() Clover cannot
+	// map; tests/Unit/PollerParsingTest.php covers both outcomes.
+	$api->write($command);
+
+	$read = $api->read(false);
+
+	if (mikrotik_api_reply_lost($api, $read, $host, $what)) {
+		return null;
+	}
+
+	return $read;
 	// @codeCoverageIgnoreEnd
 }
 

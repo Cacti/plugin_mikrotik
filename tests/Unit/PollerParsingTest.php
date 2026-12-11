@@ -38,6 +38,8 @@ mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_apply_ssl');
 require_once __DIR__ . '/../../setup.php';
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_version_is_seven_plus');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_counter_pair');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_reply_lost');
+mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_fetch');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_clamp_uint32');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_clean_dns_name');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_uptime_dhms');
@@ -565,6 +567,123 @@ describe('RouterosAPI::parseResponse()', function () {
 		]);
 
 		expect($api->parseResponse4Smarty(['!re', '=user=a=b', '!done']))->toBe([['user' => 'a=b']]);
+	});
+});
+
+/**
+ * Returns a connected RouterosAPI reading from one end of a local socket
+ * pair, and the other end to play the router.
+ *
+ * @param string $reply   The bytes the router sends before going quiet.
+ * @param int    $timeout The client read timeout in seconds.
+ *
+ * @return array{RouterosAPI, resource} The client and the router end.
+ */
+function mikrotik_test_api_pair(string $reply, int $timeout = 1): array {
+	require_once dirname(__DIR__, 2) . '/RouterOS/routeros_api.class.php';
+
+	[$client, $router] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+
+	stream_set_timeout($client, $timeout);
+	fwrite($router, $reply);
+
+	$api            = new RouterosAPI();
+	$api->socket    = $client;
+	$api->connected = true;
+
+	return [$api, $router];
+}
+
+describe('RouterosAPI::read()', function () {
+	it('returns a complete reply unchanged', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x0d=user=alice=1\x05!done\x00");
+
+		expect($api->read(false))->toBe(['!re', '=user=alice=1', '!done']);
+
+		fclose($router);
+	});
+
+	it('ends a reply the router closes part-way as !fatal instead of reading forever', function () {
+		// A sentence that announces 13 bytes but delivers 5 before the close.
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x0d=user");
+		fclose($router);
+
+		$start = microtime(true);
+
+		expect($api->read(false))->toBe(['!re', '!fatal']);
+		expect(microtime(true) - $start)->toBeLessThan(1.0);
+	});
+
+	it('ends a reply the router stops sending as !fatal once the read times out', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re");
+
+		$start = microtime(true);
+
+		expect($api->read(false))->toBe(['!re', '!fatal']);
+		expect(microtime(true) - $start)->toBeGreaterThan(0.9)->toBeLessThan(10.0);
+
+		// The late rest of the reply must not be read as the next command's answer.
+		expect($api->connected)->toBeFalse();
+		expect($api->write('/ip/hotspot/print'))->toBeFalse();
+		expect($api->read(false))->toBe(['!fatal']);
+
+		fclose($router);
+	});
+});
+
+describe('mikrotik_api_reply_lost()', function () {
+	it('passes a finished reply through', function () {
+		[$api, $router] = mikrotik_test_api_pair('');
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_reply_lost($api, ['!re', '=address=10.0.0.1', '!done'], ['id' => 7], 'Address List'))->toBeFalse();
+		expect($GLOBALS['__test_cacti_log'])->toBe([]);
+		expect($api->connected)->toBeTrue();
+
+		fclose($router);
+	});
+
+	it('logs a cut-off reply and closes the connection so no partial list is written', function () {
+		[$api, $router] = mikrotik_test_api_pair('');
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_reply_lost($api, ['!re', '=address=10.0.0.1', '!fatal'], ['id' => 7], 'Address List'))->toBeTrue();
+		expect($GLOBALS['__test_cacti_log'])->toHaveCount(1);
+		expect($GLOBALS['__test_cacti_log'][0])->toContain('Device[7] RouterOS API Address List reply ended early');
+		expect($api->connected)->toBeFalse();
+
+		fclose($router);
+	});
+});
+
+describe('mikrotik_api_fetch()', function () {
+	it('sends the command and returns the finished reply unparsed', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x11=address=10.0.0.1\x05!done\x00");
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_fetch($api, '/ip/firewall/address-list/print', ['id' => 7], 'Address List'))->toBe(['!re', '=address=10.0.0.1', '!done']);
+		expect(fread($router, 64))->toContain('/ip/firewall/address-list/print');
+		expect($GLOBALS['__test_cacti_log'])->toBe([]);
+		expect($api->connected)->toBeTrue();
+
+		fclose($router);
+	});
+
+	it('returns null and closes the connection when the reply is cut off', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x11=address");
+		stream_socket_shutdown($router, STREAM_SHUT_WR);
+
+		$GLOBALS['__test_cacti_log'] = [];
+
+		expect(mikrotik_api_fetch($api, '/ip/dns/cache/print', ['id' => 7], 'DNS Cache'))->toBeNull();
+		expect($GLOBALS['__test_cacti_log'])->toHaveCount(1);
+		expect($GLOBALS['__test_cacti_log'][0])->toContain('Device[7] RouterOS API DNS Cache reply ended early');
+		expect($api->connected)->toBeFalse();
+
+		fclose($router);
 	});
 });
 
