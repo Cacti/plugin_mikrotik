@@ -90,23 +90,16 @@ function form_actions(): void {
 
 	// if we are to save this form, instead of display it
 	if (isset_request_var('selected_items')) {
-		$serialized_items = get_request_var('selected_items');
-		$selected_items   = is_string($serialized_items)
-			? @unserialize(stripslashes($serialized_items), ['allowed_classes' => false])
-			: false;
+		$selected_keys  = get_request_var('selected_items');
+		$selected_items = is_string($selected_keys)
+			? mikrotik_users_from_keys($selected_keys === '' ? [] : explode(',', $selected_keys))
+			: null;
 
-		if (!is_array($selected_items)) {
-			$selected_items = [];
+		if ($selected_items === null) {
+			http_response_code(400);
+
+			return;
 		}
-
-		foreach ($selected_items as $selected_item) {
-			if (!is_string($selected_item)) {
-				http_response_code(400);
-
-				return;
-			}
-		}
-		$selected_items = array_values($selected_items);
 
 		if (get_request_var('drp_action') == '1') { // delete
 			if (!isset_request_var('delete_type')) {
@@ -163,19 +156,22 @@ function form_actions(): void {
 
 	// setup some variables
 	$user_list  = '';
-	$user_array = [];
+	$user_keys  = [];
 	$save_html  = '';
 
-	// loop through each of the user templates selected on the previous page and get more info about them
+	// loop through each of the users selected on the previous page, keyed by mikrotik_users_key()
 	foreach ($_POST as $var => $val) {
-		if (preg_match('/^chk_([A-Z0-9]+)$/', $var, $matches)) {
-			// ================= input validation =================
-			$matches[1] = sanitize_search_string($matches[1]);
-			// ====================================================
-
-			$user_list .= '<li>' . html_escape($matches[1]) . '</li>';
-			$user_array[] = $matches[1];
+		if (preg_match('/^chk_(.+)$/', $var, $matches) && mikrotik_users_is_key($matches[1])) {
+			$user_keys[] = $matches[1];
 		}
+	}
+
+	// ================= input validation =================
+	$user_array = mikrotik_users_from_keys($user_keys) ?? [];
+	// ====================================================
+
+	foreach ($user_array as $user_name) {
+		$user_list .= '<li>' . html_escape($user_name) . '</li>';
 	}
 
 	top_header();
@@ -204,7 +200,7 @@ function form_actions(): void {
 	print "<tr class='saveRow'>
 		<td colspan='2' align='right' bgcolor='#eaeaea'>
 			<input type='hidden' name='action' value='actions'>
-			<input type='hidden' name='selected_items' value='" . html_escape(serialize($user_array)) . "'>
+			<input type='hidden' name='selected_items' value='" . html_escape(implode(',', array_map('mikrotik_users_key', $user_array))) . "'>
 			<input type='hidden' name='drp_action' value='" . get_request_var('drp_action') . "'>
 			$save_html
 		</td>
@@ -442,13 +438,13 @@ function mikrotik_user(): void {
 
 	if (cacti_sizeof($users)) {
 		foreach ($users as $user) {
-			form_alternate_row('line' . html_escape($user['name']), true);
+			form_alternate_row('line' . mikrotik_users_key($user['name']), true);
 			form_selectable_cell("<span class='noLinkEditMain'>" . filter_value($user['name'], get_request_var('filter')) . '</span>', $user['name'], 250);
 			form_selectable_cell(($user['domain'] != '' ? html_escape($user['domain']) : 'Not Set'), $user['name']);
 			form_selectable_cell(($user['userType'] == '0' ? 'Hotspot' : 'PPPoe'), $user['name']);
 			form_selectable_cell(html_escape($user['last_seen']), $user['name']);
 			form_selectable_cell(($user['present'] == 0 ? '<b><i>' . __('Inactive', 'mikrotik') . '</i></b>' : '<b><i>' . __('Active', 'mikrotik') . '</i></b>'), $user['name']);
-			form_checkbox_cell(html_escape($user['name']), html_escape($user['name']));
+			form_checkbox_cell($user['name'], mikrotik_users_key($user['name']));
 			form_end_row();
 		}
 	} else {
@@ -465,4 +461,68 @@ function mikrotik_user(): void {
 	draw_actions_dropdown($user_actions);
 
 	form_end();
+}
+
+/**
+ * Encodes a user name as the key of its row and checkbox on the list.
+ *
+ * RouterOS user names hold any character, while Cacti builds the checkbox
+ * field name from the key and PHP rewrites dots and spaces in field names,
+ * so the name travels as lowercase hex.
+ *
+ * @param string $name The user name as stored in plugin_mikrotik_users
+ *
+ * @return string The hex encoded name
+ */
+function mikrotik_users_key(string $name): string {
+	return bin2hex($name);
+}
+
+/**
+ * Checks that a value is a key made by mikrotik_users_key().
+ *
+ * @param mixed $key The value taken from the request
+ *
+ * @return bool True when the value is a non empty lowercase hex string
+ */
+function mikrotik_users_is_key($key): bool {
+	return is_string($key) && preg_match('/^(?:[0-9a-f]{2})+\z/', $key) === 1;
+}
+
+/**
+ * Decodes selected user keys into the user names that exist.
+ *
+ * Every key is checked before the database is read. Names that are not
+ * stored are dropped. A name shown on the list is a stored value, so the
+ * table returns it unchanged.
+ *
+ * @param array<mixed> $keys The keys made by mikrotik_users_key()
+ *
+ * @return array<int, string>|null The existing user names, without
+ *                                 duplicates, or null when a key is malformed
+ */
+function mikrotik_users_from_keys(array $keys): ?array {
+	$names = [];
+
+	foreach ($keys as $key) {
+		if (!mikrotik_users_is_key($key)) {
+			return null;
+		}
+
+		$names[] = (string) hex2bin($key);
+	}
+
+	$names = array_values(array_unique($names));
+
+	if (!cacti_sizeof($names)) {
+		return [];
+	}
+
+	$placeholders = implode(',', array_fill(0, cacti_sizeof($names), '?'));
+	$stored       = db_fetch_assoc_prepared("SELECT name
+		FROM plugin_mikrotik_users
+		WHERE name IN ($placeholders)",
+		$names);
+
+	return array_values(array_intersect($names, array_column((array) $stored, 'name')));
 }
