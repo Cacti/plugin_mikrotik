@@ -2903,6 +2903,151 @@ function mikrotik_graph_preview_filter(string $page, string $action, string $dev
 }
 
 /**
+ * Returns the request filters for the Graphs view.
+ *
+ * Cacti core's html_graph_validate_preview_request_vars() cannot be reused:
+ * on develop it hands FILTER_CALLBACK rows to validate_store_request_vars()
+ * under 'filter_options', which that function does not read, so PHP 8 throws
+ * "filter_var(): Option must be a valid callback" (issue #97). On 1.2.x the
+ * variable set differs again. These definitions avoid callbacks entirely and
+ * use the same names on every Cacti version.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function mikrotik_graph_preview_filters(): array {
+	return [
+		'graphs' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => mikrotik_graph_preview_page_size(0)
+		],
+		'page' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'default' => '1'
+		],
+		'graph_template_id' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'pageset' => true,
+			'default' => '-1'
+		],
+		'columns' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => mikrotik_graph_preview_columns(0)
+		],
+		'host_id' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => '-1'
+		],
+		'rfilter' => [
+			'filter'  => FILTER_VALIDATE_IS_REGEX,
+			'pageset' => true,
+			'default' => ''
+		],
+		'thumbnails' => [
+			'filter'  => FILTER_VALIDATE_REGEXP,
+			'options' => ['options' => ['regexp' => '/^(true|false)$/']],
+			'default' => read_user_setting('thumbnail_section_preview', '') == 'on' ? 'true' : 'false'
+		],
+		'graph_list' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'graph_add' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'graph_remove' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'style' => [
+			'filter'  => FILTER_VALIDATE_REGEXP,
+			'options' => ['options' => ['regexp' => '/^(selective)?$/']],
+			'default' => ''
+		]
+	];
+}
+
+/**
+ * Returns a usable graphs-per-page value. Anything outside 1..1000, such as
+ * the '-1' ("use the default") value that newer Cacti stores, falls back to the
+ * user's preview page size, then to 20.
+ *
+ * @param mixed $graphs The requested page size.
+ *
+ * @return int
+ */
+function mikrotik_graph_preview_page_size(mixed $graphs): int {
+	$graphs = (int) $graphs;
+
+	if ($graphs >= 1 && $graphs <= 1000) {
+		return $graphs;
+	}
+
+	$default = (int) read_user_setting('preview_graphs_per_page', 20);
+
+	return ($default >= 1 && $default <= 1000) ? $default : 20;
+}
+
+/**
+ * Returns a usable column count (1..6), falling back to the user's setting,
+ * then to 2.
+ *
+ * @param mixed $columns The requested column count.
+ *
+ * @return int
+ */
+function mikrotik_graph_preview_columns(mixed $columns): int {
+	$columns = (int) $columns;
+
+	if ($columns >= 1 && $columns <= 6) {
+		return $columns;
+	}
+
+	$default = (int) read_user_setting('num_columns', 2);
+
+	return ($default >= 1 && $default <= 6) ? $default : 2;
+}
+
+/**
+ * Returns the positive graph template ids in a comma separated selection.
+ * '-1' (All Graphs & Templates) and '0' select nothing specific.
+ *
+ * @param mixed $selection The graph_template_id request value.
+ *
+ * @return array<int, int>
+ */
+function mikrotik_graph_preview_template_ids(mixed $selection): array {
+	$ids = [];
+
+	foreach (explode(',', (string) $selection) as $id) {
+		$id = trim($id);
+
+		if (ctype_digit($id) && (int) $id > 0) {
+			$ids[(int) $id] = (int) $id;
+		}
+	}
+
+	return array_values($ids);
+}
+
+/**
+ * Validates and stores the Graphs view request variables, then normalizes the
+ * paging values so the LIMIT clause is never negative or empty.
+ *
+ * @return void
+ */
+function mikrotik_validate_graph_preview_request_vars(): void {
+	validate_store_request_vars(mikrotik_graph_preview_filters(), 'sess_mikrotik_gview');
+
+	set_request_var('graphs', mikrotik_graph_preview_page_size(get_request_var('graphs')));
+	set_request_var('columns', mikrotik_graph_preview_columns(get_request_var('columns')));
+	set_request_var('page', max(1, (int) get_request_var('page')));
+}
+
+/**
  * Renders the Graphs view: uses this plugin's own graph-preview filter
  * (mikrotik_graph_preview_filter) plus Cacti's graph-rendering helpers,
  * pre-scoped to devices using this plugin's known host templates and
@@ -2932,7 +3077,7 @@ function mikrotik_view_graphs(): void {
 	include('./lib/timespan_settings.php');
 	include('./lib/html_graph.php');
 
-	html_graph_validate_preview_request_vars();
+	mikrotik_validate_graph_preview_request_vars();
 
 	// include graph view filter selector
 	html_start_box(__('Graph Preview Filters', 'mikrotik') . (isset_request_var('style') && strlen(get_request_var('style')) ? ' [ ' . __('Custom Graph List Applied - Filtering from List', 'mikrotik') . ' ]' : ''), '100%', false, 3, 'center', '');
@@ -2986,13 +3131,13 @@ function mikrotik_view_graphs(): void {
 
 	$total_graphs = 0;
 
-	// Filter sql_where
-	$sql_where  = (strlen(get_request_var('filter')) ? 'gtg.title_cache LIKE ' . db_qstr('%' . get_request_var('filter') . '%') : '');
+	// Search box: core's applyGraphFilter() sends it as a base64 'rfilter' regular expression
+	$sql_where  = (strlen(get_request_var('rfilter')) ? 'gtg.title_cache RLIKE ' . db_qstr(get_request_var('rfilter')) : '');
 	$sql_where .= (strlen($sql_or) && strlen($sql_where) ? ' AND ' : '') . $sql_or;
 
 	// Host Id sql_where
 	if (get_request_var('host_id') > 0) {
-		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.host_id=' . get_request_var('host_id');
+		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.host_id=' . (int) get_request_var('host_id');
 	} else {
 		$host_ids = mikrotik_host_ids_from_hashes($host_template_hashes);
 
@@ -3004,8 +3149,10 @@ function mikrotik_view_graphs(): void {
 	}
 
 	// Graph Template Id sql_where
-	if (get_request_var('graph_template_id') > 0) {
-		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.graph_template_id IN(' . get_request_var('graph_template_id') . ')';
+	$selected_templates = mikrotik_graph_preview_template_ids(get_request_var('graph_template_id'));
+
+	if (cacti_sizeof($selected_templates)) {
+		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.graph_template_id IN(' . implode(',', $selected_templates) . ')';
 	} else {
 		$graph_template_ids = mikrotik_graph_templates_from_hashes($graph_template_hashes);
 
@@ -3016,7 +3163,7 @@ function mikrotik_view_graphs(): void {
 		}
 	}
 
-	$limit  = (get_request_var('graphs') * (get_request_var('page') - 1)) . ',' . get_request_var('graphs');
+	$limit  = ((int) get_request_var('graphs') * ((int) get_request_var('page') - 1)) . ',' . (int) get_request_var('graphs');
 	$order  = 'gtg.title_cache';
 
 	$graphs = get_allowed_graphs($sql_where, $order, $limit, $total_graphs);
@@ -3028,7 +3175,7 @@ function mikrotik_view_graphs(): void {
 		$nav_url = get_browser_query_string() . '&host_id=' . get_request_var('host_id');
 	}
 
-	$nav_url = preg_replace('/((\?|&)host_id=[0-9]+|(\?|&)filter=[a-zA-Z0-9]*)/', '', $nav_url) ?? '';
+	$nav_url = preg_replace('/((\?|&)host_id=[0-9]+|(\?|&)r?filter=[^&]*)/', '', $nav_url) ?? '';
 
 	$nav = html_nav_bar($nav_url, MAX_DISPLAY_PAGES, get_request_var('page'), get_request_var('graphs'), $total_graphs, get_request_var('columns'), __('Graphs', 'mikrotik'), 'page', 'main');
 
