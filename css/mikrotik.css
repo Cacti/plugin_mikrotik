@@ -57,6 +57,7 @@
 }
 
 .mikrotikDashPicker,
+.mikrotikSiteFilter,
 .mikrotikDashTimespan,
 .mikrotikDashAdd,
 .mikrotikDashRefreshInterval {
@@ -71,6 +72,10 @@
 
 .mikrotikDashAdd {
 	min-width: 180px;
+}
+
+.mikrotikSiteFilter {
+	min-width: 160px;
 }
 
 .mikrotikDashRefresh {

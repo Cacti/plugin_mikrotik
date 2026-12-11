@@ -286,7 +286,7 @@ if (!function_exists('cacti_sizeof')) {
 }
 
 if (!function_exists('is_realm_allowed')) {
-	function is_realm_allowed($realm) {
+	function is_realm_allowed($realm, $check_user = false) {
 		return true;
 	}
 }
@@ -322,7 +322,7 @@ if (!function_exists('get_nfilter_request_var')) {
 }
 
 if (!function_exists('get_filter_request_var')) {
-	function get_filter_request_var($name) {
+	function get_filter_request_var($name, $filter = FILTER_VALIDATE_INT, $options = array()) {
 		return '';
 	}
 }

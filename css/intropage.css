@@ -1,0 +1,311 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * MikroTik Fleet Dashboard cards shown as Intropage panels. Intropage loads
+ * only the shared Card API stylesheet, so each panel links this file. It holds
+ * only the card body rules from mikrotik.css, every selector scoped to a
+ * mikrotik* class, so nothing leaks into the Intropage page. Keep it in step
+ * with the matching rules in mikrotik.css. The per-theme status pill overrides
+ * are not repeated: a panel is rendered once for every user and theme, and the
+ * base pills (white text on a solid color) read on light and dark themes.
+ */
+
+.mikrotikDashTable {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+.mikrotikDashTable th,
+.mikrotikDashTable td {
+	padding: 6px 8px;
+	text-align: left;
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.mikrotikDashTable tbody tr + tr > th,
+.mikrotikDashTable tbody tr + tr > td {
+	border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.mikrotikDashPill {
+	display: inline-block;
+	min-width: 72px;
+	padding: 2px 12px;
+	border-radius: 10px;
+	color: #fff;
+	font-size: 0.85em;
+	font-weight: 600;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.mikrotikDashPill--up {
+	background-color: #2e7d32;
+}
+
+.mikrotikDashPill--warn {
+	background-color: #8a6d12;
+}
+
+.mikrotikDashPill--down {
+	background-color: #a12820;
+}
+
+.mikrotikDashPill--unknown {
+	background-color: #5f5f57;
+}
+
+.mikrotikGaugeGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+	align-items: start;
+}
+
+.mikrotikGaugeCell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.mikrotikGaugeCellLabel {
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.mikrotikDashGlyph {
+	color: #3c9a5f;
+	text-decoration: none;
+}
+
+.mikrotikDashGlyph:hover,
+.mikrotikDashGlyph:focus-visible {
+	color: #2e7d32;
+}
+
+.mikrotikFleetTiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+	gap: 8px;
+}
+
+.mikrotikFleetTile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 8px 6px;
+	border-radius: 7px;
+	border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.mikrotikFleetTileValue {
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.mikrotikFleetTileLabel {
+	font-size: 11px;
+	text-align: center;
+	color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.mikrotikFleetTile--up {
+	border-color: color-mix(in srgb, #3c9a5f 55%, transparent);
+}
+
+.mikrotikFleetTile--rec {
+	border-color: color-mix(in srgb, #d9830f 55%, transparent);
+}
+
+.mikrotikFleetTile--down {
+	border-color: color-mix(in srgb, #cc0000 55%, transparent);
+}
+
+.mikrotikFleetTile--up .mikrotikFleetTileValue {
+	color: #3c9a5f;
+}
+
+.mikrotikFleetTile--rec .mikrotikFleetTileValue {
+	color: #d9830f;
+}
+
+.mikrotikFleetTile--down .mikrotikFleetTileValue {
+	color: #cc0000;
+}
+
+.mikrotikStackBar {
+	display: flex;
+	height: 20px;
+	border-radius: 6px;
+	overflow: hidden;
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.mikrotikStackSeg {
+	height: 100%;
+}
+
+.mikrotikStackSeg--up {
+	background: #3c9a5f;
+}
+
+.mikrotikStackSeg--down {
+	background: #cc0000;
+}
+
+.mikrotikStackSeg--rec {
+	background: #d9830f;
+}
+
+.mikrotikStackSeg--dis {
+	background: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.mikrotikStackSeg--unk {
+	background: #8a8a8a;
+}
+
+.mikrotikStackSeg--a {
+	background: #1b6ca8;
+}
+
+.mikrotikStackSeg--b {
+	background: #8e5bb5;
+}
+
+.mikrotikStackLegend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 8px;
+	font-size: 11px;
+}
+
+.mikrotikStackLegend span {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.mikrotikStackChip {
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	display: inline-block;
+}
+
+.mikrotikDashNum {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.mikrotikDashTable td.mikrotikDashNum,
+.mikrotikDashTable th.mikrotikDashNum {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.mikrotikDashTable td.mikrotikDashCenter,
+.mikrotikDashTable th.mikrotikDashCenter {
+	text-align: center;
+}
+
+.mikrotikDashTable th.mikrotikDashSortable {
+	cursor: pointer;
+	user-select: none;
+}
+
+.mikrotikDashTable th.mikrotikDashSortable:hover {
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.mikrotikDashTable th.mikrotikDashSortable::after {
+	content: '\2195';
+	margin-left: 5px;
+	opacity: 0.4;
+	font-size: 10px;
+}
+
+.mikrotikDashTable th.mikrotikDashSortable[aria-sort="ascending"]::after {
+	content: '\2191'; opacity: 0.9;
+}
+
+.mikrotikDashTable th.mikrotikDashSortable[aria-sort="descending"]::after {
+	content: '\2193'; opacity: 0.9;
+}
+
+.mikrotikMeter {
+	display: inline-block;
+	position: relative;
+	width: 60px;
+	height: 6px;
+	margin-left: 6px;
+	vertical-align: middle;
+	border-radius: 3px;
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	overflow: hidden;
+}
+
+.mikrotikMeterFill {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	border-radius: 3px;
+	background: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.mikrotikMeterFill--up {
+	background: #3c9a5f;
+}
+
+.mikrotikMeterFill--rec {
+	background: #d9830f;
+}
+
+.mikrotikMeterFill--down {
+	background: #cc0000;
+}
+
+.mikrotikDashSection {
+	margin: 10px 0 4px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.mikrotikDashSection:first-child {
+	margin-top: 0;
+}
+
+.mikrotikDashNote {
+	margin: 8px 0 0;
+	text-align: center;
+	font-size: 11px;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}

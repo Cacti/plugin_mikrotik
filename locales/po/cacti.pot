@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 19:02-0500\n"
+"POT-Creation-Date: 2026-12-11 12:25-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -134,6 +134,14 @@ msgstr ""
 
 #: includes/dashboard_common.php
 msgid "5 Minutes"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "Selected"
+msgstr ""
+
+#: includes/dashboard_common.php
+msgid "# Selected"
 msgstr ""
 
 #: includes/dashboard_common.php
@@ -1050,6 +1058,11 @@ msgid "Slowest Response"
 msgstr ""
 
 #: includes/dashboard_fleet.php
+#, php-format
+msgid "Latest RouterOS version last checked %s ago."
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "Collector"
 msgstr ""
 
@@ -1066,17 +1079,38 @@ msgstr ""
 msgid "%s ago"
 msgstr ""
 
-#: includes/dashboard_fleet.php
-#, php-format
-msgid "Latest RouterOS version last checked %s ago."
-msgstr ""
-
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "DHCP"
 msgstr ""
 
 #: includes/dashboard_fleet.php
 msgid "PPPoE"
+msgstr ""
+
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of the MikroTik Fleet Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This card holds too much data to show here."
+msgstr ""
+
+#: includes/intropage.php
+msgid "Open the Fleet Dashboard"
+msgstr ""
+
+#: includes/intropage.php
+msgid "This MikroTik panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "Not in use: this data is not collected for the selected Sites."
+msgstr ""
+
+#: includes/intropage.php
+#, php-format
+msgid "+%s more"
 msgstr ""
 
 #: mikrotik.php

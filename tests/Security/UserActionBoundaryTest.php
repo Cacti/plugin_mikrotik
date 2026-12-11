@@ -40,7 +40,7 @@ function mikrotik_users_test_step(string $step, array $request, array $post, arr
 		$item_rows    = [];
 		const MAX_DISPLAY_PAGES = 5;
 		function get_request_var($name) { global $request; return $request[$name] ?? ""; }
-		function get_filter_request_var($name) { return get_request_var($name); }
+		function get_filter_request_var($name, $filter = FILTER_VALIDATE_INT, $options = []) { return get_request_var($name); }
 		function isset_request_var($name) { global $request; return isset($request[$name]); }
 		function set_request_var($name, $value) { global $request; $request[$name] = $value; }
 		function validate_store_request_vars($filters, $session) {}

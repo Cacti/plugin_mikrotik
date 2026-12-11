@@ -44,7 +44,8 @@ function plugin_mikrotik_csp_nonce(): string {
  * Plugin install hook: registers all of this plugin's Cacti hooks
  * (config arrays/settings, navigation text, poller_bottom, header
  * tabs, and host edit/save/delete integration), registers its two
- * admin realms, and creates its database tables. Called by Cacti's
+ * admin realms, creates its database tables and registers the Fleet
+ * Dashboard cards as Intropage panels. Called by Cacti's
  * plugin architecture when the plugin is installed.
  *
  * @return void
@@ -65,12 +66,15 @@ function plugin_mikrotik_install(): void {
 	api_plugin_register_realm('mikrotik', 'mikrotik_users.php', __('MikroTik Admin', 'mikrotik'), 1);
 
 	mikrotik_setup_table();
+
+	include_once(__DIR__ . '/includes/intropage.php');
+	mikrotik_intropage_sync(true);
 }
 
 /**
- * Plugin uninstall hook: drops all of this plugin's database tables.
- * Called by Cacti's plugin architecture when the plugin is
- * uninstalled.
+ * Plugin uninstall hook: drops all of this plugin's database tables
+ * and withdraws its Intropage panels. Called by Cacti's plugin
+ * architecture when the plugin is uninstalled.
  *
  * @return void
  */
@@ -92,6 +96,9 @@ function plugin_mikrotik_uninstall(): void {
 	db_execute('DROP TABLE IF EXISTS `plugin_mikrotik_dhcp`');
 	db_execute('DROP TABLE IF EXISTS `plugin_mikrotik_dns`');
 	db_execute('DROP TABLE IF EXISTS `plugin_mikrotik_lists`');
+
+	include_once(__DIR__ . '/includes/intropage.php');
+	mikrotik_intropage_unregister();
 }
 
 /**
@@ -341,7 +348,8 @@ function mikrotik_check_dependencies(): bool {
 /**
  * Poller_bottom hook: launches the main MikroTik poller process
  * (poller_mikrotik.php -M) as a background process at the end of each
- * Cacti polling cycle. Called by Cacti's poller via the
+ * Cacti polling cycle, then re-syncs the Intropage panel registrations
+ * (a no-op when unchanged). Called by Cacti's poller via the
  * 'poller_bottom' hook.
  *
  * @return void
@@ -355,6 +363,9 @@ function mikrotik_poller_bottom(): void {
 	include_once($config['base_path'] . '/lib/poller.php');
 
 	exec_background(read_config_option('path_php_binary'), ' -q ' . cacti_escapeshellarg($config['base_path'] . '/plugins/mikrotik/poller_mikrotik.php') . ' -M');
+
+	include_once(__DIR__ . '/includes/intropage.php');
+	mikrotik_intropage_sync();
 }
 
 /**

@@ -18,14 +18,21 @@ Graphs for multiple MikroTik features including, but not limited to:
 * Viewing of Devices and summary statistics, Users, Queue Trees, Access Points,
   HotSpots, Interfaces, Wireless Station, and Health (sensor) information
 
-* A Fleet Dashboard across every MikroTik device (or one Cacti Site) and a
+* A Fleet Dashboard across every MikroTik device (or the selected Cacti Sites) and a
   per-device Device Dashboard, opened from the dashboard glyph in the Devices
   tab's Actions column. Both use the shared Cacti Card API: cards can be
   reordered, removed, re-added, expanded, maximized and refreshed, and the
   layout and auto-refresh interval are remembered per user. Cards for optional
   collectors (DHCP, PPPoE, HotSpot, Simple Queues, Queue Trees, Wireless) and
   for each health category (temperature, power supplies, fans) appear only
-  when that data has been collected
+  when that data has been collected. The Site filter lists "All Sites" first,
+  then "No Site" and the Sites holding MikroTik devices, and selects any
+  combination of them: choosing All Sites clears the other choices, choosing
+  any other entry clears All Sites, and clearing everything selects All Sites.
+  It uses Cacti's own "N Selected" multi-select where Cacti ships select2, and
+  jQuery UI MultiSelect on older Cacti releases
+
+* Every Fleet Dashboard card as an Intropage panel (see Intropage integration)
 
 ## Versions and compatibility
 
@@ -123,6 +130,49 @@ Under Console > Settings > MikroTik, the 'Data Retention' section sets how long
 Registration Retention' history is kept.  When a wireless registration has not
 been seen for longer than its retention period it is removed along with the
 Graphs and Data Sources created for it.
+
+## Intropage integration
+
+When the Intropage plugin is installed, every Fleet Dashboard card is
+registered as an Intropage panel through Intropage's panel registration API.
+The panels are registered when MikroTik is installed, re-synced on every Cacti
+poller run (a cheap no-op unless the definitions or the plugin version
+changed) and withdrawn when MikroTik is uninstalled. Without Intropage nothing
+is registered and the plugin works as before.
+
+* Panel ids are `mikrotik_fleet_<card>`, one for each card: `overview`,
+  `status`, `resources`, `gauges`, `traffic`, `top_interfaces`, `dhcp`,
+  `dhcp_servers`, `pppoe`, `hotspot`, `queues`, `trees`, `wireless`,
+  `health_temp`, `health_power`, `health_fans`, `firmware`, `polling` and
+  `devices`.
+
+* The panels are system panels (`PANEL_SYSTEM`) refreshed every 5 minutes: the
+  fleet data is not scoped per user, so Intropage's panel permissions decide
+  who sees them. A panel holds the card body without the dashboard card
+  toolbar; its alarm follows the card's severity (down red, warning yellow, up
+  green, otherwise grey). Each panel links `css/intropage.css`, which holds
+  only the card body rules, scoped to `mikrotik*` classes.
+
+* Panels register with the standard `normal` height (users can grow them) and
+  size their content like Intropage's own panels: they show as many rows as
+  the user's Intropage "Number of lines" setting allows (doubled or tripled
+  for taller panels). Tables, lists and secondary sections are cut to fit,
+  and a single "+N more" line links to the Fleet Dashboard. The Fleet
+  Dashboard itself is not limited.
+
+* A card for an optional collector, or a health category, that has no data
+  for the selected Sites shows a short "not in use" notice with a grey alarm.
+  A card too large for an Intropage panel (for example a Devices table of a
+  large fleet) shows a short summary and a link to the Fleet Dashboard
+  instead.
+
+* Every panel declares a `site` request variable (type `numeric_list` when the
+  installed Intropage supports it, otherwise `string`; default `-1`) that
+  scopes it like the Fleet Dashboard's Site filter: `-1` or empty for all
+  Sites, `0` for devices without a Site, a positive value for that Site, and
+  comma separated combinations such as `3,7,0`. Intropage passes it to the
+  panel as `$panel['vars']['site']` (an array of site ids or a comma separated
+  string); poller runs render all Sites.
 
 ## Permissions
 
