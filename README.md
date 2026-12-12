@@ -30,7 +30,10 @@ Graphs for multiple MikroTik features including, but not limited to:
   combination of them: choosing All Sites clears the other choices, choosing
   any other entry clears All Sites, and clearing everything selects All Sites.
   It uses Cacti's own "N Selected" multi-select where Cacti ships select2, and
-  jQuery UI MultiSelect on older Cacti releases
+  jQuery UI MultiSelect on older Cacti releases. Status tiles (device,
+  interface, queue, wireless, user and DHCP counts) open the matching tab
+  filtered to the rows they count; the tabs have no Site filter, so under a
+  Site scope they list every Site
 
 * Every Fleet Dashboard card as an Intropage panel (see Intropage integration)
 

@@ -201,6 +201,31 @@ it('parses the poller statistics summary', function () {
 	expect(mikrotik_dash_parse_stats('Time:4.21 Processes:10 Hosts:3'))->toBe(['Time' => '4.21', 'Processes' => '10', 'Hosts' => '3']);
 });
 
+describe('tile drilldown', function () {
+	it('renders a plain tile without a URL and a link tile with an escaped URL and tooltip', function () {
+		$plain = mikrotik_dash_tile('3', 'Up', 'up');
+		$link  = mikrotik_dash_tile('3', 'Up', 'up', '/cacti/x.php?a=1&b="2"', 'List <these>');
+
+		expect($plain)->toBe('<div class="mikrotikFleetTile mikrotikFleetTile--up"><span class="mikrotikFleetTileValue">3</span><span class="mikrotikFleetTileLabel">Up</span></div>')
+			->and($link)->toStartWith('<a class="mikrotikFleetTile mikrotikFleetTile--up mikrotikDashTileLink" href="/cacti/x.php?a=1&amp;b=&quot;2&quot;" title="List &lt;these&gt;">')
+			->and($link)->toEndWith('</a>');
+	});
+
+	it('sets every filter of the list tab so remembered filters cannot hide rows', function () {
+		$query = function (string $url): array {
+			parse_str((string) parse_url($url, PHP_URL_QUERY), $vars);
+
+			return $vars;
+		};
+
+		expect(mikrotik_dash_list_url('devices', ['status' => 3]))->toStartWith('/cacti/plugins/mikrotik/mikrotik.php?')
+			->and($query(mikrotik_dash_list_url('devices', ['status' => 3])))->toBe(['action' => 'devices', 'status' => '3', 'filter' => '', 'page' => '1'])
+			->and($query(mikrotik_dash_list_url('interfaces', ['device' => 7, 'active' => 'true'])))->toBe(['action' => 'interfaces', 'device' => '7', 'active' => 'true', 'sincereset' => 'false', 'present' => 'true', 'filter' => '', 'page' => '1'])
+			->and($query(mikrotik_dash_list_url('users', ['type' => 0])))->toBe(['action' => 'users', 'type' => '0', 'device' => '-1', 'active' => 'true', 'filter' => '', 'page' => '1'])
+			->and($query(mikrotik_dash_list_url('dhcp', ['state' => 'static'])))->toBe(['action' => 'dhcp', 'state' => 'static', 'device' => '-1', 'filter' => '', 'page' => '1']);
+	});
+});
+
 describe('bundled Card API library', function () {
 	// Verbatim copies of Cacti core's include/js/cards.js, include/css/cards.css
 	// and include/css/card-widgets.css (as of Cacti/cacti#9095), loaded only when

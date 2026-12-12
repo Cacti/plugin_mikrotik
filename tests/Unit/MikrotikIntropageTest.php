@@ -719,6 +719,18 @@ describe('Intropage panel rendering', function () {
 			->and(mikrotik_fleet_body_polling([19]))->toContain('<table');
 	});
 
+	it('links the DHCP tiles to the matching DHCP tab state and notes the Site scope on fleet tiles', function () {
+		$row  = ['total' => 4, 'active' => 2, 'static_leases' => 1, 'dynamic_leases' => 3, 'blocked' => 1, 'servers' => 1];
+		$html = mikrotik_dash_dhcp_summary($row, null, ['device' => 9]);
+
+		expect(substr_count($html, 'mikrotikDashTileLink'))->toBe(5)
+			->and($html)->toContain('action=dhcp&amp;state=active&amp;device=9&amp;filter=&amp;page=1')
+			->and($html)->toContain('state=blocked&amp;device=9')
+			->and($html)->toContain('<div class="mikrotikFleetTile"><span class="mikrotikFleetTileValue">1</span><span class="mikrotikFleetTileLabel">Servers</span></div>')
+			->and(mikrotik_fleet_tile_title('List', []))->toBe('List')
+			->and(mikrotik_fleet_tile_title('List', [19]))->toContain('no Site filter');
+	});
+
 	it('drops the DHCP sections that do not fit and keeps them in a taller panel', function () {
 		$row = ['total' => 4, 'active' => 2, 'static_leases' => 1, 'dynamic_leases' => 3, 'blocked' => 0, 'servers' => 1];
 
