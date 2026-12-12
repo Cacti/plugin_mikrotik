@@ -48,6 +48,36 @@ jobs:
         export MIKROTIK_E2E_SNMP_HOST=127.0.0.1
         "$CACTI_PEST_BIN" --configuration=plugins/mikrotik/phpunit.xml --coverage-clover="$CACTI_COVERAGE_CLOVER"
       e2e_prefix: MIKROTIK
+      # Files a unit process cannot load (see tests/bin/patch-coverage.php for why)
+      coverage_unmeasured: |
+        includes/database.php
+        poller_mikrotik.php
+        mikrotik.php
+        mikrotik_users.php
+        includes/dashboard_common.php
+        includes/dashboard_device.php
+        includes/dashboard_fleet.php
+        RouterOS/routeros_api.class.php
+        scripts/ss_mikrotik_cpu.php
+        scripts/ss_mikrotik_disk.php
+        scripts/ss_mikrotik_health.php
+        scripts/ss_mikrotik_health_sensors.php
+        scripts/ss_mikrotik_interfaces.php
+        scripts/ss_mikrotik_mem.php
+        scripts/ss_mikrotik_procs.php
+        scripts/ss_mikrotik_qcount.php
+        scripts/ss_mikrotik_qtrees.php
+        scripts/ss_mikrotik_queues.php
+        scripts/ss_mikrotik_qusers.php
+        scripts/ss_mikrotik_snmpget.php
+        scripts/ss_mikrotik_storage.php
+        scripts/ss_mikrotik_trees.php
+        scripts/ss_mikrotik_uptime.php
+        scripts/ss_mikrotik_users.php
+        scripts/ss_mikrotik_wapcount.php
+        scripts/ss_mikrotik_wireless_aps.php
+        scripts/ss_mikrotik_wireless_reg.php
+        scripts/ss_mikrotik_wrcount.php
       plugin_checks: |
         php tests/bin/validate-manifest.php
         # The end-to-end tests poll the local agent as if it were a RouterOS device,
