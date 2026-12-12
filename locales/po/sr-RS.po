@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:57-0500\n"
+"POT-Creation-Date: 2026-12-11 17:07-0500\n"
 "PO-Revision-Date: 2026-11-26 18:57+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Serbian <developers@cacti.net>\n"
@@ -2196,6 +2196,10 @@ msgstr "SSL веза са MikroTik услугом api-ssl (порт 8729) ниј
 #: setup.php
 msgid "Yes (currently unreachable)"
 msgstr "Да (тренутно недоступан)"
+
+#: setup.php
+msgid "Without SSL the RouterOS API sends the password unencrypted."
+msgstr ""
 
 #: setup.php
 msgid "SSL"
