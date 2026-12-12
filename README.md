@@ -146,9 +146,17 @@ is registered and the plugin works as before.
   `health_temp`, `health_power`, `health_fans`, `firmware`, `polling` and
   `devices`.
 
-* The panels are system panels (`PANEL_SYSTEM`) refreshed every 5 minutes: the
-  fleet data is not scoped per user, so Intropage's panel permissions decide
-  who sees them. A panel holds the card body without the dashboard card
+* The panels are user panels (`PANEL_USER`) refreshed every 5 minutes. Each
+  user's panel is rendered for that user, and a user without the MikroTik
+  Viewer realm (directly or through a user group) gets a short permission
+  notice instead of fleet data, so an Intropage panel grant cannot bypass the
+  realm. When an existing install re-registers the panels, every dashboard
+  placement of the shared data row they kept as system panels moves, keeping
+  its position and height, to a data row of its own user (the user's existing
+  row, or a new one the next poll fills), and the shared row and its render
+  cache entries are deleted; running again changes nothing. Re-registering keeps a panel an
+  administrator disabled in Intropage disabled, updating its definition in
+  place so its data and dashboard placements are kept. A panel holds the card body without the dashboard card
   toolbar; its alarm follows the card's severity (down red, warning yellow, up
   green, otherwise grey). Each panel links `css/intropage.css`, which holds
   only the card body rules, scoped to `mikrotik*` classes.

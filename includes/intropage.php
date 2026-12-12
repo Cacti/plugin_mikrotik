@@ -59,8 +59,9 @@ function mikrotik_intropage_panels(): array {
 			'name'         => $card['title'],
 			'description'  => __('The %s card of the MikroTik Fleet Dashboard.', $card['title'], 'mikrotik'),
 			'class'        => 'mikrotik',
-			// PANEL_SYSTEM: the fleet data is not scoped per user.
-			'level'        => 0,
+			// PANEL_USER: each user's panel is rendered for that user, so the
+			// MikroTik Viewer realm is checked per user.
+			'level'        => 1,
 			// One Intropage column, except the wide Devices table (two columns).
 			'width'        => $key === 'devices' ? 'half-panel' : 'quarter-panel',
 			'height'       => 'normal',
@@ -118,15 +119,32 @@ function mikrotik_intropage_sync(bool $force = false): void {
 		return;
 	}
 
-	$synced = true;
+	$synced  = true;
+	$enabled = array_column($registered, 'enabled', 'panel_id');
 
 	foreach ($panels as $panel) {
-		$result = intropage_register_panel($panel);
+		$panel_id = $panel['panel_id'];
+
+		// A panel an administrator disabled in Intropage stays disabled: its
+		// definition is updated in place, because registering it disabled
+		// would delete its retained data and dashboard placements.
+		if (isset($enabled[$panel_id]) && !$enabled[$panel_id]) {
+			unset($panel['panel_id'], $panel['enabled']);
+
+			$result = intropage_update_panel_registration($panel_id, $panel);
+		} else {
+			$result = intropage_register_panel($panel);
+		}
 
 		if ($result !== true) {
 			$synced = false;
 
-			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel['panel_id'] . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
+			cacti_log('WARNING: Unable to register the Intropage panel ' . $panel_id . ': ' . implode(' ', (array) $result), false, 'MIKROTIK');
+		} elseif (!mikrotik_intropage_move_system_rows($panel_id)) {
+			// The sync state is not recorded, so the next poller run retries.
+			$synced = false;
+
+			cacti_log('WARNING: Unable to move the dashboard placements of the Intropage panel ' . $panel_id . ' to per user rows', false, 'MIKROTIK');
 		}
 	}
 
@@ -139,6 +157,114 @@ function mikrotik_intropage_sync(bool $force = false): void {
 	if ($synced) {
 		set_config_option('mikrotik_intropage_sync', $hash);
 	}
+}
+
+/**
+ * Retire the shared (user 0) data rows a panel kept from when it was a
+ * PANEL_SYSTEM panel. Intropage serves such a row to every user and does not
+ * remove it when the panel becomes PANEL_USER, but users' dashboards place the
+ * panel by that row's id. Each user placing it gets a data row of their own
+ * (reused when one exists, otherwise an empty one due at once, so the next
+ * poll fills it through the realm check), the user's placements move to it
+ * keeping their position and height, and the shared row goes with its
+ * render-cache entries. Running again finds no shared row and does nothing.
+ * When a row cannot be created or a placement cannot be moved, nothing is
+ * deleted: placements already moved stay on their user's row and the next
+ * sync retries the rest.
+ *
+ * @param string $panel_id The panel id.
+ *
+ * @return bool False when a placement could not be moved.
+ */
+function mikrotik_intropage_move_system_rows(string $panel_id): bool {
+	if (!db_table_exists('plugin_intropage_panel_data') || !db_table_exists('plugin_intropage_panel_dashboard')) {
+		return true;
+	}
+
+	$shared = db_fetch_assoc_prepared('SELECT id
+		FROM plugin_intropage_panel_data
+		WHERE panel_id = ?
+		AND user_id = 0',
+		[$panel_id]);
+
+	// Older Intropage releases keep the height on the placement only.
+	$height = db_column_exists('plugin_intropage_panel_data', 'height') ? ', height' : '';
+
+	foreach (array_column(is_array($shared) ? $shared : [], 'id') as $shared_id) {
+		$users = db_fetch_assoc_prepared('SELECT DISTINCT user_id
+			FROM plugin_intropage_panel_dashboard
+			WHERE panel_id = ?
+			AND user_id > 0',
+			[$shared_id]);
+
+		foreach ((is_array($users) ? $users : []) as $user) {
+			$own = db_fetch_cell_prepared('SELECT id
+				FROM plugin_intropage_panel_data
+				WHERE panel_id = ?
+				AND user_id = ?',
+				[$panel_id, $user['user_id']]);
+
+			if (empty($own)) {
+				$inserted = db_execute_prepared("INSERT INTO plugin_intropage_panel_data
+					(panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval$height, last_update)
+					SELECT panel_id, ?, '', priority, 'grey', refresh_interval, trend_interval$height, DATE_SUB(NOW(), INTERVAL refresh_interval + 1 SECOND)
+					FROM plugin_intropage_panel_data
+					WHERE id = ?",
+					[$user['user_id'], $shared_id]);
+
+				$own = $inserted ? db_fetch_insert_id() : 0;
+			}
+
+			// IGNORE: the user may already place their own row on that dashboard.
+			if (empty($own) || !db_execute_prepared('UPDATE IGNORE plugin_intropage_panel_dashboard
+				SET panel_id = ?
+				WHERE panel_id = ?
+				AND user_id = ?',
+				[$own, $shared_id, $user['user_id']])) {
+				return false;
+			}
+		}
+
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_dashboard
+			WHERE panel_id = ?',
+			[$shared_id]);
+
+		if (db_table_exists('plugin_intropage_panel_render_cache')) {
+			db_execute_prepared('DELETE FROM plugin_intropage_panel_render_cache
+				WHERE panel_data_id = ?',
+				[$shared_id]);
+		}
+
+		db_execute_prepared('DELETE FROM plugin_intropage_panel_data
+			WHERE id = ?',
+			[$shared_id]);
+	}
+
+	return true;
+}
+
+/**
+ * Whether a user holds the MikroTik Viewer realm (mikrotik.php), directly or
+ * through a user group. Works without a session, so the poller can check any
+ * user.
+ *
+ * @param int $user_id The user to check.
+ *
+ * @return bool
+ */
+function mikrotik_intropage_realm_allowed(int $user_id): bool {
+	$realm = (int) db_fetch_cell_prepared('SELECT id
+		FROM plugin_realms
+		WHERE plugin = ?
+		AND file = ?',
+		['mikrotik', 'mikrotik.php']);
+
+	if ($realm <= 0 || $user_id <= 0) {
+		return false;
+	}
+
+	// Plugin realms are stored in the auth tables offset by 100.
+	return (bool) is_realm_allowed($realm + 100, $user_id);
 }
 
 /**
@@ -338,16 +464,21 @@ function mikrotik_intropage_render(string $key, array $sites, int $lines = 5): a
  * Intropage update function for every MikroTik panel. The Site scope comes
  * from the panel's 'site' variable, normalized like the Fleet Dashboard's
  * (all Sites when absent or when only deleted Sites remain), and the row limit
- * from the panel's height.
+ * from the panel's height. A user without the MikroTik Viewer realm gets a
+ * short permission notice instead.
  *
  * @param array $panel   The Intropage panel (panel_id, id, vars, ...).
- * @param int   $user_id The Intropage user (0 for the poller).
+ * @param int   $user_id The user the panel is rendered for.
  *
  * @return void
  */
 function mikrotik_intropage_update(array $panel, int $user_id): void {
-	$sites  = mikrotik_fleet_known_sites(mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
-	$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), $sites, mikrotik_intropage_lines($panel, $user_id));
+	if (!mikrotik_intropage_realm_allowed($user_id)) {
+		$result = ['data' => mikrotik_intropage_notice(__('You do not have permission to view the MikroTik Fleet Dashboard.', 'mikrotik')), 'alarm' => 'grey'];
+	} else {
+		$sites  = mikrotik_fleet_known_sites(mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
+		$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), $sites, mikrotik_intropage_lines($panel, $user_id));
+	}
 
 	$panel['data']  = $result['data'];
 	$panel['alarm'] = $result['alarm'];
