@@ -33,7 +33,17 @@ mikrotik_test_load_functions('poller_mikrotik.php', [
 	'mikrotik_splitBaseIndex',
 	'mikrotik_ifmib_walk',
 	'mikrotik_interfaces_ifmib_fallback',
+	'mikrotik_interface_restore_rows',
+	'mikrotik_interfaces_restore',
+	'collectHostIndexedOid',
+	'collect_interfaces',
 ]);
+
+if (!function_exists('db_qstr')) {
+	function db_qstr($value) {
+		return "'" . addslashes((string) $value) . "'";
+	}
+}
 
 if (!defined('SNMP_WEBUI')) {
 	define('SNMP_WEBUI', 1);
@@ -224,4 +234,54 @@ test('#60: a PPPoE session that reconnects under a new ifIndex moves its row and
 	expect($writes)->toHaveCount(2)
 		->and($writes[1]['sql'])->toContain('SET present = 0')
 		->and($writes[1]['params'])->toBe([4, 1700000000]);
+});
+
+test('a failed IF-MIB walk through collect_interfaces() keeps the IF-MIB interfaces as they were', function () {
+	$mtxr = '.1.3.6.1.4.1.14988.1.1.14.1.1';
+
+	$GLOBALS['mikrotikInterfaces'] = ['name' => $mtxr . '.2', 'RxBytes' => $mtxr . '.31', 'TxBytes' => $mtxr . '.61'];
+
+	// The MikroTik table lists only the CHR NIC, with zero counters; the TxBytes IF-MIB walk fails
+	interface_fallback_walks(['name' => ['1' => 'ether1', '15' => '<pppoe-alice>']]);
+
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.2']  = [['oid' => $mtxr . '.2.1', 'value' => 'ether1']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.31'] = [['oid' => $mtxr . '.31.1', 'value' => '0']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.61'] = [['oid' => $mtxr . '.61.1', 'value' => '0']];
+
+	mikrotik_test_mock_db('db_fetch_cell', 'UNIX_TIMESTAMP()', '1700000300');
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'UNIX_TIMESTAMP(last_seen)', [
+		['name' => 'ether1', 'RxBytes' => '5000', 'TxBytes' => '6000', 'RxPackets' => '50', 'TxPackets' => '60', 'last_seen' => '1700000000'],
+		['name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4', 'last_seen' => '1700000000'],
+		['name' => 'ether2', 'RxBytes' => '900', 'TxBytes' => '800', 'RxPackets' => '9', 'TxPackets' => '8', 'last_seen' => '1700000000'],
+	]);
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'AS fresh', [
+		['name' => 'ether1', 'fresh' => '1', 'RxBytes' => '0', 'TxBytes' => '0'],
+		['name' => 'pppoe-alice', 'fresh' => '0', 'RxBytes' => '300', 'TxBytes' => '400'],
+		['name' => 'ether2', 'fresh' => '1', 'RxBytes' => '950', 'TxBytes' => '850'],
+	]);
+
+	$host = interface_fallback_host();
+
+	collect_interfaces($host);
+
+	$restored = array_values(array_filter(interface_fallback_writes(), function ($call) {
+		return strpos($call['sql'], 'present = 1, last_seen = FROM_UNIXTIME(?)') !== false;
+	}));
+
+	// The CHR NIC and the PPPoE session keep their counters, present, with the old last_seen
+	expect(array_column($restored, 'params'))->toBe([
+		['5000', '6000', '50', '60', 1700000000, 4, 'ether1'],
+		['300', '400', '3', '4', 1700000000, 4, 'pppoe-alice'],
+	]);
+
+	// No IF-MIB counters were written
+	expect(array_filter(interface_fallback_writes(), function ($call) {
+		return strpos($call['sql'], 'INSERT INTO plugin_mikrotik_interfaces') !== false;
+	}))->toBe([]);
+});
+
+test('only interfaces present before the cycle are restored', function () {
+	expect(mikrotik_interface_restore_rows([
+		['name' => 'gone', 'RxBytes' => '1', 'TxBytes' => '1'],
+	], []))->toBe([]);
 });
