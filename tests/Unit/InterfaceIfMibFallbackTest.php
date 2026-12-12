@@ -336,13 +336,36 @@ test('an SNMPv1 device, without Counter64, never has IF-MIB rows restored', func
 test('a long IF-MIB name matches the 40 character name it was stored under', function () {
 	$long = 'pppoe-' . str_repeat('x', 50);
 
+	$stored = mikrotik_interface_ifname('<' . $long . '>');
+
 	$rows = mikrotik_interface_restore_rows(
-		[['index' => '15', 'name' => mb_substr($long, 0, 40), 'RxBytes' => '1', 'TxBytes' => '1']],
-		[mb_substr($long, 0, 40) => ['fresh' => '0', 'RxBytes' => '1', 'TxBytes' => '1']],
+		[['index' => '15', 'name' => $stored, 'RxBytes' => '1', 'TxBytes' => '1']],
+		[$stored => ['fresh' => '0', 'RxBytes' => '1', 'TxBytes' => '1']],
 		['15' => '<' . $long . '>']
 	);
 
-	expect($rows)->toHaveCount(1);
+	expect(mb_strlen($stored))->toBe(40)
+		->and($rows)->toHaveCount(1);
+});
+
+test('two long names sharing their first 40 characters keep separate rows', function () {
+	$prefix = 'pppoe-' . str_repeat('subscriber', 4);
+
+	$rows = mikrotik_interface_fallback_rows([
+		'name'      => ['15' => '<' . $prefix . '-alice>', '16' => '<' . $prefix . '-bob>'],
+		'RxBytes'   => ['15' => '1', '16' => '2'],
+		'TxBytes'   => ['15' => '1', '16' => '2'],
+		'RxPackets' => ['15' => '1', '16' => '2'],
+		'TxPackets' => ['15' => '1', '16' => '2'],
+	], []);
+
+	expect($rows[15]['name'])->not->toBe($rows[16]['name'])
+		->and(mb_strlen($rows[15]['name']))->toBe(40)
+		->and(mb_strlen($rows[16]['name']))->toBe(40)
+		// the same session maps to the same row on every cycle, whatever its ifIndex
+		->and(mikrotik_interface_ifname('<' . $prefix . '-alice>'))->toBe($rows[15]['name'])
+		// short names are stored as they are
+		->and(mikrotik_interface_ifname('<pppoe-alice>'))->toBe('pppoe-alice');
 });
 
 test('an interface missing from one IF-MIB counter walk is restored while the others take their new samples', function () {

@@ -3314,8 +3314,10 @@ function mikrotik_interfaces_restore(array $host, array $before, int $since, arr
 
 /**
  * The name an interface is stored under, from its IF-MIB ifName: RouterOS
- * dynamic names such as <pppoe-alice> lose their brackets, and the name is cut
- * to the 40 character plugin_mikrotik_interfaces.name column.
+ * dynamic names such as <pppoe-alice> lose their brackets. Rows are keyed by
+ * (host_id, name) in a 40 character column, so a longer name keeps its first
+ * 31 characters plus '~' and 8 hex digits of its hash: two long names that
+ * share a prefix stay distinct, and a session keeps its row across reconnects.
  *
  * @param string $ifname The raw ifName value.
  *
@@ -3325,7 +3327,13 @@ function mikrotik_interface_ifname(string $ifname): string {
 	// @codeCoverageIgnoreStart
 	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
 	// whose eval()'d lines are not attributed back to this file.
-	return mb_substr(str_replace(['<', '>'], '', trim($ifname, " \t\n\r\0\x0B\"")), 0, 40);
+	$name = str_replace(['<', '>'], '', trim($ifname, " \t\n\r\0\x0B\""));
+
+	if (mb_strlen($name) <= 40) {
+		return $name;
+	}
+
+	return mb_substr($name, 0, 31) . '~' . substr(md5($name), 0, 8);
 	// @codeCoverageIgnoreEnd
 }
 
