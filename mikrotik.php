@@ -411,12 +411,7 @@ function mikrotik_interfaces(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
+		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -533,12 +528,7 @@ function mikrotik_interfaces(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<td>
-						<span>
-							<input id='present' type='checkbox' <?php print(get_request_var('present') == 'true' ? 'checked' : ''); ?>>
-							<label for='present'><?php print __('Present Only', 'mikrotik'); ?></label>
-						</span>
-					</td>
+					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -605,9 +595,7 @@ function mikrotik_interfaces(): void {
 		}
 	}
 
-	if (get_request_var('present') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' mti.present=1';
-	}
+	$sql_where = mikrotik_present_where($sql_where, 'mti');
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -742,12 +730,7 @@ function mikrotik_queues(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
+		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -865,12 +848,7 @@ function mikrotik_queues(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<td>
-						<span>
-							<input id='present' type='checkbox' <?php print(get_request_var('present') == 'true' ? 'checked' : ''); ?>>
-							<label for='present'><?php print __('Present Only', 'mikrotik'); ?></label>
-						</span>
-					</td>
+					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -937,9 +915,7 @@ function mikrotik_queues(): void {
 			h.hostname LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ')';
 	}
 
-	if (get_request_var('present') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' mtq.present=1';
-	}
+	$sql_where = mikrotik_present_where($sql_where, 'mtq');
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -1073,18 +1049,8 @@ function mikrotik_trees(): void {
 			'pageset' => true,
 			'default' => '-1',
 			],
-		'active' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
-		'present' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
+		'active' => mikrotik_checkbox_filter(),
+		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -1189,18 +1155,8 @@ function mikrotik_trees(): void {
 	?>
 						</select>
 					</td>
-					<td>
-						<span>
-							<input id='active' type='checkbox' <?php print(get_request_var('active') == 'true' ? 'checked' : ''); ?>>
-							<label for='active'><?php print __('Active', 'mikrotik'); ?></label>
-						</span>
-					</td>
-					<td>
-						<span>
-							<input id='present' type='checkbox' <?php print(get_request_var('present') == 'true' ? 'checked' : ''); ?>>
-							<label for='present'><?php print __('Present Only', 'mikrotik'); ?></label>
-						</span>
-					</td>
+					<?php mikrotik_filter_checkbox('active', __('Active', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1228,9 +1184,7 @@ function mikrotik_trees(): void {
 		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' hrswls.curBytes>0';
 	}
 
-	if (get_request_var('present') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' hrswls.present=1';
-	}
+	$sql_where = mikrotik_present_where($sql_where, 'hrswls');
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -1363,12 +1317,7 @@ function mikrotik_wireless_aps(): void {
 			'pageset' => true,
 			'default' => '-1',
 			],
-		'present' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
+		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -1472,12 +1421,7 @@ function mikrotik_wireless_aps(): void {
 	?>
 						</select>
 					</td>
-					<td>
-						<span>
-							<input id='present' type='checkbox' <?php print(get_request_var('present') == 'true' ? 'checked' : ''); ?>>
-							<label for='present'><?php print __('Present Only', 'mikrotik'); ?></label>
-						</span>
-					</td>
+					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1501,9 +1445,7 @@ function mikrotik_wireless_aps(): void {
 
 	$sql_where = '';
 
-	if (get_request_var('present') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' hraps.present=1';
-	}
+	$sql_where = mikrotik_present_where($sql_where, 'hraps');
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -3578,12 +3520,7 @@ function mikrotik_wireless_regs(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => 'false',
-			'options' => ['options' => 'sanitize_search_string']
-			],
+		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -3700,12 +3637,7 @@ function mikrotik_wireless_regs(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<td>
-						<span>
-							<input id='present' type='checkbox' <?php print(get_request_var('present') == 'true' ? 'checked' : ''); ?>>
-							<label for='present'><?php print __('Present Only', 'mikrotik'); ?></label>
-						</span>
-					</td>
+					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -3775,9 +3707,7 @@ function mikrotik_wireless_regs(): void {
 		}
 	}
 
-	if (get_request_var('present') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' mtwr.present=1';
-	}
+	$sql_where = mikrotik_present_where($sql_where, 'mtwr');
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -4973,4 +4903,51 @@ function mikrotik_device_options(): void {
 	foreach ($hosts as $h) {
 		print "<option value='" . $h['id'] . "'" . (get_request_var('device') == $h['id'] ? ' selected' : '') . '>' . html_escape($h['description']) . '</option>';
 	}
+}
+
+/**
+ * The request filter of a list view checkbox, stored as 'true' or 'false'.
+ *
+ * @param string $default The value when the request does not set it.
+ *
+ * @return array
+ */
+function mikrotik_checkbox_filter(string $default = 'false'): array {
+	return [
+		'filter'  => FILTER_CALLBACK,
+		'pageset' => true,
+		'default' => $default,
+		'options' => ['options' => 'sanitize_search_string']
+	];
+}
+
+/**
+ * Prints a list view filter checkbox cell, checked when its request variable
+ * is 'true'.
+ *
+ * @param string $id    The checkbox id and request variable.
+ * @param string $label The translated label.
+ *
+ * @return void
+ */
+function mikrotik_filter_checkbox(string $id, string $label): void {
+	print "<td><span><input id='" . $id . "' type='checkbox'" . (get_request_var($id) == 'true' ? ' checked' : '') . '>'
+		. "<label for='" . $id . "'>" . html_escape($label) . '</label></span></td>';
+}
+
+/**
+ * Limits a list view to the rows the last collection still found when its
+ * 'Present Only' checkbox is checked.
+ *
+ * @param string $sql_where The WHERE clause built so far ('' or starting with 'WHERE').
+ * @param string $alias     The alias of the listed table.
+ *
+ * @return string
+ */
+function mikrotik_present_where(string $sql_where, string $alias): string {
+	if (get_request_var('present') != 'true') {
+		return $sql_where;
+	}
+
+	return $sql_where . (strlen($sql_where) ? ' AND ' : 'WHERE ') . $alias . '.present=1';
 }
