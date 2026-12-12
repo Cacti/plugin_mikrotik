@@ -40,7 +40,7 @@ This README describes the `develop` source branch.
 
 | Code | Plugin version | Minimum Cacti declared in `INFO` |
 | --- | --- | --- |
-| [Source branch](https://github.com/Cacti/plugin_mikrotik/blob/develop/INFO) | 3.6 | 1.2.29 |
+| [Source branch](https://github.com/Cacti/plugin_mikrotik/blob/develop/INFO) | 3.6.1 | 1.2.29 |
 | [Published v3.6](https://github.com/Cacti/plugin_mikrotik/releases/tag/v3.6) | 3.6 | 1.2.29 |
 | [Published v3.5](https://github.com/Cacti/plugin_mikrotik/releases/tag/v3.5) | 3.5 | 1.2.29 |
 | [Published v3.1](https://github.com/Cacti/plugin_mikrotik/releases/tag/v3.1) | 3.1 | 1.2.24 |
