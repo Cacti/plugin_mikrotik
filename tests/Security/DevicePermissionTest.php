@@ -29,28 +29,23 @@
  * caches and address lists of every MikroTik device.
  */
 
-if (!function_exists('get_allowed_devices')) {
-	function get_allowed_devices($sql_where = '', $sql_order = 'description', $sql_limit = '', &$total_rows = 0, $user_id = 0, $device_id = 0) {
-		$GLOBALS['__test_allowed_devices_calls'][] = $sql_where;
-
-		return $GLOBALS['__test_allowed_devices'] ?? [];
-	}
-}
-
 require_once dirname(__DIR__, 2) . '/includes/dashboard_device.php';
+require_once dirname(__DIR__, 2) . '/includes/intropage.php';
 
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
 
-	$GLOBALS['__test_allowed_devices']       = [['id' => 5], ['id' => 9]];
+	$GLOBALS['__test_allowed_devices']       = [12 => [['id' => 5], ['id' => 9]]];
 	$GLOBALS['__test_allowed_devices_calls'] = [];
 
 	unset($_SESSION['sess_user_id']);
+	mikrotik_permission_user(0);
 	mikrotik_allowed_host_ids(true);
 });
 
 afterEach(function () {
-	unset($_SESSION['sess_user_id']);
+	unset($_SESSION['sess_user_id'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_user_realms']);
+	mikrotik_permission_user(0);
 	mikrotik_allowed_host_ids(true);
 });
 
@@ -74,12 +69,12 @@ test('a web user only sees the MikroTik devices Cacti allows', function () {
 		->and(mikrotik_fleet_scope([3]))->toBe(['(h.site_id IN (?)) AND h.id IN (5,9)', [3]]);
 
 	// one permission lookup per request, limited to MikroTik devices
-	expect($GLOBALS['__test_allowed_devices_calls'])->toBe(['h.id IN (SELECT host_id FROM plugin_mikrotik_system)']);
+	expect($GLOBALS['__test_allowed_devices_calls'])->toBe([['h.id IN (SELECT host_id FROM plugin_mikrotik_system)', 12]]);
 });
 
 test('a web user without any allowed device matches nothing', function () {
 	$_SESSION['sess_user_id']          = 12;
-	$GLOBALS['__test_allowed_devices'] = [];
+	$GLOBALS['__test_allowed_devices'] = [12 => []];
 
 	expect(mikrotik_allowed_host_clause('h.id'))->toBe('1=0')
 		->and(mikrotik_permission_where(''))->toBe('WHERE 1=0');
@@ -110,4 +105,30 @@ test('a list filter joined with OR is parenthesised so it cannot bypass the perm
 	foreach ($filters[1] as $start) {
 		expect($start)->toStartWith('(');
 	}
+});
+
+test('an Intropage panel is scoped to the user it is rendered for, and the scope is cleared afterwards', function () {
+	$GLOBALS['__test_allowed_devices'] = [12 => [['id' => 5]], 13 => [['id' => 9]]];
+
+	$scopes = [];
+
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql) use (&$scopes) {
+		if (strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false) {
+			$scopes[] = strpos($sql, 'h.id IN (5)') !== false ? 12 : (strpos($sql, 'h.id IN (9)') !== false ? 13 : 0);
+		}
+
+		return false;
+	}, []);
+
+	// Both users hold the MikroTik Viewer realm (id 3, stored as 103); only their devices differ
+	mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM plugin_realms', '3');
+
+	$GLOBALS['__test_user_realms'] = [12 => [103], 13 => [103]];
+
+	mikrotik_intropage_update(['id' => 1, 'panel_id' => 'mikrotik_fleet_devices'], 12);
+	mikrotik_intropage_update(['id' => 2, 'panel_id' => 'mikrotik_fleet_devices'], 13);
+
+	expect($scopes)->toBe([12, 13])
+		->and(mikrotik_permission_user())->toBe(0)
+		->and(mikrotik_allowed_host_ids())->toBeNull();
 });

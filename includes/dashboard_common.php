@@ -26,42 +26,70 @@
  */
 
 /**
- * The ids of the MikroTik devices the logged in user may see under Cacti's
- * device and graph permissions, as returned by get_allowed_devices(). Memoized
- * per request.
+ * The user whose device permissions scope the MikroTik data: the web session's
+ * user, or the user an Intropage panel is being rendered for (set by
+ * mikrotik_intropage_update(), which runs in Intropage's poller without a
+ * session).
  *
- * Returns null when there is no web user, for example when a poller or the
- * Intropage poller renders data, so those callers keep seeing every device.
+ * @param int|null $user_id Render for this user from now on; 0 clears it.
+ *
+ * @return int The user id, or 0 when there is none.
+ */
+function mikrotik_permission_user(?int $user_id = null): int {
+	static $render_user = 0;
+
+	if ($user_id !== null) {
+		$render_user = max(0, $user_id);
+	}
+
+	if ($render_user > 0) {
+		return $render_user;
+	}
+
+	$session_key = defined('SESS_USER_ID') ? SESS_USER_ID : 'sess_user_id';
+
+	return empty($_SESSION[$session_key]) ? 0 : (int) $_SESSION[$session_key];
+}
+
+/**
+ * The ids of the MikroTik devices the current user (see
+ * mikrotik_permission_user()) may see under Cacti's device and graph
+ * permissions, as returned by get_allowed_devices(). Memoized per user.
+ *
+ * Returns null when there is no user, for example when a poller collects
+ * data, so those callers keep seeing every device.
  *
  * @param bool $reset Forget the memoized ids.
  *
  * @return array<int, int>|null
  */
 function mikrotik_allowed_host_ids(bool $reset = false): ?array {
-	static $ids = null;
+	static $cache = [];
 
 	if ($reset) {
-		$ids = null;
+		$cache = [];
 	}
 
-	$session_key = defined('SESS_USER_ID') ? SESS_USER_ID : 'sess_user_id';
+	$user_id = mikrotik_permission_user();
 
-	if (empty($_SESSION[$session_key])) {
+	if ($user_id <= 0) {
 		return null;
 	}
 
-	if ($ids === null) {
+	if (!isset($cache[$user_id])) {
 		$ids        = [];
 		$total_rows = -1;
 
-		$hosts = get_allowed_devices('h.id IN (SELECT host_id FROM plugin_mikrotik_system)', 'description', '', $total_rows);
+		$hosts = get_allowed_devices('h.id IN (SELECT host_id FROM plugin_mikrotik_system)', 'description', '', $total_rows, $user_id);
 
 		foreach ((is_array($hosts) ? $hosts : []) as $host) {
 			$ids[(int) $host['id']] = (int) $host['id'];
 		}
+
+		$cache[$user_id] = $ids;
 	}
 
-	return $ids;
+	return $cache[$user_id];
 }
 
 /**

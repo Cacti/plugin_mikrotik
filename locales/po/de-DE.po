@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 12:25-0500\n"
+"POT-Creation-Date: 2026-12-11 16:57-0500\n"
 "PO-Revision-Date: 2026-11-26 10:49+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: German <https://translate.cacti.net/projects/cacti/mikrotik/de/>\n"
@@ -1255,6 +1255,10 @@ msgstr ""
 #: includes/intropage.php
 #, php-format
 msgid "+%s more"
+msgstr ""
+
+#: includes/intropage.php
+msgid "You do not have permission to view the MikroTik Fleet Dashboard."
 msgstr ""
 
 #: mikrotik.php

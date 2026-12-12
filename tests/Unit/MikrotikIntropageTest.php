@@ -43,7 +43,8 @@ if (!function_exists('save_panel_result')) {
 function mikrotik_intropage_test_stub_api(): void {
 	if (!function_exists('intropage_register_panel')) {
 		function intropage_register_panel(array $panel) {
-			$GLOBALS['__test_intropage']['registered'][] = $panel['panel_id'];
+			$GLOBALS['__test_intropage']['registered'][]                = $panel['panel_id'];
+			$GLOBALS['__test_intropage']['enabled'][$panel['panel_id']] = $panel['enabled'];
 
 			return in_array($panel['panel_id'], $GLOBALS['__test_intropage']['reject'] ?? [], true) ? ['rejected'] : true;
 		}
@@ -62,6 +63,12 @@ function mikrotik_intropage_test_stub_api(): void {
 			$lines = $GLOBALS['__test_intropage_lines'][$user_id] ?? 5;
 
 			return $height === 'double' ? $lines * 2 : ($height === 'triple' ? $lines * 3 : $lines);
+		}
+
+		function intropage_update_panel_registration(string $panel_id, array $fields) {
+			$GLOBALS['__test_intropage']['updated'][$panel_id] = $fields;
+
+			return true;
 		}
 
 		function intropage_get_panel_registrations(string $plugin = ''): array {
@@ -97,6 +104,25 @@ function mikrotik_intropage_test_known_sites(): void {
 	});
 }
 
+if (!function_exists('db_fetch_insert_id')) {
+	function db_fetch_insert_id() {
+		return $GLOBALS['__test_insert_id'] ?? 0;
+	}
+}
+
+/**
+ * Grant a user the MikroTik Viewer realm (plugin realm 7, auth realm 107).
+ *
+ * @param int $user_id The user.
+ *
+ * @return void
+ */
+function mikrotik_intropage_test_allow(int $user_id): void {
+	mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM plugin_realms', '7');
+
+	$GLOBALS['__test_user_realms'][$user_id] = [107];
+}
+
 beforeAll(function () {
 	require_once dirname(__DIR__, 2) . '/setup.php';
 	require_once dirname(__DIR__, 2) . '/includes/intropage.php';
@@ -105,11 +131,19 @@ beforeAll(function () {
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
 
-	$GLOBALS['__test_intropage']      = [];
-	$GLOBALS['__test_panel_results']  = [];
-	$GLOBALS['__test_cacti_log']      = [];
-	$GLOBALS['__test_db_calls']       = [];
-	$GLOBALS['__test_config_options'] = [];
+	$GLOBALS['__test_intropage']       = [];
+	$GLOBALS['__test_panel_results']   = [];
+	$GLOBALS['__test_cacti_log']       = [];
+	$GLOBALS['__test_db_calls']        = [];
+	$GLOBALS['__test_config_options']  = [];
+	$GLOBALS['__test_user_realms']     = [];
+	$GLOBALS['__test_allowed_devices'] = [];
+
+	mikrotik_allowed_host_ids(true);
+});
+
+afterAll(function () {
+	unset($GLOBALS['__test_user_realms'], $GLOBALS['__test_allowed_devices']);
 });
 
 describe('Fleet Dashboard Site scope', function () {
@@ -218,7 +252,7 @@ describe('Intropage panel definitions', function () {
 				->and(strlen($panel['update_func']))->toBeLessThanOrEqual(30)
 				->and(function_exists($panel['update_func']))->toBeTrue()
 				->and(strlen($panel['width']))->toBeLessThanOrEqual(20)
-				->and($panel['level'])->toBe(0)
+				->and($panel['level'])->toBe(1)
 				->and($panel['height'])->toBe('normal')
 				->and($panel['request_vars'])->toBe([['name' => 'site', 'type' => mikrotik_intropage_site_var_type(), 'required' => false, 'default' => '-1']]);
 		}
@@ -350,6 +384,120 @@ describe('Intropage sync', function () {
 			->and($GLOBALS['__test_intropage']['unregistered'])->toBe(['mikrotik_fleet_retired']);
 	});
 
+	it('updates a panel an administrator disabled in Intropage in place, keeping it disabled', function () {
+		mikrotik_intropage_test_stub_api();
+
+		$GLOBALS['__test_intropage']['existing'] = [
+			['panel_id' => 'mikrotik_fleet_devices', 'enabled' => '0'],
+			['panel_id' => 'mikrotik_fleet_overview', 'enabled' => '1'],
+		];
+
+		mikrotik_intropage_sync(true);
+
+		$updated = $GLOBALS['__test_intropage']['updated'];
+
+		expect(array_keys($updated))->toBe(['mikrotik_fleet_devices'])
+			->and($updated['mikrotik_fleet_devices'])->not->toHaveKey('enabled')
+			->and($updated['mikrotik_fleet_devices'])->not->toHaveKey('panel_id')
+			->and($updated['mikrotik_fleet_devices']['level'])->toBe(1)
+			->and($GLOBALS['__test_intropage']['registered'])->not->toContain('mikrotik_fleet_devices')
+			->and($GLOBALS['__test_intropage']['registered'])->toContain('mikrotik_fleet_overview')
+			->and($GLOBALS['__test_intropage']['enabled']['mikrotik_fleet_overview'])->toBeTrue();
+	});
+
+	/**
+	 * Mock a former system panel: shared row 40 of mikrotik_fleet_overview,
+	 * placed by the given users, and the Intropage tables.
+	 *
+	 * @param array $users The users placing the shared row.
+	 *
+	 * @return void
+	 */
+	function mikrotik_intropage_test_shared_row(array $users): void {
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_', true);
+		mikrotik_test_mock_db('db_column_exists', 'plugin_intropage_panel_data.height', true);
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'AND user_id = 0') !== false && $params === ['mikrotik_fleet_overview'];
+		}, [['id' => '40']]);
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
+			return strpos($sql, 'FROM plugin_intropage_panel_dashboard') !== false && $params === ['40'];
+		}, array_map(function ($user) {
+			return ['user_id' => $user];
+		}, $users));
+	}
+
+	it('moves the placements of a former system panel to per user rows and deletes the shared row', function () {
+		mikrotik_intropage_test_stub_api();
+		mikrotik_intropage_test_shared_row(['3', '4']);
+
+		mikrotik_test_mock_db('db_fetch_cell_prepared', function ($sql, $params) {
+			return strpos($sql, 'AND user_id = ?') !== false && $params === ['mikrotik_fleet_overview', '3'];
+		}, '51');
+
+		$GLOBALS['__test_insert_id'] = 52;
+
+		mikrotik_intropage_sync(true);
+
+		$calls = array_map(function ($call) {
+			return [preg_replace('/\s+/', ' ', trim($call['sql'])), $call['params']];
+		}, $GLOBALS['__test_db_calls']);
+
+		// Only the placements' panel_id changes, so their position and height stay.
+		expect($calls[0])->toBe(['UPDATE IGNORE plugin_intropage_panel_dashboard SET panel_id = ? WHERE panel_id = ? AND user_id = ?', ['51', '40', '3']])
+			->and($calls[1][0])->toStartWith('INSERT INTO plugin_intropage_panel_data (panel_id, user_id, data, priority, alarm, refresh_interval, trend_interval, height, last_update)')
+			->and($calls[1][1])->toBe(['4', '40'])
+			->and($calls[2])->toBe(['UPDATE IGNORE plugin_intropage_panel_dashboard SET panel_id = ? WHERE panel_id = ? AND user_id = ?', [52, '40', '4']])
+			->and($calls[3])->toBe(['DELETE FROM plugin_intropage_panel_dashboard WHERE panel_id = ?', ['40']])
+			->and($calls[4])->toBe(['DELETE FROM plugin_intropage_panel_render_cache WHERE panel_data_id = ?', ['40']])
+			->and($calls[5])->toBe(['DELETE FROM plugin_intropage_panel_data WHERE id = ?', ['40']])
+			->and(cacti_sizeof($calls))->toBe(6);
+	});
+
+	it('does nothing on a second run once the shared row is gone', function () {
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_', true);
+
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_overview'))->toBeTrue()
+			->and($GLOBALS['__test_db_calls'])->toBe([]);
+	});
+
+	it('copies no height on an Intropage that keeps it on the placement only, and needs no render cache', function () {
+		mikrotik_intropage_test_shared_row(['4']);
+		mikrotik_test_mock_db('db_column_exists', 'plugin_intropage_panel_data.height', false);
+		mikrotik_test_mock_db('db_table_exists', 'plugin_intropage_panel_render_cache', false);
+
+		$GLOBALS['__test_insert_id'] = 60;
+
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_overview'))->toBeTrue();
+
+		$sql = implode("\n", array_column($GLOBALS['__test_db_calls'], 'sql'));
+
+		expect($sql)->toContain('trend_interval, last_update)')
+			->and($sql)->not->toContain('height')
+			->and($sql)->not->toContain('render_cache')
+			->and($sql)->toContain('DELETE FROM plugin_intropage_panel_data');
+	});
+
+	it('keeps the shared row and does not record the sync when a placement cannot be moved', function () {
+		mikrotik_intropage_test_stub_api();
+		mikrotik_intropage_test_shared_row(['4']);
+
+		$GLOBALS['__test_insert_id'] = 0;
+
+		mikrotik_intropage_sync(true);
+
+		$deletes = array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return strpos($call['sql'], 'DELETE') !== false;
+		});
+
+		expect($deletes)->toBe([])
+			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Unable to move the dashboard placements of the Intropage panel mikrotik_fleet_overview');
+	});
+
+	it('leaves the Intropage tables alone when they do not exist', function () {
+		expect(mikrotik_intropage_move_system_rows('mikrotik_fleet_status'))->toBeTrue()
+			->and($GLOBALS['__test_db_calls'])->toBe([]);
+	});
+
 	it('logs a rejected panel', function () {
 		mikrotik_intropage_test_stub_api();
 
@@ -403,11 +551,12 @@ describe('Intropage panel rendering', function () {
 		]);
 
 		mikrotik_intropage_test_known_sites();
-		mikrotik_intropage_update(['id' => 42, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [12, 11]]], 0);
+		mikrotik_intropage_test_allow(5);
+		mikrotik_intropage_update(['id' => 42, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [12, 11]]], 5);
 
 		$saved = $GLOBALS['__test_panel_results'][0];
 
-		expect($saved['user_id'])->toBe(0)
+		expect($saved['user_id'])->toBe(5)
 			->and($saved['panel']['id'])->toBe(42)
 			->and($saved['panel']['alarm'])->toBe('red')
 			->and(substr_count($saved['panel']['data'], '<link '))->toBe(1)
@@ -424,19 +573,24 @@ describe('Intropage panel rendering', function () {
 		]);
 
 		mikrotik_intropage_test_known_sites();
-		mikrotik_intropage_update(['id' => 7, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => '16,15']], 0);
+		mikrotik_intropage_test_allow(5);
+		mikrotik_intropage_update(['id' => 7, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => '16,15']], 5);
 
 		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('green');
 	});
 
 	it('falls back to all Sites when only deleted Sites remain in the panel filter', function () {
+		// The panel keeps the rendering user's device permissions in either case
+		$GLOBALS['__test_allowed_devices'] = [5 => [['id' => 1]]];
+
 		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
-			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'WHERE 1=1') !== false && $params === [];
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'WHERE h.id IN (1)') !== false && $params === [];
 		}, [
 			['host_id' => 1, 'description' => 'r1', 'status' => 1, 'disabled' => '', 'site_id' => 0, 'availability' => 0, 'cur_time' => 1, 'cpuPercent' => 0, 'memUsed' => 0, 'diskUsed' => 0, 'licVersion' => '7.16'],
 		]);
 
-		mikrotik_intropage_update(['id' => 8, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [998, 999]]], 0);
+		mikrotik_intropage_test_allow(5);
+		mikrotik_intropage_update(['id' => 8, 'panel_id' => 'mikrotik_fleet_overview', 'vars' => ['site' => [998, 999]]], 5);
 
 		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('red');
 	});
@@ -449,8 +603,35 @@ describe('Intropage panel rendering', function () {
 			->and($result['data'])->toContain('Not in use');
 	});
 
+	it('shows a permission notice to a user without the MikroTik Viewer realm', function () {
+		mikrotik_intropage_test_allow(5);
+
+		mikrotik_intropage_update(['id' => 9, 'panel_id' => 'mikrotik_fleet_devices'], 6);
+		mikrotik_intropage_update(['id' => 10, 'panel_id' => 'mikrotik_fleet_devices'], 0);
+
+		foreach ($GLOBALS['__test_panel_results'] as $saved) {
+			expect($saved['panel']['alarm'])->toBe('grey')
+				->and($saved['panel']['data'])->toContain('You do not have permission to view the MikroTik Fleet Dashboard.')
+				->and($saved['panel']['data'])->not->toContain('<table');
+		}
+
+		expect(cacti_sizeof($GLOBALS['__test_panel_results']))->toBe(2);
+	});
+
+	it('denies every user when the MikroTik Viewer realm is not registered', function () {
+		$GLOBALS['__test_user_realms'][5] = [107];
+
+		expect(mikrotik_intropage_realm_allowed(5))->toBeFalse();
+
+		mikrotik_intropage_test_allow(5);
+
+		expect(mikrotik_intropage_realm_allowed(5))->toBeTrue()
+			->and(mikrotik_intropage_realm_allowed(6))->toBeFalse();
+	});
+
 	it('shows a notice for an unknown panel', function () {
-		mikrotik_intropage_update(['id' => 1, 'panel_id' => 'mikrotik_fleet_gone'], 0);
+		mikrotik_intropage_test_allow(5);
+		mikrotik_intropage_update(['id' => 1, 'panel_id' => 'mikrotik_fleet_gone'], 5);
 
 		expect($GLOBALS['__test_panel_results'][0]['panel']['alarm'])->toBe('grey')
 			->and($GLOBALS['__test_panel_results'][0]['panel']['data'])->toContain('no longer available');

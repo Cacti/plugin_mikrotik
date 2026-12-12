@@ -1113,6 +1113,10 @@ msgstr ""
 msgid "+%s more"
 msgstr ""
 
+#: includes/intropage.php
+msgid "You do not have permission to view the MikroTik Fleet Dashboard."
+msgstr ""
+
 #: mikrotik.php
 msgid "Present"
 msgstr ""

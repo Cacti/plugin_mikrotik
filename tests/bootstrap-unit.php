@@ -285,8 +285,23 @@ if (!function_exists('cacti_sizeof')) {
 	}
 }
 
+// The devices a test grants each user: __test_allowed_devices[user_id] lists
+// host rows; a user without an entry is allowed none.
+if (!function_exists('get_allowed_devices')) {
+	function get_allowed_devices($sql_where = '', $sql_order = 'description', $sql_limit = '', &$total_rows = 0, $user_id = 0, $device_id = 0) {
+		$GLOBALS['__test_allowed_devices_calls'][] = array($sql_where, (int) $user_id);
+
+		return $GLOBALS['__test_allowed_devices'][(int) $user_id] ?? array();
+	}
+}
+
 if (!function_exists('is_realm_allowed')) {
 	function is_realm_allowed($realm, $check_user = false) {
+		// A user checked by id is limited to the realms a test grants it.
+		if ($check_user !== false && isset($GLOBALS['__test_user_realms'])) {
+			return in_array((int) $realm, $GLOBALS['__test_user_realms'][(int) $check_user] ?? array(), true);
+		}
+
 		return true;
 	}
 }
