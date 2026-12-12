@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: mikrotik on cacti 1.1.34\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:57-0500\n"
+"POT-Creation-Date: 2026-12-11 17:07-0500\n"
 "PO-Revision-Date: 2026-11-25 17:18+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.cacti.net/projects/cacti/mikrotik/zh_Hans/>\n"
@@ -2198,6 +2198,10 @@ msgstr "无法建立与 MikroTik api-ssl 服务（端口 8729）的 SSL 连接�
 #: setup.php
 msgid "Yes (currently unreachable)"
 msgstr "是（当前不可达）"
+
+#: setup.php
+msgid "Without SSL the RouterOS API sends the password unencrypted."
+msgstr ""
 
 #: setup.php
 msgid "SSL"
