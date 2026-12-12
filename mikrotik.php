@@ -24,6 +24,7 @@
 
 chdir('../../');
 include('./include/auth.php');
+include_once('./plugins/mikrotik/includes/dashboard_common.php');
 
 set_default_action('devices');
 
@@ -592,6 +593,7 @@ function mikrotik_interfaces(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT mti.*, h.hostname, h.description, h.disabled,
@@ -906,6 +908,7 @@ function mikrotik_queues(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT mtq.*, h.hostname, h.description, h.disabled
@@ -1161,6 +1164,7 @@ function mikrotik_trees(): void {
 
 	$sql_where = "WHERE hrswls.name!=''";
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -1415,6 +1419,7 @@ function mikrotik_wireless_aps(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -1744,6 +1749,7 @@ function mikrotik_users(): void {
 
 	$sql_where = "WHERE hrswr.name!=''";
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -2092,6 +2098,7 @@ function mikrotik_devices(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('status') != '-1') {
@@ -2101,8 +2108,8 @@ function mikrotik_devices(): void {
 	$sql_join = '';
 
 	if (get_request_var('filter') != '') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' h.description LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ' OR
-			h.hostname LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
+		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' (h.description LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ' OR
+			h.hostname LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ')';
 	}
 
 	$sql = "SELECT hrs.*, h.hostname, h.description, h.disabled, trees.trees, queues.queues, aps.aps
@@ -2903,6 +2910,151 @@ function mikrotik_graph_preview_filter(string $page, string $action, string $dev
 }
 
 /**
+ * Returns the request filters for the Graphs view.
+ *
+ * Cacti core's html_graph_validate_preview_request_vars() cannot be reused:
+ * on develop it hands FILTER_CALLBACK rows to validate_store_request_vars()
+ * under 'filter_options', which that function does not read, so PHP 8 throws
+ * "filter_var(): Option must be a valid callback" (issue #97). On 1.2.x the
+ * variable set differs again. These definitions avoid callbacks entirely and
+ * use the same names on every Cacti version.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function mikrotik_graph_preview_filters(): array {
+	return [
+		'graphs' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => mikrotik_graph_preview_page_size(0)
+		],
+		'page' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'default' => '1'
+		],
+		'graph_template_id' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'pageset' => true,
+			'default' => '-1'
+		],
+		'columns' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => mikrotik_graph_preview_columns(0)
+		],
+		'host_id' => [
+			'filter'  => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => '-1'
+		],
+		'rfilter' => [
+			'filter'  => FILTER_VALIDATE_IS_REGEX,
+			'pageset' => true,
+			'default' => ''
+		],
+		'thumbnails' => [
+			'filter'  => FILTER_VALIDATE_REGEXP,
+			'options' => ['options' => ['regexp' => '/^(true|false)$/']],
+			'default' => read_user_setting('thumbnail_section_preview', '') == 'on' ? 'true' : 'false'
+		],
+		'graph_list' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'graph_add' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'graph_remove' => [
+			'filter'  => FILTER_VALIDATE_IS_NUMERIC_LIST,
+			'default' => ''
+		],
+		'style' => [
+			'filter'  => FILTER_VALIDATE_REGEXP,
+			'options' => ['options' => ['regexp' => '/^(selective)?$/']],
+			'default' => ''
+		]
+	];
+}
+
+/**
+ * Returns a usable graphs-per-page value. Anything outside 1..1000, such as
+ * the '-1' ("use the default") value that newer Cacti stores, falls back to the
+ * user's preview page size, then to 20.
+ *
+ * @param mixed $graphs The requested page size.
+ *
+ * @return int
+ */
+function mikrotik_graph_preview_page_size(mixed $graphs): int {
+	$graphs = (int) $graphs;
+
+	if ($graphs >= 1 && $graphs <= 1000) {
+		return $graphs;
+	}
+
+	$default = (int) read_user_setting('preview_graphs_per_page', 20);
+
+	return ($default >= 1 && $default <= 1000) ? $default : 20;
+}
+
+/**
+ * Returns a usable column count (1..6), falling back to the user's setting,
+ * then to 2.
+ *
+ * @param mixed $columns The requested column count.
+ *
+ * @return int
+ */
+function mikrotik_graph_preview_columns(mixed $columns): int {
+	$columns = (int) $columns;
+
+	if ($columns >= 1 && $columns <= 6) {
+		return $columns;
+	}
+
+	$default = (int) read_user_setting('num_columns', 2);
+
+	return ($default >= 1 && $default <= 6) ? $default : 2;
+}
+
+/**
+ * Returns the positive graph template ids in a comma separated selection.
+ * '-1' (All Graphs & Templates) and '0' select nothing specific.
+ *
+ * @param mixed $selection The graph_template_id request value.
+ *
+ * @return array<int, int>
+ */
+function mikrotik_graph_preview_template_ids(mixed $selection): array {
+	$ids = [];
+
+	foreach (explode(',', (string) $selection) as $id) {
+		$id = trim($id);
+
+		if (ctype_digit($id) && (int) $id > 0) {
+			$ids[(int) $id] = (int) $id;
+		}
+	}
+
+	return array_values($ids);
+}
+
+/**
+ * Validates and stores the Graphs view request variables, then normalizes the
+ * paging values so the LIMIT clause is never negative or empty.
+ *
+ * @return void
+ */
+function mikrotik_validate_graph_preview_request_vars(): void {
+	validate_store_request_vars(mikrotik_graph_preview_filters(), 'sess_mikrotik_gview');
+
+	set_request_var('graphs', mikrotik_graph_preview_page_size(get_request_var('graphs')));
+	set_request_var('columns', mikrotik_graph_preview_columns(get_request_var('columns')));
+	set_request_var('page', max(1, (int) get_request_var('page')));
+}
+
+/**
  * Renders the Graphs view: uses this plugin's own graph-preview filter
  * (mikrotik_graph_preview_filter) plus Cacti's graph-rendering helpers,
  * pre-scoped to devices using this plugin's known host templates and
@@ -2932,7 +3084,7 @@ function mikrotik_view_graphs(): void {
 	include('./lib/timespan_settings.php');
 	include('./lib/html_graph.php');
 
-	html_graph_validate_preview_request_vars();
+	mikrotik_validate_graph_preview_request_vars();
 
 	// include graph view filter selector
 	html_start_box(__('Graph Preview Filters', 'mikrotik') . (isset_request_var('style') && strlen(get_request_var('style')) ? ' [ ' . __('Custom Graph List Applied - Filtering from List', 'mikrotik') . ' ]' : ''), '100%', false, 3, 'center', '');
@@ -2986,13 +3138,13 @@ function mikrotik_view_graphs(): void {
 
 	$total_graphs = 0;
 
-	// Filter sql_where
-	$sql_where  = (strlen(get_request_var('filter')) ? 'gtg.title_cache LIKE ' . db_qstr('%' . get_request_var('filter') . '%') : '');
+	// Search box: core's applyGraphFilter() sends it as a base64 'rfilter' regular expression
+	$sql_where  = (strlen(get_request_var('rfilter')) ? 'gtg.title_cache RLIKE ' . db_qstr(get_request_var('rfilter')) : '');
 	$sql_where .= (strlen($sql_or) && strlen($sql_where) ? ' AND ' : '') . $sql_or;
 
 	// Host Id sql_where
 	if (get_request_var('host_id') > 0) {
-		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.host_id=' . get_request_var('host_id');
+		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.host_id=' . (int) get_request_var('host_id');
 	} else {
 		$host_ids = mikrotik_host_ids_from_hashes($host_template_hashes);
 
@@ -3004,8 +3156,10 @@ function mikrotik_view_graphs(): void {
 	}
 
 	// Graph Template Id sql_where
-	if (get_request_var('graph_template_id') > 0) {
-		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.graph_template_id IN(' . get_request_var('graph_template_id') . ')';
+	$selected_templates = mikrotik_graph_preview_template_ids(get_request_var('graph_template_id'));
+
+	if (cacti_sizeof($selected_templates)) {
+		$sql_where .= (strlen($sql_where) ? ' AND' : '') . ' gl.graph_template_id IN(' . implode(',', $selected_templates) . ')';
 	} else {
 		$graph_template_ids = mikrotik_graph_templates_from_hashes($graph_template_hashes);
 
@@ -3016,7 +3170,7 @@ function mikrotik_view_graphs(): void {
 		}
 	}
 
-	$limit  = (get_request_var('graphs') * (get_request_var('page') - 1)) . ',' . get_request_var('graphs');
+	$limit  = ((int) get_request_var('graphs') * ((int) get_request_var('page') - 1)) . ',' . (int) get_request_var('graphs');
 	$order  = 'gtg.title_cache';
 
 	$graphs = get_allowed_graphs($sql_where, $order, $limit, $total_graphs);
@@ -3028,7 +3182,7 @@ function mikrotik_view_graphs(): void {
 		$nav_url = get_browser_query_string() . '&host_id=' . get_request_var('host_id');
 	}
 
-	$nav_url = preg_replace('/((\?|&)host_id=[0-9]+|(\?|&)filter=[a-zA-Z0-9]*)/', '', $nav_url) ?? '';
+	$nav_url = preg_replace('/((\?|&)host_id=[0-9]+|(\?|&)r?filter=[^&]*)/', '', $nav_url) ?? '';
 
 	$nav = html_nav_bar($nav_url, MAX_DISPLAY_PAGES, get_request_var('page'), get_request_var('graphs'), $total_graphs, get_request_var('columns'), __('Graphs', 'mikrotik'), 'page', 'main');
 
@@ -3216,6 +3370,7 @@ function mikrotik_health(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	$sql = "SELECT hs.*, h.hostname, h.description
@@ -3518,6 +3673,7 @@ function mikrotik_wireless_regs(): void {
 	}
 
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ', ' . $rows;
 
 	/* A MAC can map to several names; prefer DHCP-provided names (source 0) over DNS fallbacks, then the newest, so rows are not duplicated. */
@@ -3786,6 +3942,7 @@ function mikrotik_dhcp(): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
 	if (get_request_var('device') != '-1') {
@@ -4033,6 +4190,7 @@ function mikrotik_dns(bool $export = false): void {
 									INNER JOIN host AS h
 									ON dns.host_id=h.id
 									WHERE type != "-1"
+									AND ' . mikrotik_allowed_host_clause() . '
 									ORDER BY type');
 
 		if (cacti_sizeof($types)) {
@@ -4108,6 +4266,7 @@ function mikrotik_dns(bool $export = false): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 
 	if (get_request_var('device') != '-1') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
@@ -4214,25 +4373,7 @@ function mikrotik_dns(bool $export = false): void {
 
 		print '<script type="text/javascript" ' . plugin_mikrotik_csp_nonce() . '>$(function() { $("a.hyperLink, img").tooltip(); });</script>';
 	} else {
-		$output = '';
-
-		foreach ($display_text as $id => $data) {
-			$output .= ($output != '' ? ',' : '') . $data['display'];
-		}
-
-		$output .= PHP_EOL;
-
-		if (cacti_sizeof($data_rows)) {
-			foreach ($data_rows as $row) {
-				$output .= '"' .
-					$row['description'] . '","' .
-					$row['type'] . '","' .
-					$row['data'] . '","' .
-					$row['name'] . '",' .
-					$row['ttl'] . ',"' .
-					$row['last_updated'] . '"' . PHP_EOL;
-			}
-		}
+		$output = mikrotik_csv_export($display_text, $data_rows);
 
 		header('Content-type: application/csv');
 		header('Content-Disposition: attachment; filename=mikrotik_dns.csv');
@@ -4398,6 +4539,7 @@ function mikrotik_list(bool $export = false): void {
 									FROM plugin_mikrotik_lists AS lists
 									INNER JOIN host AS h
 									ON lists.host_id=h.id
+									WHERE ' . mikrotik_allowed_host_clause() . '
 									ORDER BY list');
 
 		if (cacti_sizeof($lists)) {
@@ -4452,6 +4594,7 @@ function mikrotik_list(bool $export = false): void {
 
 	$sql_where = '';
 	$sql_order = get_order_string();
+	$sql_where = mikrotik_permission_where($sql_where);
 
 	if (get_request_var('device') != '-1') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
@@ -4546,31 +4689,72 @@ function mikrotik_list(bool $export = false): void {
 
 		print '<script type="text/javascript" ' . plugin_mikrotik_csp_nonce() . '>$(function() { $("a.hyperLink, img").tooltip(); });</script>';
 	} else {
-		$output = '';
-
-		foreach ($display_text as $id => $data) {
-			$output .= ($output != '' ? ',' : '') . $data['display'];
-		}
-
-		$output .= PHP_EOL;
-
-		if (cacti_sizeof($data_rows)) {
-			foreach ($data_rows as $row) {
-				$output .= '"' .
-					$row['description'] . '","' .
-					$row['list'] . '","' .
-					$row['address'] . '","' .
-					$row['dynamic'] . '","' .
-					$row['disabled'] . '","' .
-					$row['timeout'] . ',"' .
-					$row['last_updated'] . '"' . PHP_EOL;
-			}
-		}
+		$output = mikrotik_csv_export($display_text, $data_rows);
 
 		header('Content-type: application/csv');
 		header('Content-Disposition: attachment; filename=mikrotik_lists.csv');
 		print $output;
 	}
+}
+
+/**
+ * Builds one CSV line. Every cell is quoted with embedded quotes doubled, and
+ * a non-numeric cell starting with = + - @ tab or carriage return is prefixed
+ * with ' so a spreadsheet does not evaluate it as a formula: DNS cache entries
+ * and address list values come from the router and its clients.
+ *
+ * @param array<int, mixed> $fields The cell values.
+ *
+ * @return string The line, ending in PHP_EOL.
+ */
+function mikrotik_csv_line(array $fields): string {
+	$cells = [];
+
+	foreach ($fields as $field) {
+		$field = (string) $field;
+
+		if ($field !== '' && !is_numeric($field) && strpbrk($field[0], "=+-@\t\r") !== false) {
+			$field = "'" . $field;
+		}
+
+		$cells[] = '"' . str_replace('"', '""', $field) . '"';
+	}
+
+	return implode(',', $cells) . PHP_EOL;
+}
+
+/**
+ * Builds a CSV export: a header line from a list view's column definitions,
+ * then one line per row with the same columns. A definition key such as
+ * 'dns.ttl' reads the row's 'ttl' value.
+ *
+ * @param array<string, array<string, mixed>> $display_text The list view columns.
+ * @param array<int, array<string, mixed>>    $data_rows    The rows to export.
+ *
+ * @return string
+ */
+function mikrotik_csv_export(array $display_text, array $data_rows): string {
+	$columns = [];
+	$headers = [];
+
+	foreach ($display_text as $key => $data) {
+		$columns[] = substr((string) $key, (int) strrpos('.' . $key, '.'));
+		$headers[] = $data['display'];
+	}
+
+	$output = mikrotik_csv_line($headers);
+
+	foreach ($data_rows as $row) {
+		$fields = [];
+
+		foreach ($columns as $column) {
+			$fields[] = $row[$column] ?? '';
+		}
+
+		$output .= mikrotik_csv_line($fields);
+	}
+
+	return $output;
 }
 
 /**
@@ -4629,6 +4813,7 @@ function mikrotik_device_options(): void {
 		FROM plugin_mikrotik_system AS hrs
 		INNER JOIN host AS h
 		ON hrs.host_id = h.id
+		WHERE ' . mikrotik_allowed_host_clause() . '
 		ORDER BY description');
 
 	foreach ($hosts as $h) {

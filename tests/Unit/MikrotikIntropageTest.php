@@ -131,16 +131,19 @@ beforeAll(function () {
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
 
-	$GLOBALS['__test_intropage']      = [];
-	$GLOBALS['__test_panel_results']  = [];
-	$GLOBALS['__test_cacti_log']      = [];
-	$GLOBALS['__test_db_calls']       = [];
-	$GLOBALS['__test_config_options'] = [];
-	$GLOBALS['__test_user_realms']    = [];
+	$GLOBALS['__test_intropage']       = [];
+	$GLOBALS['__test_panel_results']   = [];
+	$GLOBALS['__test_cacti_log']       = [];
+	$GLOBALS['__test_db_calls']        = [];
+	$GLOBALS['__test_config_options']  = [];
+	$GLOBALS['__test_user_realms']     = [];
+	$GLOBALS['__test_allowed_devices'] = [];
+
+	mikrotik_allowed_host_ids(true);
 });
 
 afterAll(function () {
-	unset($GLOBALS['__test_user_realms']);
+	unset($GLOBALS['__test_user_realms'], $GLOBALS['__test_allowed_devices']);
 });
 
 describe('Fleet Dashboard Site scope', function () {
@@ -577,8 +580,11 @@ describe('Intropage panel rendering', function () {
 	});
 
 	it('falls back to all Sites when only deleted Sites remain in the panel filter', function () {
+		// The panel keeps the rendering user's device permissions in either case
+		$GLOBALS['__test_allowed_devices'] = [5 => [['id' => 1]]];
+
 		mikrotik_test_mock_db('db_fetch_assoc_prepared', function ($sql, $params) {
-			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'WHERE 1=1') !== false && $params === [];
+			return strpos($sql, 'FROM plugin_mikrotik_system AS ms') !== false && strpos($sql, 'WHERE h.id IN (1)') !== false && $params === [];
 		}, [
 			['host_id' => 1, 'description' => 'r1', 'status' => 1, 'disabled' => '', 'site_id' => 0, 'availability' => 0, 'cur_time' => 1, 'cpuPercent' => 0, 'memUsed' => 0, 'diskUsed' => 0, 'licVersion' => '7.16'],
 		]);

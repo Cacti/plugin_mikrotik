@@ -629,6 +629,53 @@ describe('RouterosAPI::read()', function () {
 
 		fclose($router);
 	});
+
+	it('refuses a reply word longer than the word limit without reading it', function () {
+		// 0xF0 announces a four-byte length: 0x7FFFFFFF bytes (2 GiB)
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\xF0\x7F\xFF\xFF\xFF");
+
+		expect($api->read(false))->toBe(['!re', '!fatal'])
+			->and($api->connected)->toBeFalse();
+
+		fclose($router);
+	});
+
+	it('refuses a reply larger than the reply limit', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x0d=user=alice=1\x03!re\x0d=user=bobby=2\x05!done\x00");
+
+		$api->word_overhead   = 0;
+		$api->max_reply_bytes = 20;
+
+		// 3 + 13 + 3 bytes fit in 20; the next 13-byte word does not
+		expect($api->read(false))->toBe(['!re', '=user=alice=1', '!re', '!fatal']);
+
+		fclose($router);
+	});
+
+	it('counts the per-word overhead, so a flood of tiny words cannot exhaust memory', function () {
+		// 2,000 one-byte words: 2,000 payload bytes but about 194 KB as PHP strings
+		[$api, $router] = mikrotik_test_api_pair(str_repeat("\x01x", 2000) . "\x05!done\x00");
+
+		$api->max_reply_bytes = 65536;
+
+		$reply = $api->read(false);
+
+		expect(end($reply))->toBe('!fatal')
+			->and(count($reply))->toBeLessThan(700);
+
+		fclose($router);
+	});
+
+	it('ends a reply that runs past the whole-reply deadline even while data keeps arriving', function () {
+		[$api, $router] = mikrotik_test_api_pair("\x03!re\x0d=user=alice=1\x05!done\x00");
+
+		$api->reply_timeout = 1e-9;
+
+		expect($api->read(false))->toBe(['!fatal'])
+			->and($api->connected)->toBeFalse();
+
+		fclose($router);
+	});
 });
 
 describe('mikrotik_api_reply_lost()', function () {

@@ -22,11 +22,12 @@
  +-------------------------------------------------------------------------+
 
 /*
- * The graph automation in poller_graphs.php runs Cacti's CLI tools through
- * exec(), and the collector launchers hand a command line to exec_background().
- * Here the PHP binary is replaced by tests/fixtures/argv-echo.sh, so the real
- * shell splits each command and the script prints every argument it received
- * on its own line: a value that the shell split or interpreted shows up as
+ * The graph automation in poller_graphs.php runs Cacti's CLI tools as an
+ * argument list through proc_open(), without a shell, and the collector
+ * launchers hand a command line to exec_background().
+ * Here the PHP binary is replaced by tests/fixtures/argv-echo.sh, so each
+ * command runs for real and the script prints every argument it received
+ * on its own line: a value that was split or interpreted shows up as
  * more than one argument, or not at all.
  */
 
@@ -129,6 +130,43 @@ describe('graph automation commands', function () {
 			'--snmp-value=' . $value,
 		]);
 		expect(file_exists($this->sentinel))->toBeFalse();
+	});
+
+	it('passes a cmd.exe-style breakout in a device-supplied name through verbatim', function () {
+		// cacti_escapeshellarg() on Windows escapes '"' as '\"', which cmd.exe ignores
+		$value = 'x" & touch ' . $this->sentinel . ' & "%PATH%$(id)`id`';
+
+		mikrotik_test_mock_db('db_fetch_assoc_prepared', 'host_snmp_cache', [
+			['field_value' => $value, 'snmp_index' => '7'],
+		]);
+
+		ob_start();
+		mikrotik_dq_graphs(9, 3, 11, 5, 'userName');
+		$args = mikrotik_test_argv(ob_get_clean());
+
+		expect(end($args))->toBe('--snmp-value=' . $value)
+			->and(file_exists($this->sentinel))->toBeFalse();
+	});
+
+	it('reports a failing command with its exit code', function () {
+		$GLOBALS['__test_config_options']['path_php_binary'] = '/bin/false';
+
+		ob_start();
+		mikrotik_gt_graph(9, 11);
+		$output = ob_get_clean();
+
+		expect($output)->toContain("Error Code:'1'");
+	});
+
+	it('reports a PHP binary that cannot be started', function () {
+		$GLOBALS['__test_config_options']['path_php_binary'] = '/nonexistent/php';
+
+		ob_start();
+		mikrotik_gt_graph(9, 11);
+		$output = ob_get_clean();
+
+		expect($output)->toContain("Error Code:'1'")
+			->and($output)->toContain('Unable to start /nonexistent/php');
 	});
 
 	it('keeps a Cacti path with spaces in one argument', function () {

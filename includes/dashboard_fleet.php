@@ -144,8 +144,11 @@ function mikrotik_fleet_resolve_site(): array {
  * @return array{0: string, 1: array}
  */
 function mikrotik_fleet_scope(array $sites): array {
+	// Every scope is also limited to the devices the logged in user may see
+	$allowed = mikrotik_allowed_host_clause('h.id');
+
 	if (!cacti_sizeof($sites)) {
-		return ['1=1', []];
+		return [$allowed, []];
 	}
 
 	$ids = array_values(array_filter($sites, function ($site) {
@@ -162,7 +165,7 @@ function mikrotik_fleet_scope(array $sites): array {
 		$clauses[] = 'NOT EXISTS (SELECT 1 FROM sites AS ns WHERE ns.id = h.site_id)';
 	}
 
-	return ['(' . implode(' OR ', $clauses) . ')', $ids];
+	return ['(' . implode(' OR ', $clauses) . ')' . ($allowed !== '1=1' ? ' AND ' . $allowed : ''), $ids];
 }
 
 /**
@@ -183,6 +186,7 @@ function mikrotik_fleet_site_options(array $selected = []): array {
 		ON h.id = ms.host_id
 		INNER JOIN sites AS s
 		ON s.id = h.site_id
+		WHERE ' . mikrotik_allowed_host_clause('h.id') . '
 		ORDER BY s.name');
 
 	foreach ((is_array($rows) ? $rows : []) as $row) {
@@ -218,7 +222,7 @@ function mikrotik_fleet_site_options(array $selected = []): array {
 function mikrotik_fleet_devices(array $sites): array {
 	static $cache = [];
 
-	$key = implode(',', $sites);
+	$key = mikrotik_permission_user() . '|' . implode(',', $sites);
 
 	if (!array_key_exists($key, $cache)) {
 		[$where, $params] = mikrotik_fleet_scope($sites);
@@ -275,7 +279,7 @@ function mikrotik_fleet_devices(array $sites): array {
 function mikrotik_fleet_stats(array $sites): array {
 	static $cache = [];
 
-	$key = implode(',', $sites);
+	$key = mikrotik_permission_user() . '|' . implode(',', $sites);
 
 	if (array_key_exists($key, $cache)) {
 		return $cache[$key];
@@ -352,7 +356,7 @@ function mikrotik_fleet_range(array $values): array {
 function mikrotik_fleet_has_rows(string $table, array $sites, string $extra = ''): bool {
 	static $cache = [];
 
-	$key = $table . '|' . implode(',', $sites) . '|' . $extra;
+	$key = mikrotik_permission_user() . '|' . $table . '|' . implode(',', $sites) . '|' . $extra;
 
 	if (!array_key_exists($key, $cache)) {
 		[$where, $params] = mikrotik_fleet_scope($sites);
@@ -381,7 +385,7 @@ function mikrotik_fleet_has_rows(string $table, array $sites, string $extra = ''
 function mikrotik_fleet_sensors(array $sites): array {
 	static $cache = [];
 
-	$key = implode(',', $sites);
+	$key = mikrotik_permission_user() . '|' . implode(',', $sites);
 
 	if (!array_key_exists($key, $cache)) {
 		[$where, $params] = mikrotik_fleet_scope($sites);

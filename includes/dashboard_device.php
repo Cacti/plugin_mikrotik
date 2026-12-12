@@ -36,7 +36,7 @@ include_once(__DIR__ . '/dashboard_fleet.php');
  * @return bool
  */
 function mikrotik_dash_device_exists(int $host_id): bool {
-	if ($host_id <= 0) {
+	if ($host_id <= 0 || !mikrotik_host_allowed($host_id)) {
 		return false;
 	}
 
@@ -1231,6 +1231,7 @@ function mikrotik_device_dashboard(): void {
 		FROM plugin_mikrotik_system AS ms
 		INNER JOIN host AS h
 		ON h.id = ms.host_id
+		WHERE ' . mikrotik_allowed_host_clause('h.id') . '
 		ORDER BY h.description');
 
 	foreach ((is_array($rows) ? $rows : []) as $row) {

@@ -476,8 +476,15 @@ function mikrotik_intropage_update(array $panel, int $user_id): void {
 	if (!mikrotik_intropage_realm_allowed($user_id)) {
 		$result = ['data' => mikrotik_intropage_notice(__('You do not have permission to view the MikroTik Fleet Dashboard.', 'mikrotik')), 'alarm' => 'grey'];
 	} else {
-		$sites  = mikrotik_fleet_known_sites(mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
-		$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), $sites, mikrotik_intropage_lines($panel, $user_id));
+		// Scope the card to the devices this user may see, then restore the caller's scope
+		mikrotik_permission_user($user_id);
+
+		try {
+			$sites  = mikrotik_fleet_known_sites(mikrotik_fleet_site_list($panel['vars']['site'] ?? '-1'));
+			$result = mikrotik_intropage_render(mikrotik_intropage_card_key((string) ($panel['panel_id'] ?? '')), $sites, mikrotik_intropage_lines($panel, $user_id));
+		} finally {
+			mikrotik_permission_user(0);
+		}
 	}
 
 	$panel['data']  = $result['data'];

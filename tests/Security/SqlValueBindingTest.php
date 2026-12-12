@@ -98,8 +98,9 @@ describe('SQL values in the poller, graph automation and setup hooks', function 
 	});
 
 	it('leaves only the list page filters unprepared in mikrotik.php', function () {
-		// The filters are built from validated request variables and db_qstr().
-		$allowed = ['$sql', '$sql_where', '$sql_join,$sql_where', '$sql_client,$sql_where'];
+		// The filters are built from validated request variables and db_qstr();
+		// mikrotik_allowed_host_clause() emits only integer device ids.
+		$allowed = ['$sql', '$sql_where', '$sql_join,$sql_where', '$sql_client,$sql_where', 'mikrotik_allowed_host_clause()'];
 
 		foreach (mikrotik_test_unprepared_sql('mikrotik.php') as $vars) {
 			expect($allowed)->toContain($vars);
