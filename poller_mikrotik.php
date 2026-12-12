@@ -3217,12 +3217,17 @@ function collect_interfaces(array &$host): void {
 
 	collectHostIndexedOid($host, $mikrotikInterfaces, 'plugin_mikrotik_interfaces', 'interfaces', true);
 
-	$names = [];
+	$names   = [];
+	$written = [];
 
-	// SNMPv1 has no Counter64, so IF-MIB never supplied these rows; without
-	// ifName the rows that depend on IF-MIB cannot be told apart either
-	if (!mikrotik_interfaces_ifmib_fallback($host, $since, $names) && (int) $host['snmp_version'] !== 1 && cacti_sizeof($names)) {
-		mikrotik_interfaces_restore($host, is_array($before) ? $before : [], $since, $names);
+	mikrotik_interfaces_ifmib_fallback($host, $since, $names, $written);
+
+	// Put back the IF-MIB interfaces the fallback could not write, whether a
+	// whole walk failed or one interface was missing from a walk. SNMPv1 has
+	// no Counter64, so IF-MIB never supplied these rows; without ifName the
+	// rows that depend on IF-MIB cannot be told apart either.
+	if ((int) $host['snmp_version'] !== 1 && cacti_sizeof($names)) {
+		mikrotik_interfaces_restore($host, is_array($before) ? $before : [], $since, $names, $written);
 	}
 	// @codeCoverageIgnoreEnd
 }
@@ -3236,13 +3241,14 @@ function collect_interfaces(array &$host): void {
  * physical interface that was removed or renamed is not in IF-MIB under its
  * old name, so it stays absent.
  *
- * @param array $before Rows (index, name, counters, last_seen) present before this cycle.
- * @param array $after  name => row with fresh (seen this cycle), RxBytes, TxBytes.
- * @param array $names  ifIndex => ifName from this cycle's IF-MIB walk.
+ * @param array $before  Rows (index, name, counters, last_seen) present before this cycle.
+ * @param array $after   name => row with fresh (seen this cycle), RxBytes, TxBytes.
+ * @param array $names   ifIndex => ifName from this cycle's IF-MIB walk.
+ * @param array $written The ifIndexes the IF-MIB fallback wrote this cycle.
  *
  * @return array<int, array<string, mixed>> The rows to restore as they were.
  */
-function mikrotik_interface_restore_rows(array $before, array $after, array $names): array {
+function mikrotik_interface_restore_rows(array $before, array $after, array $names, array $written = []): array {
 	// @codeCoverageIgnoreStart
 	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
 	// whose eval()'d lines are not attributed back to this file.
@@ -3251,11 +3257,11 @@ function mikrotik_interface_restore_rows(array $before, array $after, array $nam
 	foreach ($before as $row) {
 		$now = $after[$row['name']] ?? null;
 
-		if ($now === null) {
+		if ($now === null || in_array((int) ($row['index'] ?? -1), $written, true)) {
 			continue;
 		}
 
-		$ifname    = str_replace(['<', '>'], '', trim((string) ($names[(string) ($row['index'] ?? '')] ?? ''), " \t\n\r\0\x0B\""));
+		$ifname    = mikrotik_interface_ifname((string) ($names[(string) ($row['index'] ?? '')] ?? ''));
 		$unreported = empty($now['fresh']) && $ifname !== '' && $ifname === (string) $row['name'];
 		$zeroed     = (string) $now['RxBytes'] === '0' && (string) $now['TxBytes'] === '0'
 			&& ((string) $row['RxBytes'] !== '0' || (string) $row['TxBytes'] !== '0');
@@ -3278,11 +3284,12 @@ function mikrotik_interface_restore_rows(array $before, array $after, array $nam
  * @param array $host   The Cacti host row.
  * @param array $before The rows present before this cycle.
  * @param int   $since  Database UNIX time taken before this cycle's collection.
- * @param array $names  ifIndex => ifName from this cycle's IF-MIB walk.
+ * @param array $names   ifIndex => ifName from this cycle's IF-MIB walk.
+ * @param array $written The ifIndexes the IF-MIB fallback wrote this cycle.
  *
  * @return void
  */
-function mikrotik_interfaces_restore(array $host, array $before, int $since, array $names): void {
+function mikrotik_interfaces_restore(array $host, array $before, int $since, array $names, array $written = []): void {
 	// @codeCoverageIgnoreStart
 	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
 	// whose eval()'d lines are not attributed back to this file.
@@ -3295,13 +3302,30 @@ function mikrotik_interfaces_restore(array $host, array $before, int $since, arr
 		WHERE host_id = ?',
 		[$since, $host['id']]), 'name', ['fresh', 'RxBytes', 'TxBytes']);
 
-	foreach (mikrotik_interface_restore_rows($before, $after, $names) as $row) {
+	foreach (mikrotik_interface_restore_rows($before, $after, $names, $written) as $row) {
 		db_execute_prepared('UPDATE plugin_mikrotik_interfaces
 			SET RxBytes = ?, TxBytes = ?, RxPackets = ?, TxPackets = ?, present = 1, last_seen = FROM_UNIXTIME(?)
 			WHERE host_id = ?
 			AND name = ?',
 			[$row['RxBytes'], $row['TxBytes'], $row['RxPackets'], $row['TxPackets'], (int) $row['last_seen'], $host['id'], $row['name']]);
 	}
+	// @codeCoverageIgnoreEnd
+}
+
+/**
+ * The name an interface is stored under, from its IF-MIB ifName: RouterOS
+ * dynamic names such as <pppoe-alice> lose their brackets, and the name is cut
+ * to the 40 character plugin_mikrotik_interfaces.name column.
+ *
+ * @param string $ifname The raw ifName value.
+ *
+ * @return string
+ */
+function mikrotik_interface_ifname(string $ifname): string {
+	// @codeCoverageIgnoreStart
+	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
+	// whose eval()'d lines are not attributed back to this file.
+	return mb_substr(str_replace(['<', '>'], '', trim($ifname, " \t\n\r\0\x0B\"")), 0, 40);
 	// @codeCoverageIgnoreEnd
 }
 
@@ -3374,7 +3398,7 @@ function mikrotik_interface_fallback_rows(array $ifmib, array $existing): array 
 		}
 
 		if ($name === '') {
-			$name = str_replace(['<', '>'], '', trim((string) $ifname, " \t\n\r\0\x0B\""));
+			$name = mikrotik_interface_ifname((string) $ifname);
 		}
 
 		if ($name === '') {
@@ -3448,11 +3472,12 @@ function mikrotik_ifmib_walk(array $host, string $oid): array {
  * @param array $host  The Cacti host row.
  * @param int   $since Database UNIX time taken before this cycle's
  *                     collection started.
- * @param array $names Set to this cycle's ifIndex => ifName walk, empty when it failed.
+ * @param array $names   Set to this cycle's ifIndex => ifName walk, empty when it failed.
+ * @param array $written Set to the ifIndexes written from IF-MIB this cycle.
  *
  * @return bool False when an IF-MIB walk returned nothing and nothing was written.
  */
-function mikrotik_interfaces_ifmib_fallback(array $host, int $since, array &$names = []): bool {
+function mikrotik_interfaces_ifmib_fallback(array $host, int $since, array &$names = [], array &$written = []): bool {
 	// @codeCoverageIgnoreStart
 	// Asserted in InterfaceIfMibFallbackTest through mikrotik_test_load_function(),
 	// whose eval()'d lines are not attributed back to this file.
@@ -3481,7 +3506,8 @@ function mikrotik_interfaces_ifmib_fallback(array $host, int $since, array &$nam
 		AND last_seen >= FROM_UNIXTIME(?)',
 		[$host['id'], $since]), 'index', ['name', 'RxBytes', 'TxBytes']);
 
-	$rows = mikrotik_interface_fallback_rows($ifmib, $existing);
+	$rows    = mikrotik_interface_fallback_rows($ifmib, $existing);
+	$written = array_keys($rows);
 
 	debug('IF-MIB fallback supplies counters for ' . cacti_sizeof($rows) . ' interfaces on ' . $host['description']);
 

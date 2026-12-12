@@ -28,6 +28,7 @@
  */
 
 mikrotik_test_load_functions('poller_mikrotik.php', [
+	'mikrotik_interface_ifname',
 	'mikrotik_interface_ifmib_oids',
 	'mikrotik_interface_fallback_rows',
 	'mikrotik_splitBaseIndex',
@@ -330,4 +331,64 @@ test('an SNMPv1 device, without Counter64, never has IF-MIB rows restored', func
 	expect(array_filter(interface_fallback_writes(), function ($call) {
 		return strpos($call['sql'], 'present = 1, last_seen = FROM_UNIXTIME(?)') !== false;
 	}))->toBe([]);
+});
+
+test('a long IF-MIB name matches the 40 character name it was stored under', function () {
+	$long = 'pppoe-' . str_repeat('x', 50);
+
+	$rows = mikrotik_interface_restore_rows(
+		[['index' => '15', 'name' => mb_substr($long, 0, 40), 'RxBytes' => '1', 'TxBytes' => '1']],
+		[mb_substr($long, 0, 40) => ['fresh' => '0', 'RxBytes' => '1', 'TxBytes' => '1']],
+		['15' => '<' . $long . '>']
+	);
+
+	expect($rows)->toHaveCount(1);
+});
+
+test('an interface missing from one IF-MIB counter walk is restored while the others take their new samples', function () {
+	$mtxr = '.1.3.6.1.4.1.14988.1.1.14.1.1';
+
+	$GLOBALS['mikrotikInterfaces'] = ['name' => $mtxr . '.2', 'RxBytes' => $mtxr . '.31', 'TxBytes' => $mtxr . '.61'];
+
+	// Every walk answers, but TxPackets has no value for the PPPoE session
+	interface_fallback_walks([
+		'name'      => ['1' => 'ether1', '15' => '<pppoe-alice>'],
+		'RxBytes'   => ['1' => '7000', '15' => '310'],
+		'TxBytes'   => ['1' => '8000', '15' => '410'],
+		'RxPackets' => ['1' => '70', '15' => '4'],
+		'TxPackets' => ['1' => '80'],
+	]);
+
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.2']  = [['oid' => $mtxr . '.2.1', 'value' => 'ether1']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.31'] = [['oid' => $mtxr . '.31.1', 'value' => '0']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.61'] = [['oid' => $mtxr . '.61.1', 'value' => '0']];
+
+	mikrotik_test_mock_db('db_fetch_cell', 'UNIX_TIMESTAMP()', '1700000300');
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'UNIX_TIMESTAMP(last_seen)', [
+		['index' => '1', 'name' => 'ether1', 'RxBytes' => '5000', 'TxBytes' => '6000', 'RxPackets' => '50', 'TxPackets' => '60', 'last_seen' => '1700000000'],
+		['index' => '15', 'name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4', 'last_seen' => '1700000000'],
+	]);
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'AS fresh', [
+		['name' => 'ether1', 'fresh' => '1', 'RxBytes' => '7000', 'TxBytes' => '8000'],
+		['name' => 'pppoe-alice', 'fresh' => '0', 'RxBytes' => '300', 'TxBytes' => '400'],
+	]);
+
+	$host = interface_fallback_host();
+
+	collect_interfaces($host);
+
+	$writes = interface_fallback_writes();
+
+	$upserts = array_values(array_filter($writes, function ($call) {
+		return strpos($call['sql'], 'INSERT INTO plugin_mikrotik_interfaces') !== false;
+	}));
+
+	$restored = array_values(array_filter($writes, function ($call) {
+		return strpos($call['sql'], 'present = 1, last_seen = FROM_UNIXTIME(?)') !== false;
+	}));
+
+	// ether1 takes its new IF-MIB sample; only the incomplete PPPoE session is put back
+	expect($upserts)->toHaveCount(1)
+		->and($upserts[0]['params'])->toBe([4, 1, 'ether1', '7000', '8000', '70', '80'])
+		->and(array_column($restored, 'params'))->toBe([['300', '400', '3', '4', 1700000000, 4, 'pppoe-alice']]);
 });
