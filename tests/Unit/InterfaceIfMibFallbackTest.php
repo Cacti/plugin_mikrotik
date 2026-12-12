@@ -250,9 +250,9 @@ test('a failed IF-MIB walk through collect_interfaces() keeps the IF-MIB interfa
 
 	mikrotik_test_mock_db('db_fetch_cell', 'UNIX_TIMESTAMP()', '1700000300');
 	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'UNIX_TIMESTAMP(last_seen)', [
-		['name' => 'ether1', 'RxBytes' => '5000', 'TxBytes' => '6000', 'RxPackets' => '50', 'TxPackets' => '60', 'last_seen' => '1700000000'],
-		['name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4', 'last_seen' => '1700000000'],
-		['name' => 'ether2', 'RxBytes' => '900', 'TxBytes' => '800', 'RxPackets' => '9', 'TxPackets' => '8', 'last_seen' => '1700000000'],
+		['index' => '1', 'name' => 'ether1', 'RxBytes' => '5000', 'TxBytes' => '6000', 'RxPackets' => '50', 'TxPackets' => '60', 'last_seen' => '1700000000'],
+		['index' => '15', 'name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4', 'last_seen' => '1700000000'],
+		['index' => '2', 'name' => 'ether2', 'RxBytes' => '900', 'TxBytes' => '800', 'RxPackets' => '9', 'TxPackets' => '8', 'last_seen' => '1700000000'],
 	]);
 	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'AS fresh', [
 		['name' => 'ether1', 'fresh' => '1', 'RxBytes' => '0', 'TxBytes' => '0'],
@@ -282,6 +282,52 @@ test('a failed IF-MIB walk through collect_interfaces() keeps the IF-MIB interfa
 
 test('only interfaces present before the cycle are restored', function () {
 	expect(mikrotik_interface_restore_rows([
-		['name' => 'gone', 'RxBytes' => '1', 'TxBytes' => '1'],
-	], []))->toBe([]);
+		['index' => '1', 'name' => 'gone', 'RxBytes' => '1', 'TxBytes' => '1'],
+	], [], ['1' => 'gone']))->toBe([]);
+});
+
+test('a removed or renamed physical interface the MikroTik table stopped reporting stays absent', function () {
+	$before = [
+		['index' => '3', 'name' => 'ether3', 'RxBytes' => '10', 'TxBytes' => '10'],
+		['index' => '4', 'name' => 'ether4', 'RxBytes' => '10', 'TxBytes' => '10'],
+		['index' => '15', 'name' => 'pppoe-alice', 'RxBytes' => '10', 'TxBytes' => '10'],
+	];
+	$after = [
+		'ether3'      => ['fresh' => '0', 'RxBytes' => '10', 'TxBytes' => '10'],
+		'ether4'      => ['fresh' => '0', 'RxBytes' => '10', 'TxBytes' => '10'],
+		'pppoe-alice' => ['fresh' => '0', 'RxBytes' => '10', 'TxBytes' => '10'],
+	];
+
+	// ether3 was removed, ether4 was renamed to uplink; the PPPoE session is still listed
+	$rows = mikrotik_interface_restore_rows($before, $after, ['4' => 'uplink', '15' => '<pppoe-alice>']);
+
+	expect(array_column($rows, 'name'))->toBe(['pppoe-alice']);
+});
+
+test('an SNMPv1 device, without Counter64, never has IF-MIB rows restored', function () {
+	$mtxr = '.1.3.6.1.4.1.14988.1.1.14.1.1';
+
+	$GLOBALS['mikrotikInterfaces'] = ['name' => $mtxr . '.2', 'RxBytes' => $mtxr . '.31', 'TxBytes' => $mtxr . '.61'];
+
+	interface_fallback_walks(['name' => ['1' => 'ether1', '15' => '<pppoe-alice>']]);
+
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.2']  = [['oid' => $mtxr . '.2.1', 'value' => 'ether1']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.31'] = [['oid' => $mtxr . '.31.1', 'value' => '0']];
+	$GLOBALS['__mikrotik_snmp_walks'][$mtxr . '.61'] = [['oid' => $mtxr . '.61.1', 'value' => '0']];
+
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'UNIX_TIMESTAMP(last_seen)', [
+		['index' => '15', 'name' => 'pppoe-alice', 'RxBytes' => '300', 'TxBytes' => '400', 'RxPackets' => '3', 'TxPackets' => '4', 'last_seen' => '1700000000'],
+	]);
+	mikrotik_test_mock_db('db_fetch_assoc_prepared', 'AS fresh', [
+		['name' => 'pppoe-alice', 'fresh' => '0', 'RxBytes' => '300', 'TxBytes' => '400'],
+	]);
+
+	$host                 = interface_fallback_host();
+	$host['snmp_version'] = 1;
+
+	collect_interfaces($host);
+
+	expect(array_filter(interface_fallback_writes(), function ($call) {
+		return strpos($call['sql'], 'present = 1, last_seen = FROM_UNIXTIME(?)') !== false;
+	}))->toBe([]);
 });
