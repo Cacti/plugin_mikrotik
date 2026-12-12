@@ -574,6 +574,26 @@ function mikrotik_fleet_tile_title(string $title, array $sites): string {
 }
 
 /**
+ * The count tile and 'Passing Traffic' tile of a list tab's rows (interfaces,
+ * Simple Queues or Queue Trees), each opening the tab filtered to its rows.
+ *
+ * @param string $action  The list tab.
+ * @param int    $count   The rows.
+ * @param string $label   The count tile label.
+ * @param int    $active  The rows passing traffic.
+ * @param string $title   The tooltip.
+ * @param array  $filters The tab filters of the scope (e.g. the device).
+ *
+ * @return string[]
+ */
+function mikrotik_fleet_count_tiles(string $action, int $count, string $label, int $active, string $title, array $filters = []): array {
+	return [
+		mikrotik_dash_tile(number_format_i18n($count, 0), $label, '', mikrotik_dash_list_url($action, $filters), $title),
+		mikrotik_dash_tile(number_format_i18n($active, 0), __('Passing Traffic', 'mikrotik'), $active > 0 ? 'up' : '', mikrotik_dash_list_url($action, ['active' => 'true'] + $filters), $title),
+	];
+}
+
+/**
  * Render the Fleet Overview tiles.
  *
  * @param int[] $sites The Site scope.
@@ -718,16 +738,14 @@ function mikrotik_fleet_body_traffic(array $sites): string {
 		return mikrotik_dash_empty(__('No interfaces have been collected for this scope yet.', 'mikrotik'));
 	}
 
-	$rx    = (float) $row['rx'];
-	$tx    = (float) $row['tx'];
-	$title = mikrotik_fleet_tile_title(__('List these interfaces', 'mikrotik'), $sites);
+	$rx = (float) $row['rx'];
+	$tx = (float) $row['tx'];
 
 	return mikrotik_dash_tiles([
 		mikrotik_dash_tile(mikrotik_dash_bits($rx), __('Inbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits($tx), __('Outbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits($rx + $tx), __('Total', 'mikrotik')),
-		mikrotik_dash_tile(number_format_i18n((int) $row['ifaces'], 0), __('Interfaces', 'mikrotik'), '', mikrotik_dash_list_url('interfaces'), $title),
-		mikrotik_dash_tile(number_format_i18n((int) $row['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $row['active'] > 0 ? 'up' : '', mikrotik_dash_list_url('interfaces', ['active' => 'true']), $title),
+		...mikrotik_fleet_count_tiles('interfaces', (int) $row['ifaces'], __('Interfaces', 'mikrotik'), (int) $row['active'], mikrotik_fleet_tile_title(__('List these interfaces', 'mikrotik'), $sites)),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['rx_total']), __('Received', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['tx_total']), __('Sent', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((float) $row['drops'], 0) . '/s', __('Drops', 'mikrotik'), (float) $row['drops'] > 0 ? 'rec' : ''),
@@ -1034,9 +1052,8 @@ function mikrotik_fleet_body_users(array $sites, int $user_type, ?int $lines = n
 function mikrotik_fleet_body_queues(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
-	// Counted like the Queues tab, which lists only named queues
-	$summary = db_fetch_row_prepared("SELECT SUM(CASE WHEN q.name != '' THEN 1 ELSE 0 END) AS queues,
-		SUM(CASE WHEN q.name != '' AND (q.curBytesIn > 0 OR q.curBytesOut > 0) THEN 1 ELSE 0 END) AS active,
+	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS queues,
+		SUM(CASE WHEN q.curBytesIn > 0 OR q.curBytesOut > 0 THEN 1 ELSE 0 END) AS active,
 		SUM(q.curBytesIn) AS rin, SUM(q.curBytesOut) AS rout,
 		SUM(q.curDroppedIn + q.curDroppedOut) AS drops
 		FROM plugin_mikrotik_queues AS q
@@ -1068,11 +1085,8 @@ function mikrotik_fleet_body_queues(array $sites, ?int $lines = null): string {
 	$rows = is_array($rows) ? $rows : [];
 	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(5) + 2 + max(1, cacti_sizeof($rows))), mikrotik_fleet_tile_lines(5) + 2, cacti_sizeof($rows));
 
-	$title = mikrotik_fleet_tile_title(__('List these queues', 'mikrotik'), $sites);
-
 	return mikrotik_dash_tiles([
-		mikrotik_dash_tile(number_format_i18n((int) $summary['queues'], 0), __('Queues', 'mikrotik'), '', mikrotik_dash_list_url('queues'), $title),
-		mikrotik_dash_tile(number_format_i18n((int) $summary['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $summary['active'] > 0 ? 'up' : '', mikrotik_dash_list_url('queues', ['active' => 'true']), $title),
+		...mikrotik_fleet_count_tiles('queues', (int) $summary['queues'], __('Queues', 'mikrotik'), (int) $summary['active'], mikrotik_fleet_tile_title(__('List these queues', 'mikrotik'), $sites)),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $summary['rin']), __('Inbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $summary['rout']), __('Outbound', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((float) $summary['drops'], 0) . '/s', __('Drops', 'mikrotik'), (float) $summary['drops'] > 0 ? 'rec' : ''),
@@ -1092,9 +1106,8 @@ function mikrotik_fleet_body_queues(array $sites, ?int $lines = null): string {
 function mikrotik_fleet_body_trees(array $sites, ?int $lines = null): string {
 	[$where, $params] = mikrotik_fleet_scope($sites);
 
-	// Counted like the Queue Trees tab, which lists only named trees
-	$summary = db_fetch_row_prepared("SELECT SUM(CASE WHEN t.name != '' THEN 1 ELSE 0 END) AS trees,
-		SUM(CASE WHEN t.name != '' AND t.curBytes > 0 THEN 1 ELSE 0 END) AS active,
+	$summary = db_fetch_row_prepared("SELECT COUNT(*) AS trees,
+		SUM(CASE WHEN t.curBytes > 0 THEN 1 ELSE 0 END) AS active,
 		SUM(t.curBytes) AS rate, SUM(t.bytes) AS total
 		FROM plugin_mikrotik_trees AS t
 		INNER JOIN plugin_mikrotik_system AS ms
@@ -1125,11 +1138,8 @@ function mikrotik_fleet_body_trees(array $sites, ?int $lines = null): string {
 	$rows = is_array($rows) ? $rows : [];
 	$keep = mikrotik_fleet_take(mikrotik_fleet_budget($lines, mikrotik_fleet_tile_lines(4) + 2 + max(1, cacti_sizeof($rows))), mikrotik_fleet_tile_lines(4) + 2, cacti_sizeof($rows));
 
-	$title = mikrotik_fleet_tile_title(__('List these queue trees', 'mikrotik'), $sites);
-
 	$html = mikrotik_dash_tiles([
-		mikrotik_dash_tile(number_format_i18n((int) $summary['trees'], 0), __('Queue Trees', 'mikrotik'), '', mikrotik_dash_list_url('trees'), $title),
-		mikrotik_dash_tile(number_format_i18n((int) $summary['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $summary['active'] > 0 ? 'up' : '', mikrotik_dash_list_url('trees', ['active' => 'true']), $title),
+		...mikrotik_fleet_count_tiles('trees', (int) $summary['trees'], __('Queue Trees', 'mikrotik'), (int) $summary['active'], mikrotik_fleet_tile_title(__('List these queue trees', 'mikrotik'), $sites)),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $summary['rate']), __('Throughput', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $summary['total']), __('Total Bytes', 'mikrotik')),
 	]);

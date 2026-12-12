@@ -411,7 +411,6 @@ function mikrotik_interfaces(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -442,7 +441,6 @@ function mikrotik_interfaces(): void {
 		strURL += '&active='     + $('#active').is(':checked');
 		strURL += '&sincereset=' + $('#sincereset').is(':checked');
 		strURL += '&device='     + $('#device').val();
-		strURL += '&present='    + $('#present').is(':checked');
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -453,7 +451,7 @@ function mikrotik_interfaces(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #present').off('change.mikrotikFilter').on('change.mikrotikFilter', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change.mikrotikFilter').on('change.mikrotikFilter', function() {
 			applyFilter();
 		});
 
@@ -528,7 +526,7 @@ function mikrotik_interfaces(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mti'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -595,7 +593,7 @@ function mikrotik_interfaces(): void {
 		}
 	}
 
-	$sql_where = mikrotik_present_where($sql_where, 'mti');
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mti.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -730,7 +728,6 @@ function mikrotik_queues(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -761,7 +758,6 @@ function mikrotik_queues(): void {
 		strURL += '&sincereset=' + $('#sincereset').is(':checked');
 		strURL += '&rows='       + $('#rows').val();
 		strURL += '&device='     + $('#device').val();
-		strURL += '&present='    + $('#present').is(':checked');
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -772,7 +768,7 @@ function mikrotik_queues(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #present').off('change').on('change', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change').on('change', function() {
 			applyFilter();
 		});
 
@@ -848,7 +844,7 @@ function mikrotik_queues(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mtq'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -915,7 +911,7 @@ function mikrotik_queues(): void {
 			h.hostname LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ')';
 	}
 
-	$sql_where = mikrotik_present_where($sql_where, 'mtq');
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mtq.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -1049,8 +1045,6 @@ function mikrotik_trees(): void {
 			'pageset' => true,
 			'default' => '-1',
 			],
-		'active' => mikrotik_checkbox_filter(),
-		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -1079,8 +1073,6 @@ function mikrotik_trees(): void {
 		strURL += '&filter='   + $('#filter').val();
 		strURL += '&rows='     + $('#rows').val();
 		strURL += '&device='   + $('#device').val();
-		strURL += '&active='   + $('#active').is(':checked');
-		strURL += '&present='  + $('#present').is(':checked');
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -1091,7 +1083,7 @@ function mikrotik_trees(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #present').off('change').on('change', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change').on('change', function() {
 			applyFilter();
 		});
 
@@ -1155,8 +1147,7 @@ function mikrotik_trees(): void {
 	?>
 						</select>
 					</td>
-					<?php mikrotik_filter_checkbox('active', __('Active', 'mikrotik')); ?>
-					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkboxes(['active' => __('Active', 'mikrotik'), 'present' => __('Present Only', 'mikrotik')], 'sess_mtt'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1180,11 +1171,7 @@ function mikrotik_trees(): void {
 
 	$sql_where = "WHERE hrswls.name!=''";
 
-	if (get_request_var('active') == 'true') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' hrswls.curBytes>0';
-	}
-
-	$sql_where = mikrotik_present_where($sql_where, 'hrswls');
+	$sql_where = mikrotik_checkbox_where($sql_where, ['active' => 'hrswls.curBytes>0', 'present' => 'hrswls.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -1317,7 +1304,6 @@ function mikrotik_wireless_aps(): void {
 			'pageset' => true,
 			'default' => '-1',
 			],
-		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -1346,7 +1332,6 @@ function mikrotik_wireless_aps(): void {
 		strURL += '&filter='   + $('#filter').val();
 		strURL += '&rows='     + $('#rows').val();
 		strURL += '&device='   + $('#device').val();
-		strURL += '&present='  + $('#present').is(':checked');
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -1357,7 +1342,7 @@ function mikrotik_wireless_aps(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #present').off('change').on('change', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change').on('change', function() {
 			applyFilter();
 		});
 
@@ -1421,7 +1406,7 @@ function mikrotik_wireless_aps(): void {
 	?>
 						</select>
 					</td>
-					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_waps'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1445,7 +1430,7 @@ function mikrotik_wireless_aps(): void {
 
 	$sql_where = '';
 
-	$sql_where = mikrotik_present_where($sql_where, 'hraps');
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'hraps.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -3520,7 +3505,6 @@ function mikrotik_wireless_regs(): void {
 			'default' => '',
 			'options' => ['options' => 'sanitize_search_string']
 			],
-		'present' => mikrotik_checkbox_filter(),
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -3551,7 +3535,6 @@ function mikrotik_wireless_regs(): void {
 		strURL += '&active='     + $('#active').is(':checked');
 		strURL += '&sincereset=' + $('#sincereset').is(':checked');
 		strURL += '&device='     + $('#device').val();
-		strURL += '&present='    + $('#present').is(':checked');
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -3562,7 +3545,7 @@ function mikrotik_wireless_regs(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #present').off('change').on('change', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change').on('change', function() {
 			applyFilter();
 		});
 
@@ -3637,7 +3620,7 @@ function mikrotik_wireless_regs(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
-					<?php mikrotik_filter_checkbox('present', __('Present Only', 'mikrotik')); ?>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mtwr'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -3707,7 +3690,7 @@ function mikrotik_wireless_regs(): void {
 		}
 	}
 
-	$sql_where = mikrotik_present_where($sql_where, 'mtwr');
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mtwr.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -3854,12 +3837,6 @@ function mikrotik_dhcp(): void {
 			'pageset' => true,
 			'default' => '-1',
 			],
-		'state' => [
-			'filter'  => FILTER_CALLBACK,
-			'pageset' => true,
-			'default' => '-1',
-			'options' => ['options' => 'sanitize_search_string']
-			],
 		'filter' => [
 			'filter'  => FILTER_CALLBACK,
 			'pageset' => true,
@@ -3878,14 +3855,6 @@ function mikrotik_dhcp(): void {
 			]
 	];
 
-	$states = [
-		'-1'      => __('All', 'mikrotik'),
-		'active'  => __('Active', 'mikrotik'),
-		'static'  => __('Static', 'mikrotik'),
-		'dynamic' => __('Dynamic', 'mikrotik'),
-		'blocked' => __('Blocked / Disabled', 'mikrotik'),
-	];
-
 	validate_store_request_vars($filters, 'sess_mtdh');
 	// ================= input validation =================
 
@@ -3896,7 +3865,6 @@ function mikrotik_dhcp(): void {
 		strURL += '&filter='   + $('#filter').val();
 		strURL += '&rows='     + $('#rows').val();
 		strURL += '&device='   + $('#device').val();
-		strURL += '&state='    + $('#state').val();
 		strURL += '&header=false';
 		loadPageNoHeader(strURL);
 	}
@@ -3907,7 +3875,7 @@ function mikrotik_dhcp(): void {
 	}
 
 	$(function() {
-		$('#device, #rows, #type, #status, #list, #active, #sincereset, #state').off('change').on('change', function() {
+		$('#device, #rows, #type, #status, #list, #active, #sincereset').off('change').on('change', function() {
 			applyFilter();
 		});
 
@@ -3971,18 +3939,7 @@ function mikrotik_dhcp(): void {
 	?>
 						</select>
 					</td>
-					<td>
-						<?php print __('State', 'mikrotik'); ?>
-					</td>
-					<td>
-						<select id='state'>
-							<?php
-	foreach ($states as $key => $name) {
-		print "<option value='" . $key . "'" . (get_request_var('state') == $key ? ' selected' : '') . '>' . html_escape($name) . '</option>';
-	}
-	?>
-						</select>
-					</td>
+					<?php mikrotik_dhcp_state_filter(); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -4013,25 +3970,7 @@ function mikrotik_dhcp(): void {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
 	}
 
-	// The lease states the dashboards count
-	switch (get_request_var('state')) {
-		case 'active':
-			$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . " dhcp.status='bound' AND dhcp.last_updated >= NOW() - INTERVAL " . mikrotik_dash_dhcp_window() . ' SECOND';
-
-			break;
-		case 'static':
-			$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' dhcp.dynamic=0';
-
-			break;
-		case 'dynamic':
-			$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' dhcp.dynamic=1';
-
-			break;
-		case 'blocked':
-			$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' (dhcp.blocked=1 OR dhcp.disabled=1)';
-
-			break;
-	}
+	$sql_where = mikrotik_dhcp_state_where($sql_where);
 
 	if (get_request_var('filter') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' (h.description LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ' OR
@@ -4906,48 +4845,118 @@ function mikrotik_device_options(): void {
 }
 
 /**
- * The request filter of a list view checkbox, stored as 'true' or 'false'.
+ * Prints the filter checkbox cells a list view adds to its filter row and
+ * keeps them out of the view's own filter script: each checkbox is validated
+ * and remembered with the view's other filters (unchecked by default, so
+ * 'Clear' unchecks it) and reloads the view with its new state when toggled.
  *
- * @param string $default The value when the request does not set it.
- *
- * @return array
- */
-function mikrotik_checkbox_filter(string $default = 'false'): array {
-	return [
-		'filter'  => FILTER_CALLBACK,
-		'pageset' => true,
-		'default' => $default,
-		'options' => ['options' => 'sanitize_search_string']
-	];
-}
-
-/**
- * Prints a list view filter checkbox cell, checked when its request variable
- * is 'true'.
- *
- * @param string $id    The checkbox id and request variable.
- * @param string $label The translated label.
+ * @param array<string, string> $boxes   The request variable and translated label of each checkbox.
+ * @param string                $session The view's session prefix.
  *
  * @return void
  */
-function mikrotik_filter_checkbox(string $id, string $label): void {
-	print "<td><span><input id='" . $id . "' type='checkbox'" . (get_request_var($id) == 'true' ? ' checked' : '') . '>'
-		. "<label for='" . $id . "'>" . html_escape($label) . '</label></span></td>';
+function mikrotik_filter_checkboxes(array $boxes, string $session): void {
+	$filters = [];
+
+	foreach (array_keys($boxes) as $id) {
+		$filters[$id] = [
+			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => 'false',
+			'options' => ['options' => 'sanitize_search_string']
+		];
+	}
+
+	validate_store_request_vars($filters, $session);
+
+	$action = json_encode((string) get_request_var('action'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
+	foreach ($boxes as $id => $label) {
+		print "<td><span><input id='" . $id . "' type='checkbox'" . (get_request_var($id) == 'true' ? ' checked' : '') . '>'
+			. "<label for='" . $id . "'>" . html_escape($label) . '</label></span>'
+			. "<script type='text/javascript' " . plugin_mikrotik_csp_nonce() . '>'
+			. "$(function() { $('#" . $id . "').off('change').on('change', function() { loadPageNoHeader('?action=' + " . $action . " + '&" . $id . "=' + $(this).is(':checked') + '&header=false'); }); });"
+			. '</script></td>';
+	}
 }
 
 /**
- * Limits a list view to the rows the last collection still found when its
- * 'Present Only' checkbox is checked.
+ * Adds the condition of each checked filter checkbox (see
+ * mikrotik_filter_checkboxes()) to a list view's WHERE clause.
  *
- * @param string $sql_where The WHERE clause built so far ('' or starting with 'WHERE').
- * @param string $alias     The alias of the listed table.
+ * @param string                $sql_where  The WHERE clause built so far ('' or starting with 'WHERE').
+ * @param array<string, string> $conditions The SQL condition of each checkbox.
  *
  * @return string
  */
-function mikrotik_present_where(string $sql_where, string $alias): string {
-	if (get_request_var('present') != 'true') {
+function mikrotik_checkbox_where(string $sql_where, array $conditions): string {
+	foreach ($conditions as $id => $condition) {
+		if (get_request_var($id) == 'true') {
+			$sql_where .= (strlen($sql_where) ? ' AND ' : 'WHERE ') . $condition;
+		}
+	}
+
+	return $sql_where;
+}
+
+/**
+ * Prints the DHCP view's State filter cell (the lease states the dashboards
+ * count), validated and remembered with the view's other filters, reloading
+ * the view when it changes.
+ *
+ * @return void
+ */
+function mikrotik_dhcp_state_filter(): void {
+	$states = [
+		'-1'      => __('All', 'mikrotik'),
+		'active'  => __('Active', 'mikrotik'),
+		'static'  => __('Static', 'mikrotik'),
+		'dynamic' => __('Dynamic', 'mikrotik'),
+		'blocked' => __('Blocked / Disabled', 'mikrotik'),
+	];
+
+	validate_store_request_vars([
+		'state' => [
+			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => '-1',
+			'options' => ['options' => 'sanitize_search_string']
+		]
+	], 'sess_mtdh');
+
+	print '<td>' . __('State', 'mikrotik') . "</td><td><select id='state'>";
+
+	foreach ($states as $key => $name) {
+		print "<option value='" . $key . "'" . (get_request_var('state') == $key ? ' selected' : '') . '>' . html_escape($name) . '</option>';
+	}
+
+	print '</select>'
+		. "<script type='text/javascript' " . plugin_mikrotik_csp_nonce() . '>'
+		. "$(function() { $('#state').off('change').on('change', function() { loadPageNoHeader('?action=dhcp&state=' + $(this).val() + '&header=false'); }); });"
+		. '</script></td>';
+}
+
+/**
+ * Limits the DHCP view to the leases of the selected State filter, classified
+ * like the dashboards count them.
+ *
+ * @param string $sql_where The WHERE clause built so far ('' or starting with 'WHERE').
+ *
+ * @return string
+ */
+function mikrotik_dhcp_state_where(string $sql_where): string {
+	$conditions = [
+		'active'  => "dhcp.status='bound' AND dhcp.last_updated >= NOW() - INTERVAL " . mikrotik_dash_dhcp_window() . ' SECOND',
+		'static'  => 'dhcp.dynamic=0',
+		'dynamic' => 'dhcp.dynamic=1',
+		'blocked' => '(dhcp.blocked=1 OR dhcp.disabled=1)',
+	];
+
+	$state = (string) get_request_var('state');
+
+	if (!isset($conditions[$state])) {
 		return $sql_where;
 	}
 
-	return $sql_where . (strlen($sql_where) ? ' AND ' : 'WHERE ') . $alias . '.present=1';
+	return $sql_where . ($sql_where != '' ? ' AND ' : 'WHERE ') . $conditions[$state];
 }

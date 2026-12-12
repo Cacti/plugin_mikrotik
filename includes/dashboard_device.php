@@ -467,13 +467,10 @@ function mikrotik_dash_body_traffic(int $host_id): string {
 		return mikrotik_dash_empty(__('No interfaces have been collected yet.', 'mikrotik'));
 	}
 
-	$title = __('List these interfaces', 'mikrotik');
-
 	return mikrotik_dash_tiles([
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $row['rx']), __('Inbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $row['tx']), __('Outbound', 'mikrotik')),
-		mikrotik_dash_tile(number_format_i18n((int) $row['ifaces'], 0), __('Interfaces', 'mikrotik'), '', mikrotik_dash_list_url('interfaces', ['device' => $host_id]), $title),
-		mikrotik_dash_tile(number_format_i18n((int) $row['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $row['active'] > 0 ? 'up' : '', mikrotik_dash_list_url('interfaces', ['device' => $host_id, 'active' => 'true']), $title),
+		...mikrotik_fleet_count_tiles('interfaces', (int) $row['ifaces'], __('Interfaces', 'mikrotik'), (int) $row['active'], __('List these interfaces', 'mikrotik'), ['device' => $host_id]),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['rx_total']), __('Received', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['tx_total']), __('Sent', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((float) $row['drops'], 0) . '/s', __('Drops', 'mikrotik'), (float) $row['drops'] > 0 ? 'rec' : ''),
