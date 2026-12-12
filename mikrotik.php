@@ -4924,7 +4924,7 @@ function mikrotik_dhcp_state_filter(): void {
 		]
 	], 'sess_mtdh');
 
-	print '<td>' . __('State', 'mikrotik') . "</td><td><select id='state'>";
+	print "<td><label for='state'>" . __('State', 'mikrotik') . "</label></td><td><select id='state'>";
 
 	foreach ($states as $key => $name) {
 		print "<option value='" . $key . "'" . (get_request_var('state') == $key ? ' selected' : '') . '>' . html_escape($name) . '</option>';
