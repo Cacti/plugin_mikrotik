@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 16:57-0500\n"
+"POT-Creation-Date: 2026-12-11 17:07-0500\n"
 "PO-Revision-Date: 2026-11-26 05:53+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: French <https://translate.cacti.net/projects/cacti/mikrotik/fr/>\n"
@@ -2197,6 +2197,10 @@ msgstr "Une connexion SSL au service api-ssl MikroTik (port 8729) n'a pas pu êt
 #: setup.php
 msgid "Yes (currently unreachable)"
 msgstr "Oui (actuellement inaccessible)"
+
+#: setup.php
+msgid "Without SSL the RouterOS API sends the password unencrypted."
+msgstr ""
 
 #: setup.php
 msgid "SSL"
