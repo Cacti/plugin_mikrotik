@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 17:07-0500\n"
+"POT-Creation-Date: 2026-12-12 18:19-0500\n"
 "PO-Revision-Date: 2026-11-26 18:57+0000\n"
 "Last-Translator: Thomas Vincent <thomasvincent@gmail.com>\n"
 "Language-Team: Croatian <developers@cacti.net>\n"
@@ -450,8 +450,10 @@ msgid "Outbound"
 msgstr ""
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-msgid "Passing Traffic"
-msgstr ""
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "List these interfaces"
+msgstr "Prikaži sučelja"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Received"
@@ -565,6 +567,10 @@ msgstr "Vrijeme povezivanja"
 #| msgid "Connect Time"
 msgid "Connected Users"
 msgstr "Vrijeme povezivanja"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "List these users"
+msgstr ""
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "User"
@@ -903,7 +909,19 @@ msgid "Devices"
 msgstr "Uređaji"
 
 #: includes/dashboard_fleet.php
+msgid "(every Site: the list has no Site filter)"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these devices"
 msgstr ""
 
 #: includes/dashboard_fleet.php
@@ -974,6 +992,10 @@ msgid "No interfaces are passing traffic."
 msgstr ""
 
 #: includes/dashboard_fleet.php
+msgid "List these DHCP leases"
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "No DHCP leases have been collected for this scope yet."
 msgstr ""
 
@@ -987,7 +1009,7 @@ msgstr "IP adresa"
 msgid "Active"
 msgstr "Aktivno"
 
-#: includes/dashboard_fleet.php
+#: includes/dashboard_fleet.php mikrotik.php
 #, fuzzy
 #| msgid "Disabled"
 msgid "Blocked / Disabled"
@@ -1029,6 +1051,10 @@ msgstr ""
 msgid "No Simple Queues have been collected for this scope yet."
 msgstr ""
 
+#: includes/dashboard_fleet.php
+msgid "List these queues"
+msgstr ""
+
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "Queues"
 msgstr "Redovi čekanja"
@@ -1048,6 +1074,12 @@ msgid "No Queue Trees have been collected for this scope yet."
 msgstr ""
 
 #: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "List these queue trees"
+msgstr "Prikaži stabla redova čekanja"
+
+#: includes/dashboard_fleet.php
 msgid "Throughput"
 msgstr ""
 
@@ -1063,6 +1095,14 @@ msgstr ""
 
 #: includes/dashboard_fleet.php
 msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these access points"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these wireless clients"
 msgstr ""
 
 #: includes/dashboard_fleet.php
@@ -1207,7 +1247,7 @@ msgstr ""
 msgid "Last Run"
 msgstr "Zadnje viđeno"
 
-#: includes/dashboard_fleet.php
+#: includes/dashboard_fleet.php mikrotik.php
 #, fuzzy
 #| msgid "Status"
 msgid "State"
@@ -1227,6 +1267,10 @@ msgstr "DHCP"
 #| msgid "PPPoe"
 msgid "PPPoE"
 msgstr "PPPoE"
+
+#: includes/dashboard_fleet.php
+msgid "The list tabs have no Site filter, so the tiles open the rows of every Site."
+msgstr ""
 
 #: includes/intropage.php
 #, php-format
@@ -1307,6 +1351,12 @@ msgstr "Zadano"
 #: mikrotik.php
 msgid "Since Reset"
 msgstr "Od poništavanja"
+
+#: mikrotik.php
+#, fuzzy
+#| msgid "Present"
+msgid "Present Only"
+msgstr "Prisutno"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Go"
