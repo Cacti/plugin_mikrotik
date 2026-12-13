@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-11 17:07-0500\n"
+"POT-Creation-Date: 2026-12-12 18:19-0500\n"
 "PO-Revision-Date: 2026-11-24 19:00+0000\n"
 "Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
 "Language-Team: Xhosa\n"
@@ -451,8 +451,10 @@ msgid "Outbound"
 msgstr ""
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-msgid "Passing Traffic"
-msgstr ""
+#, fuzzy
+#| msgid "View Interfaces"
+msgid "List these interfaces"
+msgstr "Jonga amaJongano"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Received"
@@ -566,6 +568,10 @@ msgstr "Ixesha lokuQhagamshela"
 #| msgid "Connect Time"
 msgid "Connected Users"
 msgstr "Ixesha lokuQhagamshela"
+
+#: includes/dashboard_device.php includes/dashboard_fleet.php
+msgid "List these users"
+msgstr ""
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "User"
@@ -904,7 +910,19 @@ msgid "Devices"
 msgstr "Izixhobo"
 
 #: includes/dashboard_fleet.php
+msgid "(every Site: the list has no Site filter)"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "Passing Traffic"
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "No MikroTik devices have been discovered for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these devices"
 msgstr ""
 
 #: includes/dashboard_fleet.php
@@ -975,6 +993,10 @@ msgid "No interfaces are passing traffic."
 msgstr ""
 
 #: includes/dashboard_fleet.php
+msgid "List these DHCP leases"
+msgstr ""
+
+#: includes/dashboard_fleet.php
 msgid "No DHCP leases have been collected for this scope yet."
 msgstr ""
 
@@ -988,7 +1010,7 @@ msgstr "Idilesi ye-IP"
 msgid "Active"
 msgstr "Iyasebenza"
 
-#: includes/dashboard_fleet.php
+#: includes/dashboard_fleet.php mikrotik.php
 #, fuzzy
 #| msgid "Disabled"
 msgid "Blocked / Disabled"
@@ -1030,6 +1052,10 @@ msgstr ""
 msgid "No Simple Queues have been collected for this scope yet."
 msgstr ""
 
+#: includes/dashboard_fleet.php
+msgid "List these queues"
+msgstr ""
+
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "Queues"
 msgstr "Imigca"
@@ -1049,6 +1075,12 @@ msgid "No Queue Trees have been collected for this scope yet."
 msgstr ""
 
 #: includes/dashboard_fleet.php
+#, fuzzy
+#| msgid "View Queue Trees"
+msgid "List these queue trees"
+msgstr "Jonga imiThi yoLuhlu lokuLinda"
+
+#: includes/dashboard_fleet.php
 msgid "Throughput"
 msgstr ""
 
@@ -1064,6 +1096,14 @@ msgstr ""
 
 #: includes/dashboard_fleet.php
 msgid "No wireless data has been collected for this scope yet."
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these access points"
+msgstr ""
+
+#: includes/dashboard_fleet.php
+msgid "List these wireless clients"
 msgstr ""
 
 #: includes/dashboard_fleet.php
@@ -1208,7 +1248,7 @@ msgstr ""
 msgid "Last Run"
 msgstr "Ibonwe ekugqibeleni"
 
-#: includes/dashboard_fleet.php
+#: includes/dashboard_fleet.php mikrotik.php
 #, fuzzy
 #| msgid "Status"
 msgid "State"
@@ -1228,6 +1268,10 @@ msgstr "DHCP"
 #| msgid "PPPoe"
 msgid "PPPoE"
 msgstr "PPPoe"
+
+#: includes/dashboard_fleet.php
+msgid "The list tabs have no Site filter, so the tiles open the rows of every Site."
+msgstr ""
 
 #: includes/intropage.php
 #, php-format
@@ -1308,6 +1352,12 @@ msgstr "Okungagqibekanga"
 #: mikrotik.php
 msgid "Since Reset"
 msgstr "Ukusukela ekusetweni ngokutsha"
+
+#: mikrotik.php
+#, fuzzy
+#| msgid "Present"
+msgid "Present Only"
+msgstr "Ikhona"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Go"
