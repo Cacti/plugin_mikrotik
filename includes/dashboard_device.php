@@ -453,13 +453,14 @@ function mikrotik_dash_body_storage(int $host_id): string {
  * @return string
  */
 function mikrotik_dash_body_traffic(int $host_id): string {
-	$row = db_fetch_row_prepared('SELECT COUNT(*) AS ifaces,
-		SUM(CASE WHEN curRxBytes > 0 OR curTxBytes > 0 THEN 1 ELSE 0 END) AS active,
+	// Interfaces are counted like the Interfaces tab, which lists only named interfaces
+	$row = db_fetch_row_prepared("SELECT SUM(CASE WHEN name != '' THEN 1 ELSE 0 END) AS ifaces,
+		SUM(CASE WHEN name != '' AND (curRxBytes > 0 OR curTxBytes > 0) THEN 1 ELSE 0 END) AS active,
 		SUM(curRxBytes) AS rx, SUM(curTxBytes) AS tx, SUM(RxBytes) AS rx_total, SUM(TxBytes) AS tx_total,
 		SUM(curRxDrop + curTxDrop) AS drops, MAX(last_seen) AS last_seen
 		FROM plugin_mikrotik_interfaces
 		WHERE host_id = ?
-		AND present = 1',
+		AND present = 1",
 		[$host_id]);
 
 	if (!is_array($row) || (int) $row['ifaces'] === 0) {
@@ -469,8 +470,7 @@ function mikrotik_dash_body_traffic(int $host_id): string {
 	return mikrotik_dash_tiles([
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $row['rx']), __('Inbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits((float) $row['tx']), __('Outbound', 'mikrotik')),
-		mikrotik_dash_tile(number_format_i18n((int) $row['ifaces'], 0), __('Interfaces', 'mikrotik')),
-		mikrotik_dash_tile(number_format_i18n((int) $row['active'], 0), __('Passing Traffic', 'mikrotik'), (int) $row['active'] > 0 ? 'up' : ''),
+		...mikrotik_fleet_count_tiles('interfaces', (int) $row['ifaces'], __('Interfaces', 'mikrotik'), (int) $row['active'], __('List these interfaces', 'mikrotik'), ['device' => $host_id]),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['rx_total']), __('Received', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bytes((float) $row['tx_total']), __('Sent', 'mikrotik')),
 		mikrotik_dash_tile(number_format_i18n((float) $row['drops'], 0) . '/s', __('Drops', 'mikrotik'), (float) $row['drops'] > 0 ? 'rec' : ''),
@@ -545,7 +545,7 @@ function mikrotik_dash_body_dhcp(int $host_id): string {
 		WHERE host_id = ?",
 		[mikrotik_dash_dhcp_window(), $host_id]);
 
-	return mikrotik_dash_dhcp_summary(is_array($row) ? $row : []);
+	return mikrotik_dash_dhcp_summary(is_array($row) ? $row : [], null, ['device' => $host_id]);
 }
 
 /**
@@ -638,8 +638,17 @@ function mikrotik_dash_body_users(int $host_id, int $user_type): string {
 		$rout += (float) $row['curBytesOut'];
 	}
 
+	// Counted like the Users tab, which lists only named users, and beyond the table's row limit
+	$sessions = (int) db_fetch_cell_prepared("SELECT COUNT(*)
+		FROM plugin_mikrotik_users
+		WHERE host_id = ?
+		AND userType = ?
+		AND present = 1
+		AND name != ''",
+		[$host_id, $user_type]);
+
 	$html = mikrotik_dash_tiles([
-		mikrotik_dash_tile(number_format_i18n(cacti_sizeof($rows), 0), $user_type === 1 ? __('Connected Clients', 'mikrotik') : __('Connected Users', 'mikrotik'), 'up'),
+		mikrotik_dash_tile(number_format_i18n($sessions, 0), $user_type === 1 ? __('Connected Clients', 'mikrotik') : __('Connected Users', 'mikrotik'), 'up', mikrotik_dash_list_url('users', ['device' => $host_id, 'type' => $user_type]), __('List these users', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits($rin), __('Inbound', 'mikrotik')),
 		mikrotik_dash_tile(mikrotik_dash_bits($rout), __('Outbound', 'mikrotik')),
 	]);

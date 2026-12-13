@@ -526,6 +526,7 @@ function mikrotik_interfaces(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mti'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -591,6 +592,8 @@ function mikrotik_interfaces(): void {
 			}
 		}
 	}
+
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mti.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -841,6 +844,7 @@ function mikrotik_queues(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mtq'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -906,6 +910,8 @@ function mikrotik_queues(): void {
 			mtq.name LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ' OR
 			h.hostname LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ')';
 	}
+
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mtq.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -1141,6 +1147,7 @@ function mikrotik_trees(): void {
 	?>
 						</select>
 					</td>
+					<?php mikrotik_filter_checkboxes(['active' => __('Active', 'mikrotik'), 'present' => __('Present Only', 'mikrotik')], 'sess_mtt'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1163,6 +1170,9 @@ function mikrotik_trees(): void {
 	}
 
 	$sql_where = "WHERE hrswls.name!=''";
+
+	$sql_where = mikrotik_checkbox_where($sql_where, ['active' => 'hrswls.curBytes>0', 'present' => 'hrswls.present=1']);
+
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
@@ -1396,6 +1406,7 @@ function mikrotik_wireless_aps(): void {
 	?>
 						</select>
 					</td>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_waps'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -1418,6 +1429,9 @@ function mikrotik_wireless_aps(): void {
 	}
 
 	$sql_where = '';
+
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'hraps.present=1']);
+
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
@@ -2101,8 +2115,11 @@ function mikrotik_devices(): void {
 	$sql_where = mikrotik_permission_where($sql_where);
 	$sql_limit = ' LIMIT ' . ($rows * (get_request_var('page') - 1)) . ',' . $rows;
 
-	if (get_request_var('status') != '-1') {
-		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . ' hrs.host_status=' . get_request_var('status');
+	// Classified like the dashboards: a disabled device is Disabled whatever its status
+	if (get_request_var('status') == '-2') {
+		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . " h.disabled = 'on'";
+	} elseif (get_request_var('status') != '-1') {
+		$sql_where .= (strlen($sql_where) ? ' AND' : 'WHERE') . " h.disabled != 'on' AND h.status=" . get_request_var('status');
 	}
 
 	$sql_join = '';
@@ -3603,6 +3620,7 @@ function mikrotik_wireless_regs(): void {
 							<label for='sincereset'><?php print __('Since Reset', 'mikrotik'); ?></label>
 						</span>
 					</td>
+					<?php mikrotik_filter_checkboxes(['present' => __('Present Only', 'mikrotik')], 'sess_mtwr'); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -3671,6 +3689,8 @@ function mikrotik_wireless_regs(): void {
 			}
 		}
 	}
+
+	$sql_where = mikrotik_checkbox_where($sql_where, ['present' => 'mtwr.present=1']);
 
 	$sql_order = get_order_string();
 	$sql_where = mikrotik_permission_where($sql_where);
@@ -3919,6 +3939,7 @@ function mikrotik_dhcp(): void {
 	?>
 						</select>
 					</td>
+					<?php mikrotik_dhcp_state_filter(); ?>
 					<td>
 						<span>
 							<input id='refresh' type='button' value='<?php print __esc('Go', 'mikrotik'); ?>'>
@@ -3948,6 +3969,8 @@ function mikrotik_dhcp(): void {
 	if (get_request_var('device') != '-1') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' h.id=' . get_request_var('device');
 	}
+
+	$sql_where = mikrotik_dhcp_state_where($sql_where);
 
 	if (get_request_var('filter') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND' : 'WHERE') . ' (h.description LIKE ' . db_qstr('%' . get_request_var('filter') . '%') . ' OR
@@ -4819,4 +4842,121 @@ function mikrotik_device_options(): void {
 	foreach ($hosts as $h) {
 		print "<option value='" . $h['id'] . "'" . (get_request_var('device') == $h['id'] ? ' selected' : '') . '>' . html_escape($h['description']) . '</option>';
 	}
+}
+
+/**
+ * Prints the filter checkbox cells a list view adds to its filter row and
+ * keeps them out of the view's own filter script: each checkbox is validated
+ * and remembered with the view's other filters (unchecked by default, so
+ * 'Clear' unchecks it) and reloads the view with its new state when toggled.
+ *
+ * @param array<string, string> $boxes   The request variable and translated label of each checkbox.
+ * @param string                $session The view's session prefix.
+ *
+ * @return void
+ */
+function mikrotik_filter_checkboxes(array $boxes, string $session): void {
+	$filters = [];
+
+	foreach (array_keys($boxes) as $id) {
+		$filters[$id] = [
+			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => 'false',
+			'options' => ['options' => 'sanitize_search_string']
+		];
+	}
+
+	validate_store_request_vars($filters, $session);
+
+	$action = json_encode((string) get_request_var('action'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
+	foreach ($boxes as $id => $label) {
+		print "<td><span><input id='" . $id . "' type='checkbox'" . (get_request_var($id) == 'true' ? ' checked' : '') . '>'
+			. "<label for='" . $id . "'>" . html_escape($label) . '</label></span>'
+			. "<script type='text/javascript' " . plugin_mikrotik_csp_nonce() . '>'
+			. "$(function() { $('#" . $id . "').off('change').on('change', function() { loadPageNoHeader('?action=' + " . $action . " + '&" . $id . "=' + $(this).is(':checked') + '&header=false'); }); });"
+			. '</script></td>';
+	}
+}
+
+/**
+ * Adds the condition of each checked filter checkbox (see
+ * mikrotik_filter_checkboxes()) to a list view's WHERE clause.
+ *
+ * @param string                $sql_where  The WHERE clause built so far ('' or starting with 'WHERE').
+ * @param array<string, string> $conditions The SQL condition of each checkbox.
+ *
+ * @return string
+ */
+function mikrotik_checkbox_where(string $sql_where, array $conditions): string {
+	foreach ($conditions as $id => $condition) {
+		if (get_request_var($id) == 'true') {
+			$sql_where .= (strlen($sql_where) ? ' AND ' : 'WHERE ') . $condition;
+		}
+	}
+
+	return $sql_where;
+}
+
+/**
+ * Prints the DHCP view's State filter cell (the lease states the dashboards
+ * count), validated and remembered with the view's other filters, reloading
+ * the view when it changes.
+ *
+ * @return void
+ */
+function mikrotik_dhcp_state_filter(): void {
+	$states = [
+		'-1'      => __('All', 'mikrotik'),
+		'active'  => __('Active', 'mikrotik'),
+		'static'  => __('Static', 'mikrotik'),
+		'dynamic' => __('Dynamic', 'mikrotik'),
+		'blocked' => __('Blocked / Disabled', 'mikrotik'),
+	];
+
+	validate_store_request_vars([
+		'state' => [
+			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => '-1',
+			'options' => ['options' => 'sanitize_search_string']
+		]
+	], 'sess_mtdh');
+
+	print "<td><label for='state'>" . __('State', 'mikrotik') . "</label></td><td><select id='state'>";
+
+	foreach ($states as $key => $name) {
+		print "<option value='" . $key . "'" . (get_request_var('state') == $key ? ' selected' : '') . '>' . html_escape($name) . '</option>';
+	}
+
+	print '</select>'
+		. "<script type='text/javascript' " . plugin_mikrotik_csp_nonce() . '>'
+		. "$(function() { $('#state').off('change').on('change', function() { loadPageNoHeader('?action=dhcp&state=' + $(this).val() + '&header=false'); }); });"
+		. '</script></td>';
+}
+
+/**
+ * Limits the DHCP view to the leases of the selected State filter, classified
+ * like the dashboards count them.
+ *
+ * @param string $sql_where The WHERE clause built so far ('' or starting with 'WHERE').
+ *
+ * @return string
+ */
+function mikrotik_dhcp_state_where(string $sql_where): string {
+	$conditions = [
+		'active'  => "dhcp.status='bound' AND dhcp.last_updated >= NOW() - INTERVAL " . mikrotik_dash_dhcp_window() . ' SECOND',
+		'static'  => 'dhcp.dynamic=0',
+		'dynamic' => 'dhcp.dynamic=1',
+		'blocked' => '(dhcp.blocked=1 OR dhcp.disabled=1)',
+	];
+
+	$state = (string) get_request_var('state');
+
+	if (!isset($conditions[$state])) {
+		return $sql_where;
+	}
+
+	return $sql_where . ($sql_where != '' ? ' AND ' : 'WHERE ') . $conditions[$state];
 }

@@ -1,3 +1,7 @@
+--- develop ---
+
+* feature: Open the matching list from each Fleet and Device Dashboard status tile (also in the Intropage panels): the device counts open the Devices tab for that status, the interface, Simple Queue and Queue Tree counts and their 'Passing Traffic' counts open the Interfaces, Queues and Queue Trees tabs, the Access Point and wireless client counts open the Wireless tabs, the PPPoE and HotSpot user counts open the Users tab and the DHCP counts open the DHCP tab, with every filter of the tab set so the list shows exactly the rows counted. The Devices tab's Status filter now classifies devices like the dashboards (a disabled device is Disabled; the others by their current Cacti status; Disabled previously matched nothing); the Interfaces, Queues, Queue Trees and Wireless tabs gain a 'Present Only' filter, the Queue Trees tab an 'Active' filter and the DHCP tab a 'State' filter (Active, Static, Dynamic, Blocked / Disabled); and the dashboards count only the named interfaces and users and the indexed wireless clients those tabs list. The tabs have no Site filter, so under a Site scope the tiles list every Site, which the Fleet Dashboard and the tile tooltips note
+
 
 --- 3.6.1 ---
 

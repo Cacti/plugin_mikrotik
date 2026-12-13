@@ -496,6 +496,18 @@
 .mikrotikFleetTile--rec .mikrotikFleetTileValue  { color: #d9830f; }
 .mikrotikFleetTile--down .mikrotikFleetTileValue { color: #cc0000; }
 
+/* A tile that opens the list of the rows behind its number. */
+a.mikrotikDashTileLink {
+	color: inherit;
+	text-decoration: none;
+}
+
+a.mikrotikDashTileLink:hover,
+a.mikrotikDashTileLink:focus-visible {
+	outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+	outline-offset: 1px;
+}
+
 .mikrotikStackBar {
 	display: flex;
 	height: 20px;

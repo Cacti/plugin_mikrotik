@@ -474,19 +474,71 @@ function mikrotik_dash_card_chrome(string $key, string $title, int $span, bool $
 }
 
 /**
- * Render a single stat tile.
+ * Render a single stat tile. Given a URL, the tile is a link that opens the
+ * list of the rows behind its number.
  *
  * @param string $value    The already-formatted value.
  * @param string $label    The tile label.
  * @param string $modifier An optional severity modifier ('up'/'rec'/'down').
+ * @param string $href     An optional URL the tile opens.
+ * @param string $title    An optional tooltip for the link.
  *
  * @return string
  */
-function mikrotik_dash_tile(string $value, string $label, string $modifier = ''): string {
-	return '<div class="mikrotikFleetTile' . ($modifier !== '' ? ' mikrotikFleetTile--' . $modifier : '') . '">'
-		. '<span class="mikrotikFleetTileValue">' . html_escape($value) . '</span>'
-		. '<span class="mikrotikFleetTileLabel">' . html_escape($label) . '</span>'
-		. '</div>';
+function mikrotik_dash_tile(string $value, string $label, string $modifier = '', string $href = '', string $title = ''): string {
+	$class = 'mikrotikFleetTile' . ($modifier !== '' ? ' mikrotikFleetTile--' . $modifier : '');
+	$body  = '<span class="mikrotikFleetTileValue">' . html_escape($value) . '</span>'
+		. '<span class="mikrotikFleetTileLabel">' . html_escape($label) . '</span>';
+
+	if ($href === '') {
+		return '<div class="' . $class . '">' . $body . '</div>';
+	}
+
+	return '<a class="' . $class . ' mikrotikDashTileLink" href="' . html_escape($href) . '"'
+		. ($title !== '' ? ' title="' . html_escape($title) . '"' : '') . '>' . $body . '</a>';
+}
+
+/**
+ * The URL of a MikroTik list tab with every one of its filters set, so that a
+ * filter remembered from an earlier visit cannot hide rows: the given filters,
+ * the tab's defaults for the rest (every device, no search) and the first page.
+ *
+ * @param string               $action  The tab: 'devices', 'interfaces', 'queues',
+ *                                      'trees', 'wireless_aps', 'wireless_regs',
+ *                                      'users' or 'dhcp'.
+ * @param array<string, mixed> $filters The filters that select the rows.
+ *
+ * @return string
+ */
+function mikrotik_dash_list_url(string $action, array $filters = []): string {
+	global $config;
+
+	$traffic = ['device' => -1, 'active' => 'false', 'sincereset' => 'false', 'present' => 'true'];
+
+	$defaults = [
+		'devices'       => ['status' => -1],
+		'interfaces'    => $traffic,
+		'queues'        => $traffic,
+		'trees'         => ['device' => -1, 'active' => 'false', 'present' => 'true'],
+		'wireless_aps'  => ['device' => -1, 'present' => 'true'],
+		'wireless_regs' => $traffic,
+		'users'         => ['device' => -1, 'type' => -1, 'active' => 'true'],
+		'dhcp'          => ['device' => -1, 'state' => -1],
+	];
+
+	$query = ['action' => $action] + $filters + ($defaults[$action] ?? []) + ['filter' => '', 'page' => 1];
+
+	return $config['url_path'] . 'plugins/mikrotik/mikrotik.php?' . http_build_query($query, '', '&');
+}
+
+/**
+ * The window, in seconds, within which a bound DHCP lease counts as active:
+ * three DNS/DHCP collection cycles, and at least ten minutes.
+ *
+ * @return int
+ */
+function mikrotik_dash_dhcp_window(): int {
+	return max(600, 3 * (int) read_config_option('mikrotik_dns_dhcp_list_freq'));
 }
 
 /**
