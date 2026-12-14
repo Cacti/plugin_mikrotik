@@ -1220,7 +1220,7 @@ function mikrotik_trees(): void {
 		'last_seen'   => ['display' => __('Last Seen', 'mikrotik'),     'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=trees', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Trees', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=trees', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Trees', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -1485,7 +1485,7 @@ function mikrotik_wireless_aps(): void {
 		'last_seen'         => ['display' => __('Last Seen', 'mikrotik'),    'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=wireless_aps', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Wireless Aps', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=wireless_aps', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Wireless Aps', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -1827,7 +1827,7 @@ function mikrotik_users(): void {
 		'last_seen'    => ['display' => __('Last Seen', 'mikrotik'),    'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=users', MAX_DISPLAY_PAGES, get_request_var('page'), get_request_var('rows'), $total_rows, sizeof($display_text), __('Users', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=users', MAX_DISPLAY_PAGES, get_request_var('page'), get_request_var('rows'), $total_rows, cacti_sizeof($display_text), __('Users', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -2174,7 +2174,7 @@ function mikrotik_devices(): void {
 		'diskUsed'        => ['display' => __('Used Disk', 'mikrotik'),     'sort' => 'DESC', 'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=devices', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Devices', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=devices', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Devices', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -3417,7 +3417,7 @@ function mikrotik_health(): void {
 		'last_seen'   => ['display' => __('Last Seen', 'mikrotik'), 'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=health', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Health Sensors', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=health', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Health Sensors', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -3742,7 +3742,7 @@ function mikrotik_wireless_regs(): void {
 		'last_seen'         => ['display' => __('Last Seen', 'mikrotik'),       'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=wireless_regs', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Registrations', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=wireless_regs', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Registrations', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -4013,7 +4013,7 @@ function mikrotik_dhcp(): void {
 		'last_updated'  => ['display' => __('Last Updated', 'mikrotik'),  'sort' => 'ASC',  'align' => 'right']
 	];
 
-	$nav = html_nav_bar('mikrotik.php?action=dhcp', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
+	$nav = html_nav_bar('mikrotik.php?action=dhcp', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
 
 	print $nav;
 
@@ -4042,7 +4042,7 @@ function mikrotik_dhcp(): void {
 			form_end_row();
 		}
 	} else {
-		print '<tr><td colspan="' . sizeof($display_text) . '"><em>' . __('No DHCP Entries Found', 'mikrotik') . '</em></td></tr>';
+		print '<tr><td colspan="' . cacti_sizeof($display_text) . '"><em>' . __('No DHCP Entries Found', 'mikrotik') . '</em></td></tr>';
 	}
 
 	html_end_box();
@@ -4348,7 +4348,7 @@ function mikrotik_dns(bool $export = false): void {
 			ON hrs.host_id=h.id
 			$sql_where");
 
-		$nav = html_nav_bar('mikrotik.php?action=dns', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
+		$nav = html_nav_bar('mikrotik.php?action=dns', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
 
 		print $nav;
 
@@ -4385,7 +4385,7 @@ function mikrotik_dns(bool $export = false): void {
 				form_end_row();
 			}
 		} else {
-			print '<tr><td colspan="' . sizeof($display_text) . '"><em>' . __('No DNS Entries Found', 'mikrotik') . '</em></td></tr>';
+			print '<tr><td colspan="' . cacti_sizeof($display_text) . '"><em>' . __('No DNS Entries Found', 'mikrotik') . '</em></td></tr>';
 		}
 
 		html_end_box();
@@ -4669,7 +4669,7 @@ function mikrotik_list(bool $export = false): void {
 			ON hrs.host_id=h.id
 			$sql_where");
 
-		$nav = html_nav_bar('mikrotik.php?action=list', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
+		$nav = html_nav_bar('mikrotik.php?action=list', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($display_text), __('Entries', 'mikrotik'), 'page', 'main');
 
 		print $nav;
 
@@ -4701,7 +4701,7 @@ function mikrotik_list(bool $export = false): void {
 				form_end_row();
 			}
 		} else {
-			print '<tr><td colspan="' . sizeof($display_text) . '"><em>' . __('No Address List Entries Found', 'mikrotik') . '</em></td></tr>';
+			print '<tr><td colspan="' . cacti_sizeof($display_text) . '"><em>' . __('No Address List Entries Found', 'mikrotik') . '</em></td></tr>';
 		}
 
 		html_end_box();

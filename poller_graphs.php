@@ -671,7 +671,7 @@ function execute_automation(array $command, string $type, string $field_value = 
 	if ($return > 0) {
 		print "WARNING: Error for $type command and item '$field_value' Error Code:'$return'. Results below." . PHP_EOL;
 
-		if (sizeof($output)) {
+		if (cacti_sizeof($output)) {
 			foreach ($output as $l) {
 				print trim('WARNING Response: ' . $l) . PHP_EOL;
 			}
@@ -679,7 +679,7 @@ function execute_automation(array $command, string $type, string $field_value = 
 	} else {
 		print trim("NOTE: $type command for item: '$field_value' succeeded. Results relow") . PHP_EOL;
 
-		if (sizeof($output)) {
+		if (cacti_sizeof($output)) {
 			foreach ($output as $l) {
 				print trim('Response: ' . $l) . PHP_EOL;
 			}

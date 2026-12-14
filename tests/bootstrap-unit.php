@@ -285,6 +285,12 @@ if (!function_exists('cacti_sizeof')) {
 	}
 }
 
+if (!function_exists('cacti_count')) {
+	function cacti_count($array) {
+		return is_array($array) || $array instanceof Countable ? count($array) : 0;
+	}
+}
+
 // The devices a test grants each user: __test_allowed_devices[user_id] lists
 // host rows; a user without an entry is allowed none.
 if (!function_exists('get_allowed_devices')) {
