@@ -985,7 +985,7 @@ function process_hosts(): void {
 		'Time:%0.2f Processes:%s Hosts:%s Interfaces:%s Queues:%s Users:%s Trees:%s Waps:%s Wreg:%s',
 		$end - $start,
 		$concurrent_processes,
-		sizeof($hosts),
+		cacti_sizeof($hosts),
 		$interfaces,
 		$queues,
 		$users,
@@ -1909,7 +1909,7 @@ function collectHostIndexedOid(array &$host, array $tree, string $table, string 
 				$goodVals[$mname] = false;
 			}
 
-			if (($mname == 'index' || $mname == 'name' || $mname == 'apSSID' || $mname == 'Strength') && !sizeof($walk)) {
+			if (($mname == 'index' || $mname == 'name' || $mname == 'apSSID' || $mname == 'Strength') && !cacti_sizeof($walk)) {
 				debug('No Index Information for OID: ' . $oid . ' on ' . $host['description'] . ' returning');
 
 				return;
@@ -1919,7 +1919,7 @@ function collectHostIndexedOid(array &$host, array $tree, string $table, string 
 				$treeMib = array_merge($treeMib, $walk);
 			}
 
-			debug('Polled: ' . $host['description'] . ', OID: ' . $oid . ', Size: ' . sizeof($walk));
+			debug('Polled: ' . $host['description'] . ', OID: ' . $oid . ', Size: ' . cacti_sizeof($walk));
 		}
 
 		// Retain the last complete snapshot when a required walk fails above.
@@ -2250,7 +2250,7 @@ function collect_users_api(array &$host): bool {
 
 	$end = microtime(true);
 
-	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($users) . ' HotSpot Users in ' . round($end - $start, 2) . ' seconds.', false, 'SYSTEM');
+	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($users) . ' HotSpot Users in ' . round($end - $start, 2) . ' seconds.', false, 'SYSTEM');
 
 	db_execute_prepared('UPDATE plugin_mikrotik_users
 		SET present = 0
@@ -2342,7 +2342,7 @@ function collect_list_details(array &$host): void {
 		$list  = [];
 
 		if ($noServer === false && cacti_sizeof($array) > 0) {
-			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' Address List Entries in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' Address List Entries in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 		}
 
 		if (cacti_sizeof($array) && $noServer === false) {
@@ -2444,13 +2444,13 @@ function prune_wireless_registrations(array $host): void {
 	}
 
 	$mac_params  = array_values($macs);
-	$mac_holders = implode(',', array_fill(0, count($mac_params), '?'));
+	$mac_holders = implode(',', array_fill(0, cacti_count($mac_params), '?'));
 
 	if (cacti_sizeof($wireless_reg_hashes)) {
 		include_once($config['base_path'] . '/lib/api_graph.php');
 		include_once($config['base_path'] . '/lib/api_data_source.php');
 
-		$hash_holders = implode(',', array_fill(0, count($wireless_reg_hashes), '?'));
+		$hash_holders = implode(',', array_fill(0, cacti_count($wireless_reg_hashes), '?'));
 
 		$graphs = db_fetch_assoc_prepared("SELECT gl.id, gl.snmp_query_id
 			FROM graph_local AS gl
@@ -2464,7 +2464,7 @@ function prune_wireless_registrations(array $host): void {
 		if (cacti_sizeof($graphs)) {
 			$graph_ids = array_column($graphs, 'id');
 			$query_ids = array_values(array_unique(array_column($graphs, 'snmp_query_id')));
-			$q_holders = implode(',', array_fill(0, count($query_ids), '?'));
+			$q_holders = implode(',', array_fill(0, cacti_count($query_ids), '?'));
 
 			$data_sources = array_column(db_fetch_assoc_prepared("SELECT id
 				FROM data_local
@@ -2532,7 +2532,7 @@ function collect_dns_details(array &$host): void {
 		$dns  = [];
 
 		if ($noServer === false && cacti_sizeof($array) > 0) {
-			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' DNS Cache Entries in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' DNS Cache Entries in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 		}
 
 		if (cacti_sizeof($array) && $noServer === false) {
@@ -2695,7 +2695,7 @@ function collect_dhcp_details(array &$host): void {
 		$sql2 = [];
 
 		if ($noServer === false && cacti_sizeof($array) > 0) {
-			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' DHCP Leases in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+			cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' DHCP Leases in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 		}
 
 		if (cacti_sizeof($array) && $noServer === false) {
@@ -2850,7 +2850,7 @@ function collect_pppoe_users_api(array &$host): void {
 
 		$sql   = [];
 
-		cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' PPPoe Users in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+		cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' PPPoe Users in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 
 		if (cacti_sizeof($array)) {
 			foreach ($array as $row) {
@@ -3901,7 +3901,7 @@ function collect_wireless_aps_api(array &$host): bool {
 
 	$end = microtime(true);
 
-	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' Wireless Access Points in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' Wireless Access Points in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 
 	// Per-interface client counts are derived from the registration table.
 	$clients     = [];
@@ -4017,7 +4017,7 @@ function collect_wireless_reg_api(array &$host): bool {
 
 	$end = microtime(true);
 
-	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . sizeof($array) . ' Wireless Registrations in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
+	cacti_log('MIKROTIK RouterOS API STATS: Device[' . $host['id'] . '], API Returned ' . cacti_sizeof($array) . ' Wireless Registrations in ' . round($end - $start,2) . ' seconds.', false, 'SYSTEM');
 
 	db_execute_prepared('UPDATE plugin_mikrotik_wireless_registrations
 		SET present = 0
