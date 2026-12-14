@@ -85,7 +85,13 @@ jobs:
         sudo install -m 755 tests/fixtures/snmpd-route-count.sh /usr/local/bin/mikrotik-e2e-route-count
         sudo install -m 644 tests/fixtures/snmpd-mikrotik-e2e.conf /etc/snmp/snmpd.conf.d/mikrotik-e2e.conf
         sudo systemctl restart snmpd
-        snmpget -v2c -c mikrotik-e2e -On 127.0.0.1 .1.3.6.1.4.1.14988.1.1.4.4.0
-        snmpget -v2c -c mikrotik-e2e -On 127.0.0.1 .1.3.6.1.2.1.4.24.3.0 .1.3.6.1.4.1.9.9.150.1.1.1.0
+        # net-snmp exits 0 for "No Such Object/Instance" varbinds in v2c, so the
+        # output is checked as well as the exit status.
+        out="$(snmpget -v2c -c mikrotik-e2e -On 127.0.0.1 .1.3.6.1.4.1.14988.1.1.4.4.0)"
+        echo "$out"
+        if echo "$out" | grep -Eq 'No Such|No more'; then exit 1; fi
+        out="$(snmpget -v2c -c mikrotik-e2e -On 127.0.0.1 .1.3.6.1.2.1.4.24.3.0 .1.3.6.1.4.1.9.9.150.1.1.1.0)"
+        echo "$out"
+        if echo "$out" | grep -Eq 'No Such|No more'; then exit 1; fi
         if [ -n "$BASE_REF" ]; then php tests/bin/check-i18n-pot.php "$BASE_REF"; fi
         echo -n "1.2.x" | sudo tee tests/.cacti-version > /dev/null
