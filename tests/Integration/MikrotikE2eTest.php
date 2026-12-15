@@ -612,6 +612,12 @@ describe('web requests', function () {
 			->and($fleet['body'])->toContain('data-card="devices"')
 			->and($fleet['body'])->not->toContain('SQL Backtrace');
 
+		$default = $client->request('GET', '/plugins/mikrotik/mikrotik.php');
+
+		expect($default['status'])->toBe(200);
+		expect($default['body'])->toContain('data-card-action="fleet_card"')
+			->and($default['body'])->not->toContain('SQL Backtrace');
+
 		$device = $client->request('GET', '/plugins/mikrotik/mikrotik.php?action=dashboard&device=' . $state['host_id']);
 
 		expect($device['status'])->toBe(200);
