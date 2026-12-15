@@ -26,7 +26,7 @@ chdir('../../');
 include('./include/auth.php');
 include_once('./plugins/mikrotik/includes/dashboard_common.php');
 
-set_default_action('devices');
+set_default_action('fleet');
 
 if (isset_request_var('action') && get_request_var('action') == 'ajax_hosts') {
 	get_allowed_ajax_hosts();
@@ -1908,7 +1908,7 @@ function mikrotik_users(): void {
  * request variables, renders the filter box, then queries and displays
  * a sortable/paginated table of MikroTik-monitored devices matching
  * the selected filters. Called from this script's main request-
- * dispatch switch as the default view (action=devices or no action).
+ * dispatch switch when action=devices.
  *
  * @return void
  *
