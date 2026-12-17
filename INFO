@@ -21,7 +21,7 @@
 
 [info]
 name = mikrotik
-version = 3.6.1
+version = 3.7
 longname = MikroTik Switch Tool
 author = The Cacti Group
 email = 
