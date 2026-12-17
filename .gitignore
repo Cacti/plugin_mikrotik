@@ -1,8 +1,5 @@
-locales/po/*.mo
-locales/LC_MESSAGES/*.mo
-\!templates/**
 .omc/
-locales/po/*.po
 coverage/
 
-/locales/po/.ar-SA.po.swp
+# PHPUnit result cache (phpunit.xml cacheDirectory)
+/.phpunit.cache/
