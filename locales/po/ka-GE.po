@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: Cacti\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-12 18:19-0500\nPO-Revision-Date: 2026-12-15 08:18+0000\nLast-Translator: Ekaterine papava <papava.e@gtu.ge>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/mikrotik/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr "Project-Id-Version: Cacti\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-12 18:19-0500\nPO-Revision-Date: 2026-12-18 17:18+0000\nLast-Translator: Ekaterine papava <papava.e@gtu.ge>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/mikrotik/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php
@@ -692,7 +692,7 @@ msgstr "SNMP-ის ვერსია"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
 msgid "RouterOS API"
-msgstr ""
+msgstr "RouterOS-ის API"
 
 #: includes/dashboard_device.php
 msgid "Failed Polls"
@@ -807,10 +807,8 @@ msgid "Fleet Traffic"
 msgstr ""
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "View Interfaces"
 msgid "Busiest Interfaces"
-msgstr "ინტერფეისების ნახვა"
+msgstr "ყველაზე დატვირთული ინტერფეისები"
 
 #: includes/dashboard_fleet.php
 msgid "DHCP Servers"
@@ -1168,7 +1166,7 @@ msgstr "მდგომარეობა"
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "%s ago"
-msgstr ""
+msgstr "%s-ის წინ"
 
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "DHCP"
@@ -1206,7 +1204,7 @@ msgstr ""
 #: includes/intropage.php
 #, php-format
 msgid "+%s more"
-msgstr ""
+msgstr "კიდევ +%s"
 
 #: includes/intropage.php
 msgid "You do not have permission to view the MikroTik Fleet Dashboard."
@@ -1485,10 +1483,9 @@ msgid "Uptime(d:h:m)"
 msgstr "ჩართულობის დრო (დ:სთ:წთ)"
 
 #: mikrotik.php
-#, fuzzy, no-php-format
-#| msgid "CPU %%%"
+#, no-php-format
 msgid "CPU %%"
-msgstr "CPU %%%"
+msgstr "CPU %%"
 
 #: mikrotik.php
 msgid "Processes"
