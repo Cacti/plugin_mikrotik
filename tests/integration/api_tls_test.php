@@ -22,27 +22,10 @@
  +-------------------------------------------------------------------------+
 */
 
-use PHPUnit\Framework\Attributes\DataProvider;
-
-final class ApiTlsTest extends PHPUnit\Framework\TestCase {
-	/** @return array<string, array{string, string, bool, bool, bool}> */
-	public static function policies(): array {
-		$cases = [];
-
-		foreach (['probe', 'client'] as $boundary) {
-			$cases[$boundary . ': trusted']        = [$boundary, 'localhost', false, true, true];
-			$cases[$boundary . ': untrusted']      = [$boundary, 'localhost', false, false, false];
-			$cases[$boundary . ': wrong hostname'] = [$boundary, '127.0.0.1', false, true, false];
-			$cases[$boundary . ': compatibility']  = [$boundary, '127.0.0.1', true, false, true];
-		}
-
-		return $cases;
-	}
-
-	#[DataProvider('policies')]
-	public function testCertificatePolicy(string $boundary, string $host, bool $allow, bool $trusted, bool $expected): void {
+describe('API TLS certificate policy', function () {
+	it('enforces certificate policy', function (string $boundary, string $host, bool $allow, bool $trusted, bool $expected) {
 		$directory = sys_get_temp_dir() . '/mikrotik-tls-' . bin2hex(random_bytes(8));
-		$this->assertTrue(mkdir($directory, 0700));
+		expect(mkdir($directory, 0700))->toBeTrue();
 		$server       = null;
 		$client       = null;
 		$server_pipes = [];
@@ -51,57 +34,57 @@ final class ApiTlsTest extends PHPUnit\Framework\TestCase {
 		try {
 			// Generate certificates at run time so neither private keys nor expiring fixtures are committed.
 			$key = openssl_pkey_new(['private_key_bits' => 2048]);
-			$this->assertNotFalse($key);
+			expect($key)->not->toBeFalse();
 			$csr = openssl_csr_new(['commonName' => 'localhost'], $key, ['digest_alg' => 'sha256']);
-			$this->assertNotFalse($csr);
+			expect($csr)->not->toBeFalse();
 			$certificate = openssl_csr_sign($csr, null, $key, 2, ['digest_alg' => 'sha256']);
-			$this->assertNotFalse($certificate);
-			$this->assertTrue(openssl_pkey_export($key, $private_key));
-			$this->assertTrue(openssl_x509_export($certificate, $public_certificate));
+			expect($certificate)->not->toBeFalse();
+			expect(openssl_pkey_export($key, $private_key))->toBeTrue();
+			expect(openssl_x509_export($certificate, $public_certificate))->toBeTrue();
 			file_put_contents($directory . '/server.pem', $private_key . $public_certificate);
 
 			$other_key = openssl_pkey_new(['private_key_bits' => 2048]);
-			$this->assertNotFalse($other_key);
+			expect($other_key)->not->toBeFalse();
 			$other_csr = openssl_csr_new(['commonName' => 'unrelated-ca'], $other_key);
-			$this->assertNotFalse($other_csr);
+			expect($other_csr)->not->toBeFalse();
 			$other_certificate = openssl_csr_sign($other_csr, null, $other_key, 2);
-			$this->assertNotFalse($other_certificate);
-			$this->assertTrue(openssl_x509_export($other_certificate, $other_public));
+			expect($other_certificate)->not->toBeFalse();
+			expect(openssl_x509_export($other_certificate, $other_public))->toBeTrue();
 			file_put_contents($directory . '/ca.pem', $trusted ? $public_certificate : $other_public);
 
 			$fixture     = __DIR__ . '/../fixtures/api-tls.php';
 			$descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
 			$server      = proc_open([PHP_BINARY, $fixture, 'server', $directory . '/server.pem', $boundary], $descriptors, $server_pipes);
-			$this->assertIsResource($server);
+			expect($server)->toBeResource();
 			fclose($server_pipes[0]);
 			stream_set_timeout($server_pipes[1], 15);
 			$address = trim((string) fgets($server_pipes[1]));
-			$this->assertMatchesRegularExpression('/^127\.0\.0\.1:\d+$/', $address);
+			expect($address)->toMatch('/^127\.0\.0\.1:\d+$/');
 			$port = substr(strrchr($address, ':'), 1);
 
 			// openssl.cafile is a startup setting. Use a child so the test never changes the runner's trust store.
 			$client = proc_open([PHP_BINARY, '-d', 'openssl.cafile=' . $directory . '/ca.pem', $fixture, 'connect', $boundary, $host, $port, $allow ? 'on' : ''], $descriptors, $client_pipes);
-			$this->assertIsResource($client);
+			expect($client)->toBeResource();
 			fclose($client_pipes[0]);
 			stream_set_timeout($client_pipes[1], 15);
 			$output = stream_get_contents($client_pipes[1]);
-			$this->assertFalse(stream_get_meta_data($client_pipes[1])['timed_out']);
+			expect(stream_get_meta_data($client_pipes[1])['timed_out'])->toBeFalse();
 			$errors = stream_get_contents($client_pipes[2]);
-			$this->assertSame('', $errors);
-			$this->assertSame(0, proc_close($client));
+			expect($errors)->toBe('');
+			expect(proc_close($client))->toBe(0);
 			$client = null;
-			$this->assertSame(['connected' => $expected], json_decode($output, true, 512, JSON_THROW_ON_ERROR));
+			expect(json_decode($output, true, 512, JSON_THROW_ON_ERROR))->toBe(['connected' => $expected]);
 
 			$server_output = stream_get_contents($server_pipes[1]);
-			$this->assertSame('', stream_get_contents($server_pipes[2]));
-			$this->assertSame(0, proc_close($server));
+			expect(stream_get_contents($server_pipes[2]))->toBe('');
+			expect(proc_close($server))->toBe(0);
 			$server   = null;
 			$observed = json_decode($server_output, true, 512, JSON_THROW_ON_ERROR);
-			$this->assertSame($expected && $boundary === 'client', $observed['login']);
+			expect($observed['login'])->toBe($expected && $boundary === 'client');
 
 			// A hostname mismatch can be detected after the server finishes its handshake.
 			if ($expected) {
-				$this->assertTrue($observed['tls']);
+				expect($observed['tls'])->toBeTrue();
 			}
 		} finally {
 			foreach ([$client, $server] as $process) {
@@ -122,5 +105,16 @@ final class ApiTlsTest extends PHPUnit\Framework\TestCase {
 			}
 			rmdir($directory);
 		}
-	}
-}
+	})->with(function () {
+		$cases = [];
+
+		foreach (['probe', 'client'] as $boundary) {
+			$cases[$boundary . ': trusted']        = [$boundary, 'localhost', false, true, true];
+			$cases[$boundary . ': untrusted']      = [$boundary, 'localhost', false, false, false];
+			$cases[$boundary . ': wrong hostname'] = [$boundary, '127.0.0.1', false, true, false];
+			$cases[$boundary . ': compatibility']  = [$boundary, '127.0.0.1', true, false, true];
+		}
+
+		return $cases;
+	});
+});

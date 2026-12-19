@@ -181,7 +181,7 @@ $unmeasured_allowlist = [
 	// dashboard actions. Their pages and card endpoint are exercised end to end
 	// by MikrotikE2eTest through the built-in web server, a separate process
 	// Clover does not instrument; their pure helpers (formatting, sensors,
-	// layout persistence) are asserted by tests/Unit/DashboardTest.php.
+	// layout persistence) are asserted by tests/unit/dashboard_test.php.
 	'includes/dashboard_common.php',
 	'includes/dashboard_device.php',
 	'includes/dashboard_fleet.php',
