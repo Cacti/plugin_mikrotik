@@ -24,7 +24,7 @@
 
 // setup.php only defines functions/hook registrations; it has no top-level
 // side effects, so it is safe to load in full (unlike the CLI/UI entry
-// points covered by tests/Unit).
+// points covered by tests/unit).
 $setupPath = realpath(__DIR__ . '/../../setup.php');
 if ($setupPath === false) {
 	throw new RuntimeException('Unable to resolve required file: setup.php');

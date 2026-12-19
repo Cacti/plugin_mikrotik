@@ -22,7 +22,7 @@
  +-------------------------------------------------------------------------+
 
 /*
- * Driver for tests/Integration/MikrotikE2eTest.php. It runs inside a real
+ * Driver for tests/integration/mikrotik_e2e_test.php. It runs inside a real
  * Cacti (the CLI bootstrap, the configured database and this plugin's
  * setup.php), calls one plugin function with the arguments it was given and
  * prints the result as JSON.
