@@ -585,7 +585,6 @@ function mikrotik_interfaces(): void {
 				case 'name':
 				case 'last_seen':
 				case 'RxErrors':
-				case 'RxErrors':
 					break;
 				default:
 					$sort_column = $pref . $sort_column;
