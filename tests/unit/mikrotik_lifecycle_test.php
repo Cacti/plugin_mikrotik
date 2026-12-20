@@ -7,7 +7,7 @@
 
 /*
  * Unit coverage for the plugin lifecycle functions in setup.php not
- * already exercised by tests/Integration/SetupWiringTest.php:
+ * already exercised by tests/integration/setup_wiring_test.php:
  * plugin_mikrotik_uninstall() and mikrotik_check_dependencies().
  */
 
