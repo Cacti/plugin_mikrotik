@@ -41,3 +41,20 @@ it('renders escaped theme-aware status pills with 1.2.x fallback', function () {
 		->and($pill)->not->toContain('<script>')
 		->and($pill)->toContain('&lt;script&gt;');
 });
+
+it('exposes namespaced Cacti\\Plugin\\Mikrotik\\MikrotikToolkit helpers cleanly', function () {
+	require_once __DIR__ . '/../../includes/mikrotik_enhancements.php';
+
+	expect(class_exists(\Cacti\Plugin\Mikrotik\MikrotikToolkit::class))->toBeTrue()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::coreSupports('unknown_cap'))->toBeBool()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::dbReconnect(false))->toBeBool()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::sqlSaveOk(42))->toBeTrue()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::sqlSaveOk(false))->toBeFalse()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::statusPill('OK', 'up', 'tip'))->toContain('deviceUp')
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::restEndpoint('router.example.com'))->toBe('https://router.example.com:443/rest/system/resource')
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::tlsContextOptions()['ssl']['verify_peer'])->toBeTrue()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::pollBackoffDue(1, 1000, 1060))->toBeTrue()
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset([
+			['host_id' => 1, 'hostname' => 'r1.local', 'status' => 'up', 'site_id' => 2],
+		], ['site_id' => 2]))->toHaveCount(1);
+});

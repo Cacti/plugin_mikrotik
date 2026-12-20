@@ -23,6 +23,7 @@
 */
 
 require_once __DIR__ . '/core_compat.php';
+require_once __DIR__ . '/Mikrotik/MikrotikToolkit.php';
 
 /**
  * Builds and validates a RouterOS REST API endpoint URL.
@@ -38,47 +39,7 @@ require_once __DIR__ . '/core_compat.php';
  * @return string|null Validated endpoint URL, or null on invalid input.
  */
 function mikrotik_rest_endpoint(string $host, int $port = 443, string $path = '/rest/system/resource', bool $use_tls = true): ?string {
-	if ($host === '' || preg_match('/[\x00-\x20\x7F]/', $host) === 1) {
-		return null;
-	}
-
-	if ($port < 1 || $port > 65535) {
-		return null;
-	}
-
-	if (preg_match('/[\x00-\x20\x7F\\\\]/', $path) === 1) {
-		return null;
-	}
-
-	$bare_host = $host;
-
-	if (str_starts_with($host, '[') && str_ends_with($host, ']')) {
-		$bare_host = substr($host, 1, -1);
-
-		if ($bare_host === '' || filter_var($bare_host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-			return null;
-		}
-
-		$formatted_host = '[' . $bare_host . ']';
-	} elseif (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
-		$formatted_host = '[' . $host . ']';
-	} elseif (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
-		$formatted_host = $host;
-	} elseif (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false && strlen($host) <= 253) {
-		$formatted_host = $host;
-	} else {
-		return null;
-	}
-
-	$normalized_path = preg_replace('#/+#', '/', '/' . ltrim($path, '/'));
-
-	if ($normalized_path === null) {
-		return null;
-	}
-
-	$scheme = $use_tls ? 'https' : 'http';
-
-	return $scheme . '://' . $formatted_host . ':' . $port . $normalized_path;
+	return Cacti\Plugin\Mikrotik\MikrotikToolkit::restEndpoint($host, $port, $path, $use_tls);
 }
 
 /**
@@ -92,30 +53,7 @@ function mikrotik_rest_endpoint(string $host, int $port = 443, string $path = '/
  * @throws InvalidArgumentException When $ca_file contains NUL or control characters.
  */
 function mikrotik_tls_context_options(bool $verify_peer = true, string $ca_file = ''): array {
-	if ($ca_file !== '' && preg_match('/[\x00-\x1F\x7F]/', $ca_file) === 1) {
-		throw new InvalidArgumentException('CA file path must not contain NUL or control characters.');
-	}
-
-	$crypto_method = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
-
-	if (defined('STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT')) {
-		$crypto_method |= STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
-	}
-
-	$ssl = [
-		'verify_peer'       => $verify_peer,
-		'verify_peer_name'  => $verify_peer,
-		'allow_self_signed' => false,
-		'crypto_method'     => $crypto_method,
-	];
-
-	if ($ca_file !== '') {
-		$ssl['cafile'] = $ca_file;
-	}
-
-	return [
-		'ssl' => $ssl,
-	];
+	return Cacti\Plugin\Mikrotik\MikrotikToolkit::tlsContextOptions($verify_peer, $ca_file);
 }
 
 /**
@@ -131,21 +69,7 @@ function mikrotik_tls_context_options(bool $verify_peer = true, string $ca_file 
  * @return bool True when polling should be attempted at $now.
  */
 function mikrotik_poll_backoff_due(int $failures, int $last_attempt, int $now, int $base_seconds = 60, int $max_seconds = 3600): bool {
-	if ($failures <= 0 || $last_attempt <= 0) {
-		return true;
-	}
-
-	if ($now < $last_attempt) {
-		return false;
-	}
-
-	$base = max(1, $base_seconds);
-	$max  = max($base, $max_seconds);
-	$exp  = min($failures - 1, 30);
-	$step = $base * (2 ** $exp);
-	$wait = (int) min($max, $step);
-
-	return ($now - $last_attempt) >= $wait;
+	return Cacti\Plugin\Mikrotik\MikrotikToolkit::pollBackoffDue($failures, $last_attempt, $now, $base_seconds, $max_seconds);
 }
 
 /**
@@ -161,43 +85,5 @@ function mikrotik_poll_backoff_due(int $failures, int $last_attempt, int $now, i
  * @return array<int, array<string, mixed>> Normalized device dataset.
  */
 function mikrotik_device_dataset(array $devices, array $filters = []): array {
-	$filter_status  = isset($filters['status']) ? strtolower(trim((string) $filters['status'])) : '';
-	$filter_site_id = isset($filters['site_id']) && $filters['site_id'] !== '' ? (int) $filters['site_id'] : 0;
-
-	$allowed_states = ['up', 'down', 'recovering', 'disabled', 'error', 'unknown'];
-	$dataset        = [];
-
-	foreach ($devices as $device) {
-		if (!is_array($device)) {
-			continue;
-		}
-
-		$raw_status = strtolower(trim((string) ($device['status'] ?? 'unknown')));
-		$status     = in_array($raw_status, $allowed_states, true) ? $raw_status : 'unknown';
-		$site_id    = (int) ($device['site_id'] ?? 0);
-
-		if ($filter_status !== '' && $status !== $filter_status) {
-			continue;
-		}
-
-		if ($filter_site_id > 0 && $site_id !== $filter_site_id) {
-			continue;
-		}
-
-		$hostname    = (string) ($device['hostname'] ?? '');
-		$description = (string) ($device['description'] ?? '');
-		$title       = $description !== '' ? $description : $hostname;
-
-		$dataset[] = [
-			'host_id'     => (int) ($device['host_id'] ?? ($device['id'] ?? 0)),
-			'hostname'    => $hostname,
-			'description' => $description,
-			'site_id'     => $site_id,
-			'status'      => $status,
-			'status_pill' => mikrotik_status_pill(ucfirst($status), $status, $title),
-			'failures'    => (int) ($device['failures'] ?? 0),
-		];
-	}
-
-	return $dataset;
+	return Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($devices, $filters);
 }
