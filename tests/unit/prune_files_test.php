@@ -35,8 +35,8 @@ function mikrotik_prune_fixture(array $manifest): string {
 
 	mkdir($plugin . '/include', 0777, true);
 	file_put_contents($plugin . '/include/old.php', "<?php\n");
-	mkdir($plugin . '/tests/Unit', 0777, true);
-	file_put_contents($plugin . '/tests/Unit/SomeTest.php', "<?php\n");
+	mkdir($plugin . '/tests/unit', 0777, true);
+	file_put_contents($plugin . '/tests/unit/SomeTest.php', "<?php\n");
 	mkdir($plugin . '/userdata', 0777, true);
 	file_put_contents($plugin . '/userdata/keep.dat', 'keep');
 	mkdir($plugin . '/includes', 0777, true);
