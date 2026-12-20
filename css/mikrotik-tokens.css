@@ -1,0 +1,26 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+*/
+
+:root {
+	--mt-status-up: var(--cc-status-up, #198754);
+	--mt-status-down: var(--cc-status-down, #dc3545);
+	--mt-status-recovering: var(--cc-status-recovering, #fd7e14);
+	--mt-status-disabled: var(--cc-status-disabled, #6c757d);
+	--mt-surface: var(--cc-surface, #ffffff);
+	--mt-text: var(--cc-text, #212529);
+}
