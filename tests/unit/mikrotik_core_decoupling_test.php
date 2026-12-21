@@ -74,3 +74,14 @@ it('skips rows that are not arrays and honours the site filter', function () {
 		->and($dataset[0]['host_id'])->toBe(2)
 		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($rows))->toHaveCount(2);
 });
+
+it('keeps only the devices in the requested status', function () {
+	$rows = [
+		['host_id' => 1, 'hostname' => 'a', 'status' => 'up'],
+		['host_id' => 2, 'hostname' => 'b', 'status' => 'DOWN'],
+		['host_id' => 3, 'hostname' => 'c', 'status' => 'bogus'],
+	];
+
+	expect(array_column(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($rows, ['status' => ' Down ']), 'host_id'))->toBe([2])
+		->and(array_column(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($rows, ['status' => 'unknown']), 'host_id'))->toBe([3]);
+});
