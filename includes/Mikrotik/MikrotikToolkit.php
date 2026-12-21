@@ -31,13 +31,6 @@ use InvalidArgumentException;
  */
 final class MikrotikToolkit {
 	/**
-	 * Capability negotiation with Cacti core (no core capability API exists yet, so nothing is supported).
-	 */
-	public static function coreSupports(string $capability): bool {
-		return false;
-	}
-
-	/**
 	 * Safe database reconnect wrapper avoiding pass-by-reference literal issues.
 	 */
 	public static function dbReconnect(bool $log = true): bool {
@@ -122,11 +115,8 @@ final class MikrotikToolkit {
 			return null;
 		}
 
-		$normalized_path = preg_replace('#/+#', '/', '/' . ltrim($path, '/'));
-
-		if ($normalized_path === null) {
-			return null;
-		}
+		// No /u flag, so the pattern can not fail and preg_replace() always returns a string.
+		$normalized_path = (string) preg_replace('#/+#', '/', '/' . ltrim($path, '/'));
 
 		$scheme = $use_tls ? 'https' : 'http';
 

@@ -29,10 +29,6 @@ describe('Full-stack MikroTik enhancement workflow', function () {
 	it('negotiates capabilities, filters devices, schedules backoff retries, and builds TLS REST endpoints', function () {
 		$now = 1_700_000_600;
 
-		// Capability check falls back cleanly when Cacti core helper is absent.
-		$supports_pills = mikrotik_core_supports('cacti_status_pill');
-		expect($supports_pills)->toBeBool();
-
 		$inventory = [
 			[
 				'host_id'      => 1,

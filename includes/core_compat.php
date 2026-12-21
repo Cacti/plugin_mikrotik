@@ -25,13 +25,6 @@
 require_once __DIR__ . '/Mikrotik/MikrotikToolkit.php';
 
 /**
- * Capability negotiation with Cacti core (falls back cleanly on 1.2.x).
- */
-function mikrotik_core_supports(string $capability): bool {
-	return Cacti\Plugin\Mikrotik\MikrotikToolkit::coreSupports($capability);
-}
-
-/**
  * Safe database reconnect wrapper avoiding pass-by-reference literal issues.
  */
 function mikrotik_db_reconnect(bool $log = true): bool {

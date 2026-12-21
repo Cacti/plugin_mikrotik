@@ -26,9 +26,8 @@ beforeAll(function () {
 	require_once __DIR__ . '/../../includes/core_compat.php';
 });
 
-it('negotiates core capabilities and checks sql_save results cleanly', function () {
-	expect(mikrotik_core_supports('unknown_cap'))->toBeBool()
-		->and(mikrotik_sql_save_ok(12))->toBeTrue()
+it('checks sql_save results cleanly', function () {
+	expect(mikrotik_sql_save_ok(12))->toBeTrue()
 		->and(mikrotik_sql_save_ok(0))->toBeTrue()
 		->and(mikrotik_sql_save_ok(false))->toBeFalse()
 		->and(mikrotik_sql_save_ok(null))->toBeFalse();
@@ -46,7 +45,6 @@ it('exposes namespaced Cacti\\Plugin\\Mikrotik\\MikrotikToolkit helpers cleanly'
 	require_once __DIR__ . '/../../includes/mikrotik_enhancements.php';
 
 	expect(class_exists(\Cacti\Plugin\Mikrotik\MikrotikToolkit::class))->toBeTrue()
-		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::coreSupports('unknown_cap'))->toBeBool()
 		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::dbReconnect(false))->toBeBool()
 		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::sqlSaveOk(42))->toBeTrue()
 		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::sqlSaveOk(false))->toBeFalse()
@@ -57,4 +55,22 @@ it('exposes namespaced Cacti\\Plugin\\Mikrotik\\MikrotikToolkit helpers cleanly'
 		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset([
 			['host_id' => 1, 'hostname' => 'r1.local', 'status' => 'up', 'site_id' => 2],
 		], ['site_id' => 2]))->toHaveCount(1);
+});
+
+it('does not poll a router before its last attempt', function () {
+	expect(\Cacti\Plugin\Mikrotik\MikrotikToolkit::pollBackoffDue(3, 2000, 1999))->toBeFalse();
+});
+
+it('skips rows that are not arrays and honours the site filter', function () {
+	$rows = [
+		'junk',
+		['host_id' => 1, 'hostname' => 'a', 'status' => 'up', 'site_id' => 1],
+		['host_id' => 2, 'hostname' => 'b', 'status' => 'up', 'site_id' => 2],
+	];
+
+	$dataset = \Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($rows, ['site_id' => 2]);
+
+	expect($dataset)->toHaveCount(1)
+		->and($dataset[0]['host_id'])->toBe(2)
+		->and(\Cacti\Plugin\Mikrotik\MikrotikToolkit::deviceDataset($rows))->toHaveCount(2);
 });

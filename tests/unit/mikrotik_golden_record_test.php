@@ -33,8 +33,16 @@ mikrotik_test_load($setupPath);
 
 describe('Golden records: includes/core_compat.php', function () {
 	it('matches golden outputs for core_compat helpers', function () {
-		expect(mikrotik_core_supports('mikrotik_nonexistent_cap'))->toBeFalse();
 		expect(mikrotik_db_reconnect(false))->toBeFalse();
+
+		// Declaring core's function is permanent for the process, so this stays the last step
+		// of the only test that calls the helper. Same signature as core's: the first argument
+		// is by reference, so a literal would raise an Error.
+		eval('function db_check_reconnect(mixed &$db_conn = false, bool $log = true): bool { $GLOBALS["mikrotik_reconnect"][] = [$db_conn, $log]; return $log; }');
+
+		expect(mikrotik_db_reconnect(true))->toBeTrue()
+			->and(mikrotik_db_reconnect(false))->toBeFalse()
+			->and($GLOBALS['mikrotik_reconnect'])->toBe([[false, true], [false, false]]);
 
 		expect(mikrotik_sql_save_ok(42))->toBeTrue()
 			->and(mikrotik_sql_save_ok(0))->toBeTrue()
