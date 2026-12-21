@@ -27,14 +27,14 @@ require_once __DIR__ . '/../../includes/mikrotik_enhancements.php';
 
 describe('Property tests: mikrotik_poll_backoff_due()', function () {
 	it('is monotonic in failures and time and respects base/max bounds across 80 seeded trials', function () {
-		mt_srand(20260401);
+		mikrotik_test_seed(20260401);
 
 		for ($i = 0; $i < 80; $i++) {
-			$failures     = mt_rand(1, 20);
-			$base_seconds = mt_rand(10, 120);
-			$max_seconds  = mt_rand($base_seconds, 7200);
-			$last_attempt = mt_rand(1_700_000_000, 1_700_100_000);
-			$elapsed      = mt_rand(0, $max_seconds + 500);
+			$failures     = mikrotik_test_rand(1, 20);
+			$base_seconds = mikrotik_test_rand(10, 120);
+			$max_seconds  = mikrotik_test_rand($base_seconds, 7200);
+			$last_attempt = mikrotik_test_rand(1_700_000_000, 1_700_100_000);
+			$elapsed      = mikrotik_test_rand(0, $max_seconds + 500);
 			$now          = $last_attempt + $elapsed;
 
 			$due_f     = mikrotik_poll_backoff_due($failures, $last_attempt, $now, $base_seconds, $max_seconds);
@@ -47,7 +47,7 @@ describe('Property tests: mikrotik_poll_backoff_due()', function () {
 
 			// Monotonicity in time: if due at $now, must remain due later.
 			if ($due_f) {
-				expect(mikrotik_poll_backoff_due($failures, $last_attempt, $now + mt_rand(1, 1000), $base_seconds, $max_seconds))->toBeTrue();
+				expect(mikrotik_poll_backoff_due($failures, $last_attempt, $now + mikrotik_test_rand(1, 1000), $base_seconds, $max_seconds))->toBeTrue();
 			}
 
 			// Bounds: never due before base_seconds, always due at or after max_seconds.
@@ -59,15 +59,15 @@ describe('Property tests: mikrotik_poll_backoff_due()', function () {
 
 describe('Property tests: mikrotik_rest_endpoint()', function () {
 	it('preserves URL invariants across 80 seeded valid endpoints', function () {
-		mt_srand(20260402);
+		mikrotik_test_seed(20260402);
 
 		$segments = ['rest', 'system', 'resource', 'interface', 'ip', 'address', 'queue', 'simple'];
 
 		for ($i = 0; $i < 80; $i++) {
-			$host    = sprintf('10.%d.%d.%d', mt_rand(0, 255), mt_rand(0, 255), mt_rand(1, 254));
-			$port    = mt_rand(1, 65535);
-			$use_tls = (mt_rand(0, 1) === 1);
-			$path    = $segments[mt_rand(0, count($segments) - 1)] . '/' . $segments[mt_rand(0, count($segments) - 1)];
+			$host    = sprintf('10.%d.%d.%d', mikrotik_test_rand(0, 255), mikrotik_test_rand(0, 255), mikrotik_test_rand(1, 254));
+			$port    = mikrotik_test_rand(1, 65535);
+			$use_tls = (mikrotik_test_rand(0, 1) === 1);
+			$path    = $segments[mikrotik_test_rand(0, count($segments) - 1)] . '/' . $segments[mikrotik_test_rand(0, count($segments) - 1)];
 
 			$url = mikrotik_rest_endpoint($host, $port, $path, $use_tls);
 
@@ -84,11 +84,11 @@ describe('Property tests: mikrotik_rest_endpoint()', function () {
 
 describe('Property tests: mikrotik_sql_save_ok()', function () {
 	it('accepts non-negative numeric IDs and rejects invalid values across 60 seeded trials', function () {
-		mt_srand(20260403);
+		mikrotik_test_seed(20260403);
 
 		for ($i = 0; $i < 60; $i++) {
-			$valid_int = mt_rand(0, 1_000_000);
-			$bad_int   = -mt_rand(1, 1_000_000);
+			$valid_int = mikrotik_test_rand(0, 1_000_000);
+			$bad_int   = -mikrotik_test_rand(1, 1_000_000);
 
 			expect(mikrotik_sql_save_ok($valid_int))->toBeTrue()
 				->and(mikrotik_sql_save_ok((string) $valid_int))->toBeTrue()

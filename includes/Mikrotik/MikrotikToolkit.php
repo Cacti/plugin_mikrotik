@@ -31,13 +31,9 @@ use InvalidArgumentException;
  */
 final class MikrotikToolkit {
 	/**
-	 * Capability negotiation with Cacti core (falls back cleanly on 1.2.x).
+	 * Capability negotiation with Cacti core (no core capability API exists yet, so nothing is supported).
 	 */
 	public static function coreSupports(string $capability): bool {
-		if (function_exists('cacti_supports')) {
-			return cacti_supports($capability);
-		}
-
 		return false;
 	}
 
@@ -45,10 +41,6 @@ final class MikrotikToolkit {
 	 * Safe database reconnect wrapper avoiding pass-by-reference literal issues.
 	 */
 	public static function dbReconnect(bool $log = true): bool {
-		if (function_exists('cacti_db_reconnect')) {
-			return cacti_db_reconnect($log);
-		}
-
 		if (!function_exists('db_check_reconnect')) {
 			return false;
 		}
@@ -62,10 +54,6 @@ final class MikrotikToolkit {
 	 * Strict sql_save() result check (false/null vs valid id).
 	 */
 	public static function sqlSaveOk(mixed $result): bool {
-		if (function_exists('cacti_sql_save_ok')) {
-			return cacti_sql_save_ok($result);
-		}
-
 		return $result !== false && $result !== null && is_numeric($result) && (int) $result >= 0;
 	}
 
@@ -73,10 +61,6 @@ final class MikrotikToolkit {
 	 * Renders a theme-consistent, escaped MikroTik status pill.
 	 */
 	public static function statusPill(string $label, string $state = 'unknown', string $title = ''): string {
-		if (function_exists('cacti_status_pill')) {
-			return cacti_status_pill($label, $state, $title);
-		}
-
 		$allowed = [
 			'up'         => 'deviceUp',
 			'down'       => 'deviceDown',

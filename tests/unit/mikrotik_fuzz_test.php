@@ -27,7 +27,7 @@ require_once __DIR__ . '/../../includes/mikrotik_enhancements.php';
 
 describe('Fuzz tests: mikrotik_rest_endpoint()', function () {
 	it('rejects 100+ malformed hosts, ports, and paths without throwing', function () {
-		mt_srand(20260404);
+		mikrotik_test_seed(20260404);
 
 		$bad_hosts = [
 			'',
@@ -53,7 +53,7 @@ describe('Fuzz tests: mikrotik_rest_endpoint()', function () {
 		}
 
 		for ($i = 0; $i < 60; $i++) {
-			$ctrl = chr(mt_rand(0, 32));
+			$ctrl = chr(mikrotik_test_rand(0, 32));
 			expect(mikrotik_rest_endpoint('router' . $ctrl . '.local', 443, '/rest/system/resource', true))->toBeNull();
 			expect(mikrotik_rest_endpoint('router.local', 443, '/rest/' . $ctrl . 'system', true))->toBeNull();
 		}
@@ -91,7 +91,7 @@ describe('Fuzz tests: mikrotik_tls_context_options()', function () {
 
 describe('Fuzz tests: mikrotik_status_pill()', function () {
 	it('escapes XSS payloads, quotes, NULs, and control characters across 100+ inputs', function () {
-		mt_srand(20260405);
+		mikrotik_test_seed(20260405);
 
 		$payloads = [
 			'<script>alert(1)</script>',
@@ -104,7 +104,7 @@ describe('Fuzz tests: mikrotik_status_pill()', function () {
 		];
 
 		for ($i = 0; $i < 100; $i++) {
-			$payload = $payloads[$i % count($payloads)] . '-' . chr(mt_rand(65, 90)) . $i;
+			$payload = $payloads[$i % count($payloads)] . '-' . chr(mikrotik_test_rand(65, 90)) . $i;
 			$state   = ($i % 3 === 0) ? 'up' : (($i % 3 === 1) ? '<script>' : 'unknown_state_' . $i);
 
 			$pill = mikrotik_status_pill($payload, $state, $payload);

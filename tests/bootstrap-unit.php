@@ -652,3 +652,32 @@ function mikrotik_test_load_functions($file, array $function_names) {
 		mikrotik_test_load_function($relative_file, $function_name);
 	}
 }
+
+/**
+ * Seeds the deterministic generator behind mikrotik_test_rand().
+ *
+ * The property and fuzz tests need a repeatable stream of inputs, not
+ * unpredictable ones, so they use a fixed linear congruential generator
+ * instead of PHP's random functions.
+ *
+ * @param int $seed The generator seed.
+ */
+function mikrotik_test_seed(int $seed): void {
+	$GLOBALS['mikrotik_test_rand_state'] = $seed & 0x7fffffff;
+}
+
+/**
+ * Returns the next number of the seeded sequence, from $min to $max inclusive.
+ *
+ * @param int $min The lowest number.
+ * @param int $max The highest number.
+ *
+ * @return int The number.
+ */
+function mikrotik_test_rand(int $min, int $max): int {
+	$state = ($GLOBALS['mikrotik_test_rand_state'] * 1103515245 + 12345) & 0x7fffffff;
+
+	$GLOBALS['mikrotik_test_rand_state'] = $state;
+
+	return $min + (int) (($state >> 8) % ($max - $min + 1));
+}

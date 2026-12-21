@@ -58,7 +58,7 @@ describe('Golden records: includes/mikrotik_enhancements.php', function () {
 			->and(mikrotik_rest_endpoint('router.example.com', 8443, 'rest/interface', true))
 			->toBe('https://router.example.com:8443/rest/interface')
 			->and(mikrotik_rest_endpoint('2001:db8::1', 80, '//rest/system/identity', false))
-			->toBe('http://[2001:db8::1]:80/rest/system/identity')
+			->toBe('http://[2001:db8::1]:80/rest/system/identity') // NOSONAR php:S5332 - golden value of the plain-HTTP option, no request is made
 			->and(mikrotik_rest_endpoint('[::1]', 443, '', true))
 			->toBe('https://[::1]:443/');
 	});
