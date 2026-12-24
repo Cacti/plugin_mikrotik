@@ -22,21 +22,10 @@
  * and the Fleet Dashboard's multi-select Site scope.
  */
 
-if (!function_exists('number_format_i18n')) {
-	function number_format_i18n($number, $decimals = 0) {
-		return number_format((float) $number, (int) $decimals, '.', ',');
-	}
-}
-
-if (!function_exists('save_panel_result')) {
-	function save_panel_result(array $panel, int $user_id = 0): void {
-		$GLOBALS['__test_panel_results'][] = ['panel' => $panel, 'user_id' => $user_id];
-	}
-}
+require_once dirname(__DIR__) . '/support/dashboard_stubs.php';
 
 /**
- * Stub Intropage's registration API. Declared on first use rather than when
- * the file loads, so the "Intropage absent" case runs first.
+ * Stub Intropage's registration API for panels with the plugin installed.
  *
  * @return void
  */
@@ -121,6 +110,40 @@ function mikrotik_intropage_test_allow(int $user_id): void {
 	mikrotik_test_mock_db('db_fetch_cell_prepared', 'FROM plugin_realms', '7');
 
 	$GLOBALS['__test_user_realms'][$user_id] = [107];
+}
+
+/**
+ * Start a fresh PHP request when optional functions or cached counts would leak
+ * from a previous test. Load the same database spies used by the Pest worker.
+ *
+ * @param string $code Test statements that print one JSON result.
+ *
+ * @return mixed Decoded result from the probe.
+ *
+ * @throws RuntimeException If the interpreter exits unsuccessfully.
+ * @throws JsonException    If the probe fails to return its result.
+ */
+function mikrotik_test_fresh_request(string $code) {
+	$bootstrap = <<<'PHP'
+		require $argv[1];
+		require $argv[2];
+		$GLOBALS['__test_db_calls']       = [];
+		$GLOBALS['__test_intropage']      = [];
+		PHP;
+
+	$command = [
+		PHP_BINARY, '-r', $bootstrap . $code, '--',
+		dirname(__DIR__) . '/bootstrap-unit.php',
+		dirname(__DIR__, 2) . '/includes/intropage.php',
+	];
+
+	exec(implode(' ', array_map('escapeshellarg', $command)), $output, $status);
+
+	if ($status !== 0) {
+		throw new RuntimeException("Test request exited with status $status");
+	}
+
+	return json_decode(implode("\n", $output), true, 512, JSON_THROW_ON_ERROR);
 }
 
 beforeAll(function () {
@@ -269,11 +292,11 @@ describe('Intropage panel definitions', function () {
 	});
 
 	it('sizes panels to 5 rows without Intropage', function () {
-		if (function_exists('get_panel_lines_count')) {
-			$this->markTestSkipped('The Intropage API stubs are already declared.');
-		}
+		$value = function_exists('get_panel_lines_count')
+			? mikrotik_test_fresh_request('echo json_encode(mikrotik_intropage_lines([\'height\' => \'double\'], 3));')
+			: mikrotik_intropage_lines(['height' => 'double'], 3);
 
-		expect(mikrotik_intropage_lines(['height' => 'double'], 3))->toBe(5);
+		expect($value)->toBe(5);
 	});
 
 	it('maps panel ids back to cards', function () {
@@ -286,20 +309,26 @@ describe('Intropage panel definitions', function () {
 describe('Intropage sync', function () {
 	it('does nothing while Intropage is absent', function () {
 		if (function_exists('intropage_register_panel')) {
-			$this->markTestSkipped('The Intropage API stubs are already declared.');
+			[$calls, $state] = mikrotik_test_fresh_request(<<<'PHP'
+				mikrotik_intropage_sync(true);
+				echo json_encode([$GLOBALS['__test_db_calls'], $GLOBALS['__test_intropage']]);
+				PHP);
+		} else {
+			mikrotik_intropage_sync(true);
+			$calls = $GLOBALS['__test_db_calls'];
+			$state = $GLOBALS['__test_intropage'];
 		}
 
-		mikrotik_intropage_sync(true);
-
-		expect($GLOBALS['__test_intropage'])->toBe([]);
+		expect($calls)->toBe([])
+			->and($state)->toBe([]);
 	});
 
 	it('declares the site variable as a string without Intropage', function () {
-		if (function_exists('intropage_registration_request_var_types')) {
-			$this->markTestSkipped('The Intropage API stubs are already declared.');
-		}
+		$value = function_exists('intropage_registration_request_var_types')
+			? mikrotik_test_fresh_request('echo json_encode(mikrotik_intropage_site_var_type());')
+			: mikrotik_intropage_site_var_type();
 
-		expect(mikrotik_intropage_site_var_type())->toBe('string');
+		expect($value)->toBe('string');
 	});
 
 	it('declares the site variable as a numeric list only when Intropage supports it', function () {

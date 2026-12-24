@@ -101,7 +101,8 @@ function mikrotik_users_test_step(string $step, array $request, array $post, arr
 
 beforeEach(function () {
 	mikrotik_test_reset_db_mocks();
-	$GLOBALS['__test_request'] = [];
+	$GLOBALS['__test_db_calls'] = [];
+	$GLOBALS['__test_request']  = [];
 	http_response_code(200);
 });
 

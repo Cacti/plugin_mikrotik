@@ -23,11 +23,7 @@
  * Devices tab drilldown.
  */
 
-if (!function_exists('number_format_i18n')) {
-	function number_format_i18n($number, $decimals = 0) {
-		return number_format((float) $number, (int) $decimals, '.', ',');
-	}
-}
+require_once dirname(__DIR__) . '/support/dashboard_stubs.php';
 
 if (!function_exists('read_user_setting')) {
 	function read_user_setting($name, $default = false, $force = false) {
