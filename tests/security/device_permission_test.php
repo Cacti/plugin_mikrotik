@@ -29,6 +29,7 @@
  * caches and address lists of every MikroTik device.
  */
 
+require_once dirname(__DIR__) . '/support/dashboard_stubs.php';
 require_once dirname(__DIR__, 2) . '/includes/dashboard_device.php';
 require_once dirname(__DIR__, 2) . '/includes/intropage.php';
 
@@ -44,7 +45,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-	unset($_SESSION['sess_user_id'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_user_realms']);
+	unset($GLOBALS['__test_panel_results'], $_SESSION['sess_user_id'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_user_realms']);
 	mikrotik_permission_user(0);
 	mikrotik_allowed_host_ids(true);
 });

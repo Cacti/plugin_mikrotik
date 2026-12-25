@@ -1,6 +1,7 @@
 --- develop ---
 
 * issue#196: Ship the MikroTik Device package re-signed in Cacti 1.2.x, whose MikroTik - Queue - Traffic data template no longer caps the queue traffic data sources at 1 Gbyte/s, so queues passing more than 8 Gbit/s are graphed instead of recorded as unknown (Cacti issue#8801)
+* issue#200: Run the Intropage fallback and permission tests consistently across Pest workers
 
 
 --- 3.7 ---
