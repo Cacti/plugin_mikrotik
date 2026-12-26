@@ -4,19 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-12 18:19-0500\n"
-"PO-Revision-Date: 2026-11-25 17:18+0000\n"
-"Last-Translator: Thomas Vincent <balder.infuser.6n@icloud.com>\n"
-"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/mikrotik/sv/>\n"
-"Language: sv-SE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.11.4\n"
+msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-12 18:19-0500\nPO-Revision-Date: 2026-12-26 12:11+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/mikrotik/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php
@@ -26,17 +14,17 @@ msgstr "Inte tillämpligt"
 #: includes/dashboard_common.php
 #, php-format
 msgid "%dd %dh %dm"
-msgstr ""
+msgstr "%dd %dh %dm"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "%dh %dm"
-msgstr ""
+msgstr "%dh %dm"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "%dm %ds"
-msgstr ""
+msgstr "%dm %ds"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php setup.php
@@ -62,15 +50,15 @@ msgstr "Okänd"
 
 #: includes/dashboard_common.php
 msgid "Show more"
-msgstr ""
+msgstr "Visa mer"
 
 #: includes/dashboard_common.php
 msgid "Show less"
-msgstr ""
+msgstr "Visa mindre"
 
 #: includes/dashboard_common.php
 msgid "Open in a dialog"
-msgstr ""
+msgstr "Öppna i en dialogruta"
 
 #: includes/dashboard_common.php mikrotik.php
 msgid "Refresh"
@@ -78,124 +66,108 @@ msgstr "Uppdatera"
 
 #: includes/dashboard_common.php
 msgid "Remove from page"
-msgstr ""
+msgstr "Ta bort från sidan"
 
 #: includes/dashboard_common.php
 msgid "Drag to reorder card"
-msgstr ""
+msgstr "Dra för att ändra ordning på kortet"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "now %s"
-msgstr ""
+msgstr "nu %s"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "min %s"
-msgstr ""
+msgstr "min %s"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "avg %s"
-msgstr ""
+msgstr "medel %s"
 
 #: includes/dashboard_common.php
 #, php-format
 msgid "max %s"
-msgstr ""
+msgstr "max %s"
 
 #: includes/dashboard_common.php
 msgid "Average"
-msgstr ""
+msgstr "Medel"
 
 #: includes/dashboard_common.php mikrotik.php
 msgid "Open Device Dashboard"
-msgstr ""
+msgstr "Öppna enhetsdashboard"
 
 #: includes/dashboard_common.php
 msgid "This dashboard has too many cards to save its layout."
-msgstr ""
+msgstr "Den här instrumentpanelen har för många kort för att spara layouten."
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php
 msgid "Invalid request. Please try again."
-msgstr ""
+msgstr "Ogiltig begäran. Försök igen."
 
 #: includes/dashboard_common.php
 msgid "Invalid refresh interval."
-msgstr ""
+msgstr "Ogiltigt uppdateringsintervall."
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "%d Minute"
 msgid "1 Minute"
-msgstr "%d minut"
+msgstr "1 minut"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "%s Seconds"
 msgid "30 Seconds"
-msgstr "%s sekunder"
+msgstr "30 sekunder"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "%d Minutes"
 msgid "5 Minutes"
-msgstr "%d minuter"
+msgstr "5 minuter"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Templates Selected"
 msgid "Selected"
-msgstr "Valda mallar"
+msgstr "Valda"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Templates Selected"
 msgid "# Selected"
-msgstr "Valda mallar"
+msgstr "# Vald"
 
 #: includes/dashboard_common.php
 msgid "Timespan"
-msgstr ""
+msgstr "Tidsspann"
 
 #: includes/dashboard_common.php
 msgid "Add card"
-msgstr ""
+msgstr "Lägg till kreditkort"
 
 #: includes/dashboard_common.php
 msgid "Add a card…"
-msgstr ""
+msgstr "Lägg till ett kort…"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Refresh"
 msgid "No Refresh"
-msgstr "Uppdatera"
+msgstr "Ingen uppdatering"
 
 #: includes/dashboard_common.php includes/dashboard_fleet.php
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: includes/dashboard_common.php
 msgid "Failed"
-msgstr ""
+msgstr "Misslyckades"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Auto Discovery Settings"
 msgid "Auto Discovery"
-msgstr "Inställningar för automatisk upptäckt"
+msgstr "Automatisk upptäckt"
 
 #: includes/dashboard_common.php includes/dashboard_device.php setup.php
 msgid "Storage"
 msgstr "Lagring"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Processes"
 msgid "Processor"
-msgstr "Processer"
+msgstr "Processorer"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php setup.php
@@ -203,10 +175,8 @@ msgid "Interfaces"
 msgstr "Gränssnitt"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Simple Queues"
 msgid "Simple Queues / PPPoE"
-msgstr "Enkla köer"
+msgstr "Enkla köer / PPPoE"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php mikrotik.php
@@ -215,117 +185,94 @@ msgstr "Köträd"
 
 #: includes/dashboard_common.php includes/dashboard_device.php
 #: includes/dashboard_fleet.php
-#, fuzzy
 msgid "HotSpot Users"
-msgstr "Hotspots"
+msgstr "HotSpot-användare"
 
 #: includes/dashboard_common.php includes/dashboard_device.php mikrotik.php
 msgid "Wireless Registrations"
 msgstr "Registreringar för trådlöst nätverk"
 
 #: includes/dashboard_common.php
-#, fuzzy
-#| msgid "Address Lists"
 msgid "DNS / DHCP / Address Lists"
-msgstr "Adresslistor"
+msgstr "DNS / DHCP / Adresslistor"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Device Graph Automation"
 msgid "Device Information"
-msgstr "Automatisering av enhetsgraf"
+msgstr "Information om enheten"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "CPUs"
 msgid "CPU"
-msgstr "Processorer"
+msgstr "Processor"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Memory"
-msgstr ""
+msgstr "Minne"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Used Disk"
 msgid "Disk"
-msgstr "Använd disk"
+msgstr "Disk"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Health Sensors"
 msgid "Hottest Sensor"
-msgstr "Statussensorer"
+msgstr "Hottast sensor"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Processes"
 msgid "Processors"
-msgstr "Processer"
+msgstr "Processorer"
 
 #: includes/dashboard_device.php
 msgid "Traffic"
-msgstr ""
+msgstr "Trafik"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "IP Address"
 msgid "DHCP Addresses"
-msgstr "IP-adress"
+msgstr "DHCP-adresser"
 
 #: includes/dashboard_device.php
 msgid "DHCP Leases"
-msgstr ""
+msgstr "DHCP-avtal"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Clients"
 msgid "PPPoE Clients"
-msgstr "Klienter"
+msgstr "PPPoE-klienter"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
 msgid "Simple Queues"
 msgstr "Enkla köer"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Wireless Aps"
 msgid "Wireless"
-msgstr "Trådlösa åtkomstpunkter"
+msgstr "Trådlös"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Template"
 msgid "Temperatures"
-msgstr "Mall"
+msgstr "Temperaturer"
 
 #: includes/dashboard_device.php
 msgid "Power"
-msgstr ""
+msgstr "Effekt"
 
 #: includes/dashboard_device.php
 msgid "Fans"
-msgstr ""
+msgstr "Fläktar"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Status"
 msgid "Polling Status"
-msgstr "Status"
+msgstr "Datainsamlingsstatus"
 
 #: includes/dashboard_device.php
 msgid "No information has been collected for this device yet."
-msgstr ""
+msgstr "Ingen information har sammanfattats för denna enhet ännu."
 
 #: includes/dashboard_device.php
 #, php-format
 msgid "%s (%s available)"
-msgstr ""
+msgstr "%s (%s tillgängliga)"
 
 #: includes/dashboard_device.php
 #, php-format
 msgid "%s (upgrade to %s pending)"
-msgstr ""
+msgstr "%s (uppdatering till %s väntar)"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "Device"
@@ -337,13 +284,11 @@ msgstr "Värdnamn"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Site"
-msgstr ""
+msgstr "Plats"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "User Name"
 msgid "System Name"
-msgstr "Användarnamn"
+msgstr "Systemnamn"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Description"
@@ -351,142 +296,126 @@ msgstr "Beskrivning"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "RouterOS"
-msgstr ""
+msgstr "RouterOS"
 
 #: includes/dashboard_device.php
 msgid "RouterBOOT Firmware"
-msgstr ""
+msgstr "RouterBOOT Firmware"
 
 #: includes/dashboard_device.php
 msgid "Serial Number"
-msgstr ""
+msgstr "Serienummer"
 
 #: includes/dashboard_device.php
 msgid "Software ID"
-msgstr ""
+msgstr "Program-ID"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "CPUs"
 msgstr "Processorer"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Frequency"
 msgid "CPU Frequency"
-msgstr "Frekvens"
+msgstr "CPU-frekvens"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Uptime(d:h:m)"
 msgid "Uptime"
-msgstr "Drifttid (d:h:m)"
+msgstr "Drifttid"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Actions"
 msgid "Location"
-msgstr "Åtgärder"
+msgstr "Placering"
 
 #: includes/dashboard_device.php
 msgid "Contact"
-msgstr ""
+msgstr "Kontakt"
 
 #: includes/dashboard_device.php
 msgid "This device reports no temperatures."
-msgstr ""
+msgstr "Den här enheten rapporterar inga temperaturer."
 
 #: includes/dashboard_device.php
 msgid "The device is not reachable."
-msgstr ""
+msgstr "Enheten är inte nåbar."
 
 #: includes/dashboard_device.php
 #, php-format
 msgid "cores %s – %s"
-msgstr ""
+msgstr "kärnor %s – %s"
 
 #: includes/dashboard_device.php
 #, php-format
 msgid "of %s"
-msgstr ""
+msgstr "av %s"
 
 #: includes/dashboard_device.php
 msgid "No processor readings have been collected yet."
-msgstr ""
+msgstr "Inga processorläsningar har sammanfattats ännu."
 
 #: includes/dashboard_device.php
 #, php-format
 msgid "Core %d"
-msgstr ""
+msgstr "Kärn %d"
 
 #: includes/dashboard_device.php
 msgid "No storage has been collected yet."
-msgstr ""
+msgstr "Ingen lagring har sammanfattats ännu."
 
 #: includes/dashboard_device.php
 msgid "Size"
-msgstr ""
+msgstr "Storlek"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Used Mem"
 msgid "Used"
-msgstr "Använt minne"
+msgstr "Använt"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Used Mem"
 msgid "Used %"
-msgstr "Använt minne"
+msgstr "Använt minne %"
 
 #: includes/dashboard_device.php
 msgid "No interfaces have been collected yet."
-msgstr ""
+msgstr "Inga gränssnitt har sammanfattats ännu."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Inbound"
-msgstr ""
+msgstr "Inkommande"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Outbound"
-msgstr ""
+msgstr "Uppkommande"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "View Interfaces"
 msgid "List these interfaces"
 msgstr "Visa gränssnitt"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Received"
-msgstr ""
+msgstr "Mottagen"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Sent"
-msgstr ""
+msgstr "Skickat"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Drops"
-msgstr ""
+msgstr "Förlorade"
 
 #: includes/dashboard_device.php
 msgid "Summed across every interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
-msgstr ""
+msgstr "Summor över alla gränssnitt; bridge, VLAN och tunnelgränssnitt kan räkna samma trafik flera gånger."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Interfaces"
 msgid "Interface"
 msgstr "Gränssnitt"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "In"
-msgstr ""
+msgstr "In"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Qs Out"
 msgid "Out"
-msgstr "Qs ut"
+msgstr "Ut"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Rx Errors"
@@ -498,11 +427,11 @@ msgstr "Tx-fel"
 
 #: includes/dashboard_device.php mikrotik.php mikrotik_users.php
 msgid "Last Seen"
-msgstr "Sågs senast"
+msgstr "Senast synlig"
 
 #: includes/dashboard_device.php
 msgid "No DHCP leases have been collected yet."
-msgstr ""
+msgstr "Inga DHCP-avtal har samlats ännu."
 
 #: includes/dashboard_device.php mikrotik.php mikrotik_users.php
 msgid "Type"
@@ -518,7 +447,7 @@ msgstr "MAC-adress"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Server"
-msgstr ""
+msgstr "Server"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 #: mikrotik_users.php
@@ -526,10 +455,8 @@ msgid "Status"
 msgstr "Status"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Expired"
 msgid "Expires"
-msgstr "Utgången"
+msgstr "Upphör"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Blocked"
@@ -548,30 +475,24 @@ msgid "Never"
 msgstr "Aldrig"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "HotSpot Users Frequency"
 msgid "No HotSpot users are connected."
-msgstr "Frekvens för HotSpot-användare"
+msgstr "Inga HotSpot-användare är anslutna."
 
 #: includes/dashboard_device.php
 msgid "No PPPoE clients are connected."
-msgstr ""
+msgstr "Inga PPPoE-klienter är anslutna."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Connect Time"
 msgid "Connected Clients"
-msgstr "Anslutningstid"
+msgstr "Anslutna klienter"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Connect Time"
 msgid "Connected Users"
-msgstr "Anslutningstid"
+msgstr "Anslutna användare"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "List these users"
-msgstr ""
+msgstr "Visa dessa användare"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "User"
@@ -579,57 +500,47 @@ msgstr "Användare"
 
 #: includes/dashboard_device.php
 msgid "Caller / MAC"
-msgstr ""
+msgstr "Kallare / MAC"
 
 #: includes/dashboard_device.php
 msgid "RADIUS"
-msgstr ""
+msgstr "RADIUS"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "No Simple Queues Found"
 msgid "No Simple Queues have been collected yet."
-msgstr "Inga enkla köer hittades"
+msgstr "Inga enkla köer har sammanfattats ännu."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Queues"
 msgid "Queue"
-msgstr "Köer"
+msgstr "Kö"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Target"
-msgstr ""
+msgstr "Mål"
 
 #: includes/dashboard_device.php
 msgid "No Queue Trees have been collected yet."
-msgstr ""
+msgstr "Inga köträd har sammanfattats ännu."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Queue Trees"
 msgid "Queue Tree"
 msgstr "Köträd"
 
 #: includes/dashboard_device.php
 msgid "Parent"
-msgstr ""
+msgstr "Förälder"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "Flow"
 msgstr "Flöde"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Tx Rate"
 msgid "Rate"
 msgstr "Sändningshastighet"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Rx Packets"
 msgid "Packets/s"
-msgstr "Rx-paket"
+msgstr "Paket/s"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "Total Bytes"
@@ -637,13 +548,11 @@ msgstr "Totalt antal byte"
 
 #: includes/dashboard_device.php
 msgid "No wireless data has been collected yet."
-msgstr ""
+msgstr "Ingen wireless-data har sammanfattats ännu."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Access Point Frequency"
 msgid "Access Points"
-msgstr "Frekvens för åtkomstpunkt"
+msgstr "Åtkomstpunkter"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php mikrotik.php
 msgid "SSID"
@@ -667,27 +576,23 @@ msgstr "Brusnivå"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "CCQ"
-msgstr ""
+msgstr "CCQ"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Registrations"
 msgstr "Registreringar"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Clients"
 msgid "Client"
-msgstr "Klienter"
+msgstr "Klient"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Signal (dBm)"
 msgid "Signal"
-msgstr "Signal (dBm)"
+msgstr "Signal"
 
 #: includes/dashboard_device.php
 msgid "SNR"
-msgstr ""
+msgstr "SNR"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Tx Rate"
@@ -702,92 +607,76 @@ msgid "Running"
 msgstr "Pågår"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Stop"
 msgid "Stopped"
-msgstr "Stoppa"
+msgstr "Stoppad"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Active"
 msgid "Active Fan"
-msgstr "Aktiv"
+msgstr "Aktiv fläkt"
 
 #: includes/dashboard_device.php
 msgid "This device reports no readings in this category."
-msgstr ""
+msgstr "Den här enheten rapporterar inga mätvärden i denna kategori."
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disabled globally"
-msgstr "Inaktiverad"
+msgstr "Inaktiverad globalt"
 
 #: includes/dashboard_device.php
 msgid "Configured"
-msgstr ""
+msgstr "Konfigurerad"
 
 #: includes/dashboard_device.php
 msgid "Configured (SSL)"
-msgstr ""
+msgstr "Konfigurerad (SSL)"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "MikroTik Credentials"
 msgid "No credentials"
-msgstr "Inloggningsuppgifter för MikroTik"
+msgstr "Inga autentiseringsuppgifter"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Status"
 msgid "Cacti Status"
-msgstr "Status"
+msgstr "Cacti Status"
 
 #: includes/dashboard_device.php
 msgid "Availability"
-msgstr ""
+msgstr "Tillgänglighet"
 
 #: includes/dashboard_device.php
 msgid "Response"
-msgstr ""
+msgstr "Svar"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
 msgid "Avg Response"
-msgstr ""
+msgstr "Genomsnittligt svar"
 
 #: includes/dashboard_device.php
 msgid "SNMP Version"
-msgstr ""
+msgstr "SNMP-version"
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php setup.php
 msgid "RouterOS API"
-msgstr ""
+msgstr "RouterOS API"
 
 #: includes/dashboard_device.php
 msgid "Failed Polls"
-msgstr ""
+msgstr "Misslyckade insamlingar"
 
 #: includes/dashboard_device.php
 msgid "Last Failure"
-msgstr ""
+msgstr "Senaste fel"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Last Seen"
 msgid "Last Recovery"
-msgstr "Sågs senast"
+msgstr "Senaste återhämtning"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Rx Errors"
 msgid "Last Error"
-msgstr "Rx-fel"
+msgstr "Senaste fel"
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Device"
 msgid "Device Clock"
-msgstr "Enhet"
+msgstr "Enhetens klocka"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Health Sensors"
@@ -807,7 +696,7 @@ msgstr "Adresslistor"
 
 #: includes/dashboard_device.php
 msgid "Data Freshness"
-msgstr ""
+msgstr "Datafriskhet"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Data"
@@ -815,7 +704,7 @@ msgstr "Data"
 
 #: includes/dashboard_device.php
 msgid "Items"
-msgstr ""
+msgstr "Objekt"
 
 #: includes/dashboard_device.php mikrotik.php
 msgid "Last Updated"
@@ -823,87 +712,79 @@ msgstr "Senast uppdaterad"
 
 #: includes/dashboard_device.php
 msgid "This graph is no longer available."
-msgstr ""
+msgstr "Den här grafen är inte längre tillgänglig."
 
 #: includes/dashboard_device.php
-#, fuzzy
-#| msgid "Device"
 msgid "Device graph"
-msgstr "Enhet"
+msgstr "Enhetens graf"
 
 #: includes/dashboard_device.php
 msgid "No device selected."
-msgstr ""
+msgstr "Ingen enhet har valts."
 
 #: includes/dashboard_device.php includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Unknown"
 msgid "Unknown card."
-msgstr "Okänd"
+msgstr "Okänt kort."
 
 #: includes/dashboard_device.php mikrotik.php setup.php
-#, fuzzy
-#| msgid "Devices"
 msgid "Device Dashboard"
-msgstr "Enheter"
+msgstr "Enhetens panel"
 
 #: includes/dashboard_device.php
 msgid "Open a Device Dashboard from the Devices tab or the Fleet Dashboard by clicking the device's dashboard glyph. The Device Dashboard remembers the last device you opened."
-msgstr ""
+msgstr "Öppna en enhetspanel från enhetsfliken eller från enhetsfleetspanel genom att klicka på enhetspanelens ikon. Enhetenspanelen minns den senaste enheten du öppnat."
 
 #: includes/dashboard_fleet.php
 msgid "All Sites"
-msgstr ""
+msgstr "Alla platser"
 
 #: includes/dashboard_fleet.php
 msgid "No Site"
-msgstr ""
+msgstr "Ingen plats"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Overview"
-msgstr ""
+msgstr "Flottöversikt"
 
 #: includes/dashboard_fleet.php
 msgid "Status Distribution"
-msgstr ""
+msgstr "Fördelning av status"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Resources"
-msgstr ""
+msgstr "Fleets resurser"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Gauges"
-msgstr ""
+msgstr "Fleet-mätare"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Traffic"
-msgstr ""
+msgstr "Fleets trafik"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "View Interfaces"
 msgid "Busiest Interfaces"
-msgstr "Visa gränssnitt"
+msgstr "Saknade gränssnitt"
 
 #: includes/dashboard_fleet.php
 msgid "DHCP Servers"
-msgstr ""
+msgstr "DHCP-serverar"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Temperatures"
-msgstr ""
+msgstr "Temperaturer i enhetsflottan"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Power Supplies"
-msgstr ""
+msgstr "Fleets nätaggregat"
 
 #: includes/dashboard_fleet.php
 msgid "Fleet Fans"
-msgstr ""
+msgstr "Fleets fläkter"
 
 #: includes/dashboard_fleet.php
 msgid "RouterOS Versions"
-msgstr ""
+msgstr "RouterOS-versioner"
 
 #: includes/dashboard_fleet.php mikrotik.php setup.php
 msgid "Devices"
@@ -911,122 +792,114 @@ msgstr "Enheter"
 
 #: includes/dashboard_fleet.php
 msgid "(every Site: the list has no Site filter)"
-msgstr ""
+msgstr "(varje plats: listan har inget platsfilter)"
 
 #: includes/dashboard_fleet.php
 msgid "Passing Traffic"
-msgstr ""
+msgstr "Passerande trafik"
 
 #: includes/dashboard_fleet.php
 msgid "No MikroTik devices have been discovered for this scope yet."
-msgstr ""
+msgstr "Inga MikroTik-enheter har ännu upptäckts inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
 msgid "List these devices"
-msgstr ""
+msgstr "Visa dessa enheter"
 
 #: includes/dashboard_fleet.php
 msgid "Sites"
-msgstr ""
+msgstr "Platser"
 
 #: includes/dashboard_fleet.php
 msgid "RouterOS Behind"
-msgstr ""
+msgstr "Äldre RouterOS-version"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "Average availability %s, average response %s."
-msgstr ""
+msgstr "Genomsnittlig tillgänglighet %s, genomsnittlig svarstid %s."
 
 #: includes/dashboard_fleet.php
 msgid "No reachable devices are reporting resources yet."
-msgstr ""
+msgstr "Inga nåbar enheter rapporterar resurser ännu."
 
 #: includes/dashboard_fleet.php
 msgid "Disk Used"
-msgstr ""
+msgstr "Diskanvändning"
 
 #: includes/dashboard_fleet.php
 msgid "Memory Used"
-msgstr ""
+msgstr "Minnesanvändning"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "Across %s reachable devices, from the latest poll."
-msgstr ""
+msgstr "Genom %s nåbara enheter, från senaste insamlingscykel."
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Avg In"
 msgid "Avg CPU"
-msgstr "Genom. in"
+msgstr "Genomsnittlig processoranvändning"
 
 #: includes/dashboard_fleet.php
 msgid "Avg Disk"
-msgstr ""
+msgstr "Genomsnittlig disk"
 
 #: includes/dashboard_fleet.php
 msgid "Avg Memory"
-msgstr ""
+msgstr "Gemminne"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "min %s · max %s"
-msgstr ""
+msgstr "min %s · max %s"
 
 #: includes/dashboard_fleet.php
 msgid "No interfaces have been collected for this scope yet."
-msgstr ""
+msgstr "Inga gränssnitt har samlats in för detta område ännu."
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Total In"
 msgid "Total"
-msgstr "Totalt In"
+msgstr "Totalt"
 
 #: includes/dashboard_fleet.php
 msgid "Summed across every monitored interface; bridge, VLAN and tunnel interfaces can count the same traffic more than once."
-msgstr ""
+msgstr "Summeras över varje övervakat gränssnitt; brädor, VLAN- och tunnelgränssnitt kan räkna samma trafik flera gånger."
 
 #: includes/dashboard_fleet.php
 msgid "No interfaces are passing traffic."
-msgstr ""
+msgstr "Inga gränssnitt passerar trafik."
 
 #: includes/dashboard_fleet.php
 msgid "List these DHCP leases"
-msgstr ""
+msgstr "Lista dessa DHCP-avtal"
 
 #: includes/dashboard_fleet.php
 msgid "No DHCP leases have been collected for this scope yet."
-msgstr ""
+msgstr "Inga DHCP-leasingar har ännu samlats in inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "IP Address"
 msgid "Total Addresses"
-msgstr "IP-adress"
+msgstr "Totala adresser"
 
 #: includes/dashboard_fleet.php mikrotik.php mikrotik_users.php
 msgid "Active"
 msgstr "Aktiv"
 
 #: includes/dashboard_fleet.php mikrotik.php
-#, fuzzy
-#| msgid "Disabled"
 msgid "Blocked / Disabled"
-msgstr "Inaktiverad"
+msgstr "Blokkerad / Inaktiverad"
 
 #: includes/dashboard_fleet.php
 msgid "Servers"
-msgstr ""
+msgstr "Servrar"
 
 #: includes/dashboard_fleet.php
 msgid "Lease Type"
-msgstr ""
+msgstr "Avtalstyp"
 
 #: includes/dashboard_fleet.php
 msgid "Lease Activity"
-msgstr ""
+msgstr "Användning av avtal"
 
 #: includes/dashboard_fleet.php mikrotik_users.php
 msgid "Inactive"
@@ -1034,276 +907,244 @@ msgstr "Inaktiv"
 
 #: includes/dashboard_fleet.php
 msgid "No HotSpot users are connected in this scope."
-msgstr ""
+msgstr "Ingen HotSpot-användare är ansluten i detta område."
 
 #: includes/dashboard_fleet.php
 msgid "No PPPoE clients are connected in this scope."
-msgstr ""
+msgstr "Ingen PPPoE-klient är ansluten i detta område."
 
 #: includes/dashboard_fleet.php
 msgid "Busiest Sessions"
-msgstr ""
+msgstr "Mest trafikerade sessioner"
 
 #: includes/dashboard_fleet.php
 msgid "No sessions are passing traffic."
-msgstr ""
+msgstr "Inga sessioner överför trafik."
 
 #: includes/dashboard_fleet.php
 msgid "No Simple Queues have been collected for this scope yet."
-msgstr ""
+msgstr "Inga enkla köer har ännu samlats in inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
 msgid "List these queues"
-msgstr ""
+msgstr "Lista dessa köer"
 
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "Queues"
 msgstr "Köer"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Simple Queues"
 msgid "Busiest Queues"
-msgstr "Enkla köer"
+msgstr "Mest trafikerade köer"
 
 #: includes/dashboard_fleet.php
 msgid "No queues are passing traffic."
-msgstr ""
+msgstr "Inga köer överför trafik."
 
 #: includes/dashboard_fleet.php
 msgid "No Queue Trees have been collected for this scope yet."
-msgstr ""
+msgstr "Inga köträd har ännu samlats in inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "View Queue Trees"
 msgid "List these queue trees"
-msgstr "Visa köträd"
+msgstr "Visa dessa köträd"
 
 #: includes/dashboard_fleet.php
 msgid "Throughput"
-msgstr ""
+msgstr "Genomströmning"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "View Queue Trees"
 msgid "Busiest Queue Trees"
-msgstr "Visa köträd"
+msgstr "Mest trafikerade köträd"
 
 #: includes/dashboard_fleet.php
 msgid "No Queue Trees are passing traffic."
-msgstr ""
+msgstr "Inga köträd överför trafik."
 
 #: includes/dashboard_fleet.php
 msgid "No wireless data has been collected for this scope yet."
-msgstr ""
+msgstr "Inga trådlösa data har ännu samlats in inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
 msgid "List these access points"
-msgstr ""
+msgstr "Lista dessa åtkomstpunkter"
 
 #: includes/dashboard_fleet.php
 msgid "List these wireless clients"
-msgstr ""
+msgstr "Lista dessa wireless-klienter"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Avg In"
 msgid "Avg Signal"
-msgstr "Genom. in"
+msgstr "Genomsnittlig signal"
 
 #: includes/dashboard_fleet.php
 msgid "Weakest Signal"
-msgstr ""
+msgstr "Svagaste signal"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Avg In"
 msgid "Avg SNR"
-msgstr "Genom. in"
+msgstr "Genomsnittligt signal-brusförhållande"
 
 #: includes/dashboard_fleet.php
 msgid "PSUs OK"
-msgstr ""
+msgstr "Nätaggregat utan fel"
 
 #: includes/dashboard_fleet.php
 msgid "PSUs Failed"
-msgstr ""
+msgstr "Nätaggregat med fel"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Total Mem"
 msgid "Total Power"
-msgstr "Totalt minne"
+msgstr "Totala effekten"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "%s: %s has failed"
-msgstr ""
+msgstr "%s: %s har misslyckats"
 
 #: includes/dashboard_fleet.php
 msgid "Fans Reporting"
-msgstr ""
+msgstr "Rapporterande fläktar"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Health Sensors"
 msgid "Hottest Sensors"
-msgstr "Statussensorer"
+msgstr "Varma sensorer"
 
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "Sensor"
 msgstr "Sensor"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Template"
 msgid "Temperature"
-msgstr "Mall"
+msgstr "Temperatur"
 
 #: includes/dashboard_fleet.php
 msgid "No health readings are available for this scope."
-msgstr ""
+msgstr "Inga driftstatusvärden är tillgängliga inom denna avgränsning."
 
 #: includes/dashboard_fleet.php
 msgid "Latest RouterOS"
-msgstr ""
+msgstr "Senaste RouterOS-versionen"
 
 #: includes/dashboard_fleet.php
 msgid "Current"
-msgstr ""
+msgstr "Aktuell"
 
 #: includes/dashboard_fleet.php
 msgid "Behind"
-msgstr ""
+msgstr "Efter"
 
 #: includes/dashboard_fleet.php
 msgid "RouterBOOT Upgrades"
-msgstr ""
+msgstr "RouterBOOT-uppgraderingar"
 
 #: includes/dashboard_fleet.php
 msgid "RouterOS Version"
-msgstr ""
+msgstr "RouterOS-version"
 
 #: includes/dashboard_fleet.php
 msgid "Scheduled"
-msgstr ""
+msgstr "Schemalagd"
 
 #: includes/dashboard_fleet.php
 msgid "Not Run Yet"
-msgstr ""
+msgstr "Har inte körts ännu"
 
 #: includes/dashboard_fleet.php
 msgid "Overdue"
-msgstr ""
+msgstr "Försenad"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Poller Enabled"
 msgid "Enabled"
-msgstr "Insamlare aktiverad"
+msgstr "Aktiverad"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Poller Enabled"
 msgid "Poller"
-msgstr "Insamlare aktiverad"
+msgstr "Datainsamlare"
 
 #: includes/dashboard_fleet.php
 msgid "Last Run Time"
-msgstr ""
+msgstr "Senaste körtid"
 
 #: includes/dashboard_fleet.php
 msgid "Hosts Polled"
-msgstr ""
+msgstr "Avfrågade värdar"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Maximum Concurrent Collectors"
 msgid "Max Collectors"
-msgstr "Högsta antal samtidiga insamlare"
+msgstr "Högsta antal insamlare"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Running"
 msgid "Running Now"
 msgstr "Pågår"
 
 #: includes/dashboard_fleet.php
 msgid "Slowest Response"
-msgstr ""
+msgstr "Längsta svarstid"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "Latest RouterOS version last checked %s ago."
-msgstr ""
+msgstr "Senaste RouterOS-versionen kontrollerades för %s sedan."
 
 #: includes/dashboard_fleet.php
 msgid "Collector"
-msgstr ""
+msgstr "Datainsamlare"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "Last Seen"
 msgid "Last Run"
-msgstr "Sågs senast"
+msgstr "Sista körningen"
 
 #: includes/dashboard_fleet.php mikrotik.php
-#, fuzzy
-#| msgid "Status"
 msgid "State"
-msgstr "Status"
+msgstr "Delstat/region"
 
 #: includes/dashboard_fleet.php
 #, php-format
 msgid "%s ago"
-msgstr ""
+msgstr "för %s sedan"
 
 #: includes/dashboard_fleet.php mikrotik.php
 msgid "DHCP"
 msgstr "DHCP"
 
 #: includes/dashboard_fleet.php
-#, fuzzy
-#| msgid "PPPoe"
 msgid "PPPoE"
-msgstr "PPPoe"
+msgstr "PPPoE"
 
 #: includes/dashboard_fleet.php
 msgid "The list tabs have no Site filter, so the tiles open the rows of every Site."
-msgstr ""
+msgstr "Listtabellerna har inget filter på plats, så blocken öppnar raderna för alla platser."
 
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the MikroTik Fleet Dashboard."
-msgstr ""
+msgstr "Kortet %s på instrumentpanelen för MikroTik-enheter."
 
 #: includes/intropage.php
 msgid "This card holds too much data to show here."
-msgstr ""
+msgstr "Detta kort innehåller för mycket data för att visa här."
 
 #: includes/intropage.php
-#, fuzzy
-#| msgid "Devices"
 msgid "Open the Fleet Dashboard"
-msgstr "Enheter"
+msgstr "Öppna instrumentpanelen för enhetsflottan"
 
 #: includes/intropage.php
 msgid "This MikroTik panel is no longer available."
-msgstr ""
+msgstr "Den här MikroTik-panelen är inte längre tillgänglig."
 
 #: includes/intropage.php
 msgid "Not in use: this data is not collected for the selected Sites."
-msgstr ""
+msgstr "Används inte. Dessa data samlas inte in för de valda platserna."
 
 #: includes/intropage.php
 #, php-format
 msgid "+%s more"
-msgstr ""
+msgstr "+%s mer"
 
 #: includes/intropage.php
 msgid "You do not have permission to view the MikroTik Fleet Dashboard."
-msgstr ""
+msgstr "Du har inte behörighet att se MikroTik-Fleet-dashboardet."
 
 #: mikrotik.php
 msgid "Present"
@@ -1319,7 +1160,7 @@ msgstr "Testar"
 
 #: mikrotik.php setup.php
 msgid "Fleet Dashboard"
-msgstr ""
+msgstr "Instrumentpanel för flottan"
 
 #: mikrotik.php setup.php
 msgid "Wireless Aps"
@@ -1354,10 +1195,8 @@ msgid "Since Reset"
 msgstr "Sedan återställning"
 
 #: mikrotik.php
-#, fuzzy
-#| msgid "Present"
 msgid "Present Only"
-msgstr "Närvarande"
+msgstr "Endast närvarande"
 
 #: mikrotik.php mikrotik_users.php
 msgid "Go"
@@ -1449,7 +1288,7 @@ msgstr "Inga enkla köer hittades"
 
 #: mikrotik.php
 msgid "Queue Tree Status"
-msgstr "Status för köträd"
+msgstr "Köträdets status"
 
 #: mikrotik.php setup.php
 msgid "Trees"
@@ -1578,10 +1417,9 @@ msgid "Uptime(d:h:m)"
 msgstr "Drifttid (d:h:m)"
 
 #: mikrotik.php
-#, fuzzy, no-php-format
-#| msgid "CPU %%%"
+#, no-php-format
 msgid "CPU %%"
-msgstr "CPU %%%"
+msgstr "CPU %%"
 
 #: mikrotik.php
 msgid "Processes"
@@ -2138,18 +1976,16 @@ msgid "How often do you want to scan Wireless User Statistics?  Select <b>Disabl
 msgstr "Hur ofta ska statistik för trådlösa användare samlas in? Välj <b>Inaktiverad</b> för att stänga av funktionen."
 
 #: setup.php
-#, fuzzy
-#| msgid "HotSpot Users Frequency"
 msgid "HotSpot Users Collection Method"
-msgstr "Frekvens för HotSpot-användare"
+msgstr "Samlingsmetod för HotSpot-användare"
 
 #: setup.php
 msgid "How should HotSpot active user statistics be collected?  The RouterOS API returns every active user in a single request, which is much faster and lighter than SNMP on routers with many HotSpot users.  The API method needs API Polling Enabled and RouterOS API credentials on each device.  Devices without working API access are collected with SNMP."
-msgstr ""
+msgstr "Hur ska aktiva HotSpot-användarstatistikerna samlas? RouterOS-API returnerar alla aktiva användare i en enda begäran, vilket är mycket snabbare och lättare än SNMP på routare med många HotSpot-användare. API-metoden kräver att API-insamlingsfunktionen är aktiverad och att API-autentisering finns på varje enhet. Enheterna utan fungerande API-anslutning samlas istället via SNMP."
 
 #: setup.php
 msgid "SNMP"
-msgstr ""
+msgstr "SNMP"
 
 #: setup.php
 msgid "Access Point Frequency"
@@ -2233,16 +2069,14 @@ msgid "Yes"
 msgstr "Ja"
 
 #: setup.php
-#, fuzzy, php-format
-#| msgid "Connect to the MikroTik API over SSL (api-ssl, port 8729). Enable the api-ssl service under IP > Services on the device before turning this on."
+#, php-format
 msgid "Connect to the MikroTik API over SSL (api-ssl, port %d). Enable the api-ssl service under IP > Services on the device before turning this on."
-msgstr "Anslut till MikroTik API via SSL (api-ssl, port 8729). Aktivera tjänsten api-ssl under IP > Services på enheten innan du aktiverar detta."
+msgstr "Anslut till MikroTik-API via SSL (api-ssl, port %d). Aktivera tjänsten api-ssl under IP > Services på enheten innan du aktiverar detta."
 
 #: setup.php
-#, fuzzy, php-format
-#| msgid "An SSL connection to the MikroTik api-ssl service (port 8729) could not be established, so SSL cannot be enabled. Enable and verify the api-ssl service under IP > Services on the device to use SSL."
+#, php-format
 msgid "An SSL connection to the MikroTik api-ssl service (port %d) could not be established. You can still enable SSL, for example together with a custom API Port; Cacti never falls back to the plain API port for an SSL device. Enable and verify the api-ssl service under IP > Services on the device."
-msgstr "Det gick inte att upprätta en SSL-anslutning till MikroTik-tjänsten api-ssl på port 8729, så SSL kan inte aktiveras. Aktivera och verifiera tjänsten api-ssl under IP > Services på enheten för att använda SSL."
+msgstr "Det gick inte att upprätta en SSL-anslutning till MikroTik-tjänsten api-ssl på port %d. Du kan fortfarande aktivera SSL, till exempel tillsammans med en anpassad API-port; Cacti faller aldrig tillbaka till den vanliga API-porten för en SSL-enhet. Aktivera och verifiera tjänsten api-ssl under IP > Services på enheten för att använda SSL."
 
 #: setup.php
 msgid "Yes (currently unreachable)"
@@ -2250,7 +2084,7 @@ msgstr "Ja, men kan för närvarande inte nås"
 
 #: setup.php
 msgid "Without SSL the RouterOS API sends the password unencrypted."
-msgstr ""
+msgstr "Utan SSL skickar RouterOS-API-läget lösenordet okrypterat."
 
 #: setup.php
 msgid "SSL"
@@ -2262,11 +2096,11 @@ msgstr "Inloggningsuppgifter för MikroTik"
 
 #: setup.php
 msgid "API Port"
-msgstr ""
+msgstr "API-port"
 
 #: setup.php
 msgid "The TCP port of the MikroTik API service, if it is not the RouterOS default. Leave this at 0 to use 8728, or 8729 when SSL is enabled."
-msgstr ""
+msgstr "TCP-porten för MikroTik-API-tjänsten, om den inte är standardvärdet för RouterOS. Sätt detta till 0 för att använda 8728, eller 8729 om SSL är aktiverat."
 
 #: setup.php
 msgid "Read Only User"
@@ -2297,10 +2131,9 @@ msgid "Ok if Cacti can connect to the MikroTik over its API port."
 msgstr "Ok om Cacti kan ansluta till MikroTik via dess API-port."
 
 #: setup.php
-#, fuzzy, php-format
-#| msgid "SSL is enabled but the api-ssl port (8729) is not reachable; connection not tested."
+#, php-format
 msgid "SSL is enabled but the api-ssl port (%d) is not reachable; connection not tested."
-msgstr "SSL är aktiverat men api-ssl-porten (8729) kan inte nås. Anslutningen testades inte."
+msgstr "SSL är aktiverat men api-ssl-porten (%d) är inte nåbar; anslutningen testades inte."
 
 #: setup.php
 msgid "Connected Successfully"
@@ -2312,7 +2145,7 @@ msgstr "Anslutningen misslyckades"
 
 #: setup.php
 msgid "The MikroTik API Port must be a number from 0 to 65535. The RouterOS default port will be used."
-msgstr ""
+msgstr "MikroTik-API-porten måste vara ett nummer mellan 0 och 65535. RouterOS-standardporten kommer att användas."
 
 #~ msgid "Signal to Noise"
 #~ msgstr "Signal till brus"
