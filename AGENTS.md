@@ -154,7 +154,7 @@ api_plugin_register_hook('mikrotik', 'top_header_tabs',       'mikrotik_show_tab
 api_plugin_register_hook('mikrotik', 'top_graph_header_tabs', 'mikrotik_show_tab',              'setup.php');
 api_plugin_register_hook('mikrotik', 'host_edit_top',         'mikrotik_host_top',              'setup.php');
 api_plugin_register_hook('mikrotik', 'host_save',             'mikrotik_host_save',             'setup.php');
-api_plugin_register_hook('mikrotik', 'host_delete',           'mikrotik_host_delete',            'setup.php');
+api_plugin_register_hook('mikrotik', 'device_remove',         'mikrotik_host_delete',           'setup.php');
 
 api_plugin_register_realm('mikrotik', 'mikrotik.php', __('MikroTik Viewer', 'mikrotik'), 1);
 api_plugin_register_realm('mikrotik', 'mikrotik_users.php', __('MikroTik Admin', 'mikrotik'), 1);

@@ -51,7 +51,10 @@ describe('plugin_mikrotik_install() wiring', function () {
 		expect($hooks)->toContain('top_graph_header_tabs');
 		expect($hooks)->toContain('host_edit_top');
 		expect($hooks)->toContain('host_save');
-		expect($hooks)->toContain('host_delete');
+
+		// Core has no 'host_delete' hook, so a handler on it never runs.
+		expect($hooks)->toContain('device_remove');
+		expect($hooks)->not->toContain('host_delete');
 	});
 
 	it('registers every hook against the mikrotik plugin', function () {

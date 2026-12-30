@@ -1,5 +1,6 @@
 --- develop ---
 
+* issue#202: Remove the rows the plugin stores for a device, including its API user and password, when the device is removed from Cacti; the plugin was registered on a hook that Cacti does not have. The next collection also removes the rows left behind by devices removed earlier
 * issue#196: Ship the MikroTik Device package re-signed in Cacti 1.2.x, whose MikroTik - Queue - Traffic data template no longer caps the queue traffic data sources at 1 Gbyte/s, so queues passing more than 8 Gbit/s are graphed instead of recorded as unknown (Cacti issue#8801)
 * issue#200: Run the Intropage fallback and permission tests consistently across Pest workers
 

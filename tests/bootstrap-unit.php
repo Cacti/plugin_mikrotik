@@ -212,6 +212,7 @@ if (!function_exists('api_plugin_db_add_column')) {
 
 if (!function_exists('api_plugin_db_table_create')) {
 	function api_plugin_db_table_create($plugin, $table, $data) {
+		$GLOBALS['__test_table_creates'][$table] = $data;
 		return true;
 	}
 }
