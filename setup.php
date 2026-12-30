@@ -218,6 +218,19 @@ function mikrotik_check_upgrade(): void {
 			db_execute("ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `port` smallint unsigned NOT NULL default '0' AFTER `ssl`");
 		}
 
+		// The address each password was entered for. It was not stored before, so
+		// the present address of the device is taken. NULL means not known yet and
+		// '' that the password must be entered again, so this can be repeated.
+		if (!db_column_exists('plugin_mikrotik_credentials', 'hostname')) {
+			db_execute('ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `hostname` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci default NULL AFTER `port`');
+		}
+
+		$addresses_stored = db_execute('UPDATE plugin_mikrotik_credentials AS pmc
+			INNER JOIN host AS h
+			ON h.id = pmc.host_id
+			SET pmc.hostname = h.hostname
+			WHERE pmc.hostname IS NULL');
+
 		// Fields a collector does not report are stored as NULL so they graph as U, not 0.
 		if (db_table_exists('plugin_mikrotik_wireless_registrations')) {
 			db_execute('ALTER TABLE plugin_mikrotik_wireless_registrations
@@ -250,6 +263,13 @@ function mikrotik_check_upgrade(): void {
 
 		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
 		mikrotik_prune_files();
+
+		// Keep the old version, so that the upgrade runs again.
+		if (!$addresses_stored) {
+			cacti_log('ERROR: The MikroTik upgrade could not store the device addresses of the API passwords. It runs again when the Plugins or MikroTik page is opened.', false, 'MIKROTIK');
+
+			return;
+		}
 
 		db_execute_prepared('UPDATE plugin_config
 			SET version = ?, name = ?, author = ?, webpage = ?
@@ -1257,7 +1277,7 @@ function mikrotik_host_top(): void {
 
 	$template_id = db_fetch_cell('SELECT id FROM host_template WHERE hash="d364e2b9570f166ab33c8df8bd503887"');
 
-	$is_tik = db_fetch_row_prepared('SELECT pmc.*, host.hostname
+	$is_tik = db_fetch_row_prepared('SELECT pmc.*, host.hostname AS device_address
 		FROM host
 		LEFT JOIN plugin_mikrotik_credentials AS pmc
 		ON host.id=pmc.host_id
@@ -1269,7 +1289,7 @@ function mikrotik_host_top(): void {
 		// port belongs to the plain API service, so probe the api-ssl default.
 		$ssl_configured = (isset($is_tik['ssl']) && $is_tik['ssl'] == 'on');
 		$ssl_port       = $ssl_configured ? mikrotik_api_port($is_tik) : 8729;
-		$ssl_available  = mikrotik_ssl_port_available($is_tik['hostname'], $ssl_port);
+		$ssl_available  = mikrotik_ssl_port_available($is_tik['device_address'], $ssl_port);
 
 		ob_start();
 		form_text_box('mikrotik_password', '', '', '40', '30', 'password');
@@ -1336,7 +1356,7 @@ function mikrotik_host_top(): void {
 			'mikrotik_password' => [
 				'method'        => 'custom',
 				'friendly_name' => __('Password', 'mikrotik'),
-				'description'   => __('Provide the read only password for this MikroTik. Leave this field blank to keep the currently stored password.', 'mikrotik'),
+				'description'   => __('Provide the read only password for this MikroTik. Leave this field blank to keep the currently stored password. Enter it again when you change the address of the device, the API port, the user or the SSL setting.', 'mikrotik'),
 				'value'         => $mikrotik_password_field,
 			]
 		];
@@ -1344,7 +1364,16 @@ function mikrotik_host_top(): void {
 		if ($is_tik['user'] != '') {
 			$ssl_note       = (!$ssl_available ? ' — ' . __('SSL not present on this device', 'mikrotik') : '');
 
-			if ($ssl_configured && !$ssl_available) {
+			if (!mikrotik_api_password_applies($is_tik, (string) $is_tik['device_address'])) {
+				$fields_host_edit += [
+					'mikrotik_result' => [
+						'method'        => 'other',
+						'friendly_name' => __('Connection Result', 'mikrotik'),
+						'description'   => __('Ok if Cacti can connect to the MikroTik over its API port.', 'mikrotik'),
+						'value'         => __('The API connection of this device changed; enter the password again. Until then, Cacti does not log in.', 'mikrotik')
+					]
+				];
+			} elseif ($ssl_configured && !$ssl_available) {
 				// SSL is the configured transport but its port is unreachable.
 				// Do not fall back to plaintext: that would send the stored
 				// credentials over port 8728 in the clear. Skip the test instead.
@@ -1367,7 +1396,7 @@ function mikrotik_host_top(): void {
 				$api->port                  = mikrotik_api_port($is_tik);
 				$api->ssl_allow_self_signed = read_config_option('mikrotik_api_allow_unverified_tls') === 'on';
 
-				if ($api->connect($is_tik['hostname'], $is_tik['user'], $is_tik['password'])) {
+				if ($api->connect($is_tik['device_address'], $is_tik['user'], $is_tik['password'])) {
 					$api->disconnect();
 
 					$fields_host_edit += [
@@ -1395,11 +1424,60 @@ function mikrotik_host_top(): void {
 }
 
 /**
+ * Whether the stored API password was entered for the present address of the
+ * device. The address can also change without the device form, for example by
+ * a command line script or automation. Until the upgrade has stored the
+ * address, it is not known and the password is used as before. Called before each API login, from
+ * mikrotik_host_top() and the poller's mikrotik_api_open().
+ *
+ * @param array<string, mixed> $creds    The plugin_mikrotik_credentials row.
+ * @param string               $hostname The address of the device.
+ *
+ * @return bool False when the password must be entered again.
+ */
+function mikrotik_api_password_applies(array $creds, string $hostname): bool {
+	return !isset($creds['hostname']) || strcasecmp(trim($creds['hostname']), trim($hostname)) === 0;
+}
+
+/**
+ * Fills in the stored API password for a device that is saved without one,
+ * when it still logs in to the same service. Otherwise the password stays
+ * blank, and so does the address, which marks it as to be entered again.
+ * Called from mikrotik_host_save().
+ *
+ * @param array<string, mixed> $creds  The submitted credentials.
+ * @param array<string, mixed> $stored The stored row, or an empty array.
+ *
+ * @return array<string, mixed> The credentials to store.
+ */
+function mikrotik_keep_api_password(array $creds, array $stored): array {
+	$waiting = ($stored['hostname'] ?? null) === '';
+
+	if (($stored['password'] ?? '') === '' && !$waiting) {
+		return $creds;
+	}
+
+	if (!$waiting
+		&& mikrotik_api_password_applies($stored, $creds['hostname'])
+		&& mikrotik_api_port($stored) === mikrotik_api_port($creds)
+		&& ($stored['ssl'] ?? '')     === $creds['ssl']
+		&& (string) $stored['user']   === $creds['user']) {
+		$creds['password'] = $stored['password'];
+	} else {
+		$creds['hostname'] = '';
+	}
+
+	return $creds;
+}
+
+/**
  * Host_save hook: persists a submitted MikroTik read-only username,
  * password and SSL preference into plugin_mikrotik_credentials for the
  * saved host. The password field is write-only on the edit form: when it
  * is submitted blank, the previously stored password is preserved rather
- * than being overwritten with an empty value. Called by Cacti's host edit
+ * than being overwritten with an empty value, unless the address, port, user
+ * or SSL setting changed: then it is dropped and must be entered again, so
+ * that it is not sent to another service. Called by Cacti's host edit
  * page via the 'host_save' hook.
  *
  * @param array $data The host save-hook data, including 'host_id'.
@@ -1410,16 +1488,6 @@ function mikrotik_host_save(array $data): array {
 	$id = $data['host_id'];
 
 	if (isset_request_var('mikrotik_user')) {
-		$password = isset_request_var('mikrotik_password') ? get_nfilter_request_var('mikrotik_password') : '';
-
-		if ($password === '') {
-			$existing = db_fetch_cell_prepared('SELECT `password` FROM plugin_mikrotik_credentials WHERE host_id = ?', [$id]);
-
-			if ($existing !== false && $existing !== null) {
-				$password = $existing;
-			}
-		}
-
 		$ssl = (isset_request_var('mikrotik_ssl') && get_nfilter_request_var('mikrotik_ssl') == 'on') ? 'on' : '';
 
 		// 0 keeps the RouterOS default port for the selected transport.
@@ -1431,13 +1499,36 @@ function mikrotik_host_save(array $data): array {
 
 		$port = (ctype_digit($port) && (int) $port <= 65535) ? (int) $port : 0;
 
-		// The port column is added by the 3.6 upgrade, which only runs when a
-		// plugin page loads; a device saved before that must not fail.
-		if (db_column_exists('plugin_mikrotik_credentials', 'port')) {
-			db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`, `port`) VALUES (?, ?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl, $port]);
-		} else {
-			db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials (host_id, `user`, `password`, `ssl`) VALUES (?, ?, ?, ?)', [$id, get_nfilter_request_var('mikrotik_user'), $password, $ssl]);
+		$creds = [
+			'host_id'  => $id,
+			'user'     => (string) get_nfilter_request_var('mikrotik_user'),
+			'password' => isset_request_var('mikrotik_password') ? (string) get_nfilter_request_var('mikrotik_password') : '',
+			'ssl'      => $ssl,
+			'port'     => $port,
+			'hostname' => (string) db_fetch_cell_prepared('SELECT hostname FROM host WHERE id = ?', [$id])
+		];
+
+		if ($creds['password'] === '' && $creds['user'] !== '') {
+			$stored = db_fetch_row_prepared('SELECT * FROM plugin_mikrotik_credentials WHERE host_id = ?', [$id]);
+			$creds  = mikrotik_keep_api_password($creds, is_array($stored) ? $stored : []);
+
+			if ($creds['hostname'] === '') {
+				raise_message('mikrotik_password', __('The API connection of this device changed. Enter the MikroTik password again.', 'mikrotik'), MESSAGE_LEVEL_WARN);
+			}
 		}
+
+		// These columns are added by an upgrade, which only runs when a plugin
+		// page loads; a device saved before that must not fail.
+		foreach (['port', 'hostname'] as $column) {
+			if (!db_column_exists('plugin_mikrotik_credentials', $column)) {
+				unset($creds[$column]);
+			}
+		}
+
+		db_execute_prepared('REPLACE INTO plugin_mikrotik_credentials
+			(`' . implode('`, `', array_keys($creds)) . '`)
+			VALUES (' . implode(', ', array_fill(0, cacti_count($creds), '?')) . ')',
+			array_values($creds));
 	}
 
 	return $data;
