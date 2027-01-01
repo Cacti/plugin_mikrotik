@@ -81,16 +81,9 @@ switch ($action) {
 			read_config_option('snmp_retries'), SNMP_WEBUI, $host['snmp_engine_id']), ' "');
 
 		break;
-	case 'host-delete':
-		$result = mikrotik_host_delete(array_map('intval', $args));
-
-		break;
 	case 'remove-device':
+		// Cacti calls the plugin, which removes its own rows for the device.
 		api_device_remove_multi([(int) $args[0]]);
-
-		foreach (['system', 'system_health', 'storage', 'processor', 'trees', 'users', 'queues', 'interfaces', 'credentials'] as $table) {
-			db_execute_prepared("DELETE FROM plugin_mikrotik_$table WHERE host_id = ?", [(int) $args[0]]);
-		}
 
 		$result = true;
 

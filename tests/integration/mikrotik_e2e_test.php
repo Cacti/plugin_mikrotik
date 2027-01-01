@@ -497,16 +497,20 @@ describe('plugin lookups in the Cacti database', function () {
 		expect(mikrotik_e2e_driver('graphs-url', [$state['host_id'], "nothing' OR '1'='1"]))->toContain('Graphs Skipped by Rule');
 	});
 
-	it('deletes the stored credentials of only the removed devices', function () {
+	it('deletes the stored rows of only the device removed in Cacti', function () {
 		mikrotik_e2e_exec('INSERT INTO plugin_mikrotik_credentials (host_id, `user`, `password`) VALUES (990101, ?, ?), (990102, ?, ?)', ['a', 'x', 'b', 'y']);
 
-		mikrotik_e2e_driver('host-delete', [990101]);
+		mikrotik_e2e_exec('INSERT INTO plugin_mikrotik_dhcp (host_id, address, mac_address, client_id) VALUES (990101, ?, ?, ?), (990102, ?, ?, ?)', ['192.0.2.1', 'aa', '', '192.0.2.1', 'aa', '']);
 
-		$left = mikrotik_e2e_db()->query('SELECT host_id FROM plugin_mikrotik_credentials WHERE host_id IN (990101, 990102)')->fetchAll(PDO::FETCH_COLUMN);
+		mikrotik_e2e_driver('remove-device', [990101]);
 
-		mikrotik_e2e_exec('DELETE FROM plugin_mikrotik_credentials WHERE host_id = 990102');
+		foreach (['credentials', 'dhcp'] as $table) {
+			$left = mikrotik_e2e_db()->query("SELECT host_id FROM plugin_mikrotik_$table WHERE host_id IN (990101, 990102)")->fetchAll(PDO::FETCH_COLUMN);
 
-		expect(array_map('intval', $left))->toBe([990102]);
+			mikrotik_e2e_exec("DELETE FROM plugin_mikrotik_$table WHERE host_id IN (990101, 990102)");
+
+			expect(array_map('intval', $left))->toBe([990102], $table);
+		}
 	});
 });
 

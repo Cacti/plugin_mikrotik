@@ -143,12 +143,34 @@ it('updates the stored password when a new value is provided', function () {
 	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'newsecret', '', 0));
 });
 
-it('deletes credentials for every host id passed', function () {
-	$data = mikrotik_host_delete(array(3, 4));
+it('deletes the stored rows of every host id passed, and of no other', function () {
+	$data = mikrotik_host_delete(array(7 => 3, 9 => 4));
 
-	expect($GLOBALS['__test_db_calls'])->toHaveCount(1);
-	expect($GLOBALS['__test_db_calls'][0]['fn'])->toBe('db_execute_prepared');
-	expect($GLOBALS['__test_db_calls'][0]['sql'])->toContain('WHERE host_id IN(?,?)');
-	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(3, 4));
-	expect($data)->toBe(array(3, 4));
+	$tables = [];
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		expect($call['fn'])->toBe('db_execute_prepared');
+		expect($call['sql'])->toMatch('/^DELETE FROM plugin_mikrotik_\w+ WHERE host_id IN\(\?,\?\)$/');
+		expect($call['params'])->toBe(array(3, 4));
+		$tables[] = preg_replace('/^DELETE FROM (\w+) .*$/', '$1', $call['sql']);
+	}
+
+	expect($tables)->toBe(mikrotik_host_tables());
+	expect($data)->toBe(array(7 => 3, 9 => 4));
+});
+
+it('deletes nothing when no host id is passed', function () {
+	expect(mikrotik_host_delete(array()))->toBe(array());
+	expect($GLOBALS['__test_db_calls'])->toBeEmpty();
+});
+
+it('knows every table that holds rows for a device', function () {
+	mikrotik_setup_table();
+
+	$tables = array_keys(array_filter($GLOBALS['__test_table_creates'], function ($table) {
+		return in_array('host_id', array_column($table['columns'], 'name'), true);
+	}));
+
+	expect($tables)->not->toBeEmpty();
+	expect(mikrotik_host_tables())->toEqualCanonicalizing($tables);
 });

@@ -60,7 +60,7 @@ function plugin_mikrotik_install(): void {
 	api_plugin_register_hook('mikrotik', 'top_graph_header_tabs', 'mikrotik_show_tab',              'setup.php');
 	api_plugin_register_hook('mikrotik', 'host_edit_top',         'mikrotik_host_top',              'setup.php');
 	api_plugin_register_hook('mikrotik', 'host_save',             'mikrotik_host_save',             'setup.php');
-	api_plugin_register_hook('mikrotik', 'host_delete',           'mikrotik_host_delete',           'setup.php');
+	api_plugin_register_hook('mikrotik', 'device_remove',         'mikrotik_host_delete',           'setup.php');
 
 	api_plugin_register_realm('mikrotik', 'mikrotik.php', __('MikroTik Viewer', 'mikrotik'), 1);
 	api_plugin_register_realm('mikrotik', 'mikrotik_users.php', __('MikroTik Admin', 'mikrotik'), 1);
@@ -185,6 +185,12 @@ function mikrotik_check_upgrade(): void {
 	$old     = db_fetch_cell("SELECT version FROM plugin_config WHERE directory='mikrotik'");
 
 	if ($current != $old) {
+		// Releases up to 3.7 registered a hook that Cacti does not have, so
+		// nothing was removed with a device. Register before the hooks are
+		// enabled, which also sends them to the remote pollers.
+		api_plugin_register_hook('mikrotik', 'device_remove', 'mikrotik_host_delete', 'setup.php');
+		db_execute('DELETE FROM plugin_hooks WHERE name = "mikrotik" AND hook = "host_delete"');
+
 		if (api_plugin_is_enabled('mikrotik')) {
 			api_plugin_enable_hooks('mikrotik');
 		}
@@ -1444,16 +1450,48 @@ function mikrotik_host_save(array $data): array {
 }
 
 /**
- * Host_delete hook: removes this plugin's stored credentials for one
- * or more deleted hosts. Called by Cacti's host admin via the
- * 'host_delete' hook.
+ * Lists the plugin tables that hold rows for a device, identified by their
+ * host_id column.
+ *
+ * @return array The table names.
+ */
+function mikrotik_host_tables(): array {
+	return [
+		'plugin_mikrotik_credentials',
+		'plugin_mikrotik_dhcp',
+		'plugin_mikrotik_dns',
+		'plugin_mikrotik_health_sensors',
+		'plugin_mikrotik_interfaces',
+		'plugin_mikrotik_lists',
+		'plugin_mikrotik_processor',
+		'plugin_mikrotik_queues',
+		'plugin_mikrotik_storage',
+		'plugin_mikrotik_system',
+		'plugin_mikrotik_system_health',
+		'plugin_mikrotik_trees',
+		'plugin_mikrotik_users',
+		'plugin_mikrotik_wireless_aps',
+		'plugin_mikrotik_wireless_registrations'
+	];
+}
+
+/**
+ * Device_remove hook: removes the rows this plugin stores for one or more
+ * deleted devices, including their API credentials. Called by Cacti's
+ * device removal functions via the 'device_remove' hook.
  *
  * @param array $data The list of deleted host ids.
  *
  * @return array The unmodified $data array.
  */
 function mikrotik_host_delete(array $data): array {
-	db_execute_prepared('DELETE FROM plugin_mikrotik_credentials WHERE host_id IN(' . implode(',', array_fill(0, cacti_sizeof($data), '?')) . ')', array_values($data));
+	if (cacti_sizeof($data)) {
+		$placeholders = implode(',', array_fill(0, cacti_sizeof($data), '?'));
+
+		foreach (mikrotik_host_tables() as $table) {
+			db_execute_prepared("DELETE FROM $table WHERE host_id IN($placeholders)", array_values($data));
+		}
+	}
 
 	return $data;
 }

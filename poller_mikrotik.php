@@ -933,43 +933,32 @@ function process_hosts(): void {
 	// Clear tables when disabled
 	if ($storage_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_storage');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_storage WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	if ($processor_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_processor');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_processor WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	if ($trees_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_trees');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_trees WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	if ($users_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_users');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_users WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	if ($queues_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_queues');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_queues WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	if ($interfaces_freq == -1) {
 		db_execute('TRUNCATE plugin_mikrotik_interfaces');
-	} else {
-		db_execute('DELETE FROM plugin_mikrotik_interfaces WHERE host_id NOT IN (SELECT id FROM host)');
 	}
 
 	// prune old tables of orphan hosts
-	db_execute('DELETE FROM plugin_mikrotik_system WHERE host_id NOT IN (SELECT id FROM host)');
-	db_execute('DELETE FROM plugin_mikrotik_system_health WHERE host_id NOT IN (SELECT id FROM host)');
+	foreach (mikrotik_host_tables() as $table) {
+		db_execute("DELETE FROM $table WHERE host_id NOT IN (SELECT id FROM host)");
+	}
 
 	// take time and log performance data
 	$end = microtime(true);

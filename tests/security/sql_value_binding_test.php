@@ -86,6 +86,9 @@ describe('SQL values in the poller, graph automation and setup hooks', function 
 	it('leaves only the batch inserts and column-only statements unprepared in poller_mikrotik.php', function () {
 		$allowed = ['$sql', '$sql_prefix,$sql_insert,$sql_suffix', 'implode(),$sql', 'implode(),$rekey_array,$sql', 'implode(),$sql2', 'implode(),$names'];
 
+		// The table names come from mikrotik_host_tables().
+		$allowed[] = '$table';
+
 		foreach (mikrotik_test_unprepared_sql('poller_mikrotik.php') as $vars) {
 			expect($allowed)->toContain($vars);
 		}
