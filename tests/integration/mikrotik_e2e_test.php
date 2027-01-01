@@ -510,6 +510,111 @@ describe('plugin lookups in the Cacti database', function () {
 	});
 });
 
+/**
+ * Reads the device form as a browser would send it when saved.
+ *
+ * @return array<string, string>
+ */
+function mikrotik_e2e_device_form(string $html): array {
+	libxml_use_internal_errors(true);
+
+	$page = new DOMDocument();
+	$page->loadHTML($html);
+	libxml_clear_errors();
+	$xpath  = new DOMXPath($page);
+	$fields = [];
+
+	foreach ($xpath->query('//input[@name and not(@type="submit") and not(@type="button")] | //textarea[@name]') as $input) {
+		if ($input->getAttribute('type') !== 'checkbox' || $input->hasAttribute('checked')) {
+			$fields[$input->getAttribute('name')] = $input->nodeName === 'textarea' ? $input->textContent : $input->getAttribute('value');
+		}
+	}
+
+	foreach ($xpath->query('//select[@name]') as $select) {
+		$option = $xpath->query('.//option[@selected]', $select)->item(0) ?? $xpath->query('.//option', $select)->item(0);
+
+		$fields[$select->getAttribute('name')] = $option?->getAttribute('value') ?? '';
+	}
+
+	return $fields;
+}
+
+describe('API password', function () {
+	it('is sent only to the address it was entered for', function () {
+		$host = mikrotik_e2e_state()['host_id'];
+		$port = 19000 + getmypid() % 1000;
+		$sent = tempnam(sys_get_temp_dir(), 'mikrotik-api');
+		$api  = proc_open([PHP_BINARY, __DIR__ . '/../fixtures/api-listener.php', (string) $port, $sent], [1 => ['pipe', 'w']], $pipes);
+		$log  = mikrotik_e2e_log();
+
+		// What the listener got since the last call.
+		$received = function () use ($sent): string {
+			$data = (string) file_get_contents($sent);
+			file_put_contents($sent, '');
+
+			return $data;
+		};
+
+		// The credential fields are shown for devices with the MikroTik template.
+		$template = mikrotik_e2e_cell('SELECT host_template_id FROM host WHERE id = ?', [$host]);
+		mikrotik_e2e_exec("UPDATE host SET host_template_id = (SELECT id FROM host_template WHERE hash = 'd364e2b9570f166ab33c8df8bd503887') WHERE id = ?", [$host]);
+
+		$client = new MikrotikE2eClient(mikrotik_e2e_config()['base']);
+		$edit   = fn () => $client->request('GET', '/host.php?action=edit&id=' . $host)['body'];
+		$save   = fn (array $fields) => $client->request('POST', '/host.php', $fields + mikrotik_e2e_device_form($edit()));
+
+		try {
+			expect(fgets($pipes[1]))->toBe("listening\n")
+				->and($client->login(mikrotik_e2e_admin(), MIKROTIK_E2E_PASS))->toBeTrue();
+
+			$save(['mikrotik_user' => 'reader', 'mikrotik_password' => 'e2e-api-pass', 'mikrotik_port' => (string) $port, 'mikrotik_ssl' => '']);
+			$page = $edit();
+
+			expect($page)->toContain('Connected Successfully')
+				->and($received())->toContain('e2e-api-pass');
+
+			// Another tool changes the address; the listener answers there, too.
+			mikrotik_e2e_exec("UPDATE host SET hostname = 'localhost' WHERE id = ?", [$host]);
+			mikrotik_e2e_setting('mikrotik_api_enabled', 'on');
+
+			$page = $edit();
+			mikrotik_e2e_php(['plugins/mikrotik/poller_mikrotik.php', '-M', '--force']);
+
+			expect($received())->toBe('')
+				->and($page)->toContain('enter the password again')
+				->and(substr(mikrotik_e2e_log(), strlen($log)))->toContain('Enter the API password again');
+
+			// Saving without the password does not accept the new address.
+			$save([]);
+			$page = $edit();
+
+			expect($received())->toBe('')
+				->and($page)->toContain('enter the password again')
+				->and(mikrotik_e2e_cell('SELECT `password` FROM plugin_mikrotik_credentials WHERE host_id = ?', [$host]))->toBe('');
+
+			$save(['mikrotik_password' => 'e2e-api-pass']);
+			$page = $edit();
+
+			expect($page)->toContain('Connected Successfully')
+				->and($received())->toContain('e2e-api-pass');
+
+			// An unchanged save keeps it.
+			$save([]);
+
+			expect(mikrotik_e2e_cell('SELECT `password` FROM plugin_mikrotik_credentials WHERE host_id = ?', [$host]))->toBe('e2e-api-pass');
+		} finally {
+			proc_terminate($api);
+			proc_close($api);
+			unlink($sent);
+
+			mikrotik_e2e_setting('mikrotik_api_enabled', '');
+			mikrotik_e2e_exec('UPDATE host SET hostname = ?, host_template_id = ? WHERE id = ?', [mikrotik_e2e_config()['snmp'], $template, $host]);
+			mikrotik_e2e_exec('DELETE FROM plugin_mikrotik_credentials WHERE host_id = ?', [$host]);
+			file_put_contents(mikrotik_e2e_config()['cacti'] . '/log/cacti.log', $log);
+		}
+	});
+});
+
 describe('web requests', function () {
 	it('stops the pollers before they run when requested over HTTP', function () {
 		$client = new MikrotikE2eClient(mikrotik_e2e_config()['base']);

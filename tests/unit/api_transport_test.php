@@ -18,7 +18,7 @@
 */
 
 describe('mikrotik_api_open() transport selection', function () {
-	it('keeps the configured transport', function (string $ssl, bool $connected, bool $socket_connected, string $message) {
+	it('keeps the configured transport', function (string $ssl, bool $connected, bool $socket_connected, string $message, string $entered_for = 'router.example') {
 		$bootstrap = dirname(__DIR__) . '/bootstrap-unit.php';
 		$script    = <<<'PHP'
 require $argv[1];
@@ -48,9 +48,10 @@ RouterosAPI::$transport_connected                         = $argv[4] === '1';
 $GLOBALS['__test_config_options']['mikrotik_api_enabled'] = 'on';
 $GLOBALS['__test_cacti_log']                              = [];
 $GLOBALS['__test_db_calls']                               = [];
-mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', ['user' => 'test-user', 'password' => 'test-value', 'ssl' => $ssl]);
+mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', ['user' => 'test-user', 'password' => 'test-value', 'ssl' => $ssl, 'hostname' => $argv[5]]);
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_apply_ssl');
 mikrotik_test_load_function('setup.php', 'mikrotik_api_port');
+mikrotik_test_load_function('setup.php', 'mikrotik_api_password_applies');
 mikrotik_test_load_function('poller_mikrotik.php', 'mikrotik_api_open');
 
 $result = mikrotik_api_open(['id' => 8, 'hostname' => 'router.example']);
@@ -66,7 +67,7 @@ PHP;
 
 		$descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
 		$process     = proc_open(
-			[PHP_BINARY, '-r', $script, $bootstrap, $ssl, $connected ? '1' : '0', $socket_connected ? '1' : '0'],
+			[PHP_BINARY, '-r', $script, $bootstrap, $ssl, $connected ? '1' : '0', $socket_connected ? '1' : '0', $entered_for],
 			$descriptors,
 			$pipes
 		);
@@ -96,7 +97,7 @@ PHP;
 			expect($payload['ssl_allow_self_signed'])->toBeFalse();
 		}
 
-		expect($payload['attempted'])->toBe([[$ssl === 'on', $ssl === 'on' ? 8729 : 8728]])
+		expect($payload['attempted'])->toBe($entered_for === 'router.example' ? [[$ssl === 'on', $ssl === 'on' ? 8729 : 8728]] : [])
 			->and($payload['db_writes'])->toBe([]);
 	})->with([
 		'TLS unavailable'          => ['on', false, false, 'TLS connection failed.'],
@@ -105,5 +106,7 @@ PHP;
 		'configured plaintext'     => ['', true, true, ''],
 		'plaintext login rejected' => ['', false, true, 'Login failed or timed out after connecting.'],
 		'plaintext unavailable'    => ['', false, false, 'Connection failed.'],
+		'another address'          => ['on', false, false, 'Enter the API password again', 'old.example'],
+		'waiting for the password' => ['', false, false, 'Enter the API password again', ''],
 	]);
 });

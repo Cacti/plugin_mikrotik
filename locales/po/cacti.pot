@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-12 18:19-0500\n"
+"POT-Creation-Date: 2026-12-29 22:07-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -2126,7 +2126,7 @@ msgid "Password"
 msgstr ""
 
 #: setup.php
-msgid "Provide the read only password for this MikroTik. Leave this field blank to keep the currently stored password."
+msgid "Provide the read only password for this MikroTik. Leave this field blank to keep the currently stored password. Enter it again when you change the address of the device, the API port, the user or the SSL setting."
 msgstr ""
 
 #: setup.php
@@ -2139,6 +2139,10 @@ msgstr ""
 
 #: setup.php
 msgid "Ok if Cacti can connect to the MikroTik over its API port."
+msgstr ""
+
+#: setup.php
+msgid "The API connection of this device changed; enter the password again. Until then, Cacti does not log in."
 msgstr ""
 
 #: setup.php
@@ -2156,4 +2160,8 @@ msgstr ""
 
 #: setup.php
 msgid "The MikroTik API Port must be a number from 0 to 65535. The RouterOS default port will be used."
+msgstr ""
+
+#: setup.php
+msgid "The API connection of this device changed. Enter the MikroTik password again."
 msgstr ""

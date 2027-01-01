@@ -117,6 +117,12 @@ configured API Port; with SSL off, a custom port belongs to the plain API, so
 it checks the api-ssl default (8729) instead.  A port outside 0-65535 is
 reported and stored as 0.
 
+The password belongs to the address, API port, user and SSL setting it was
+entered for.  When one of them changes, on this page or by another tool, Cacti
+does not log in until you enter the password again.
+An address changed by another tool is noticed once the upgrade to this release
+has run, which happens when the Plugins or MikroTik page is opened.
+
 ## HotSpot user collection
 
 Under Console > Settings > MikroTik, 'HotSpot Users Collection Method' selects

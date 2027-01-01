@@ -533,6 +533,7 @@ function mikrotik_setup_table(): void {
 			array('name' => 'password', 'type' => 'varchar(40)', 'default' => ''),
 			array('name' => 'ssl', 'type' => 'varchar(3)', 'NULL' => false, 'default' => ''),
 			array('name' => 'port', 'type' => 'smallint(5)', 'unsigned' => true, 'NULL' => false, 'default' => '0'),
+			array('name' => 'hostname', 'type' => 'varchar(255)', 'NULL' => true),
 		),
 		'primary' => 'host_id',
 		'type' => 'InnoDB',

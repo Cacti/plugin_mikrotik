@@ -242,6 +242,12 @@ function mikrotik_api_open(array $host) {
 		return false;
 	}
 
+	if (!mikrotik_api_password_applies($creds, $host['hostname'])) {
+		cacti_log('ERROR: Device[' . $host['id'] . '] RouterOS API: The connection of this device changed. Enter the API password again on its device page.', false, 'MIKROTIK');
+
+		return false;
+	}
+
 	$api        = new RouterosAPI();
 	$api->debug = false;
 

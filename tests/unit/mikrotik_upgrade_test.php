@@ -53,6 +53,37 @@ it('runs the schema upgrade and prune, then updates plugin_config on a version d
 	expect($source_alters)->toHaveCount(1);
 });
 
+it('stores the device addresses before it counts the upgrade as done', function (bool $stored) {
+	$GLOBALS['__test_current_page'] = 'plugins.php';
+	$GLOBALS['__test_cacti_log']    = array();
+	mikrotik_test_mock_db('db_fetch_cell', 'plugin_config', '0.0.0');
+	mikrotik_test_mock_db('db_execute', 'UPDATE plugin_mikrotik_credentials', $stored);
+
+	$restore = $GLOBALS['config']['base_path'];
+	$base    = sys_get_temp_dir() . '/mikrotik-upg-' . uniqid();
+	mkdir($base . '/plugins/mikrotik', 0777, true);
+	file_put_contents($base . '/plugins/mikrotik/INFO', "[info]\nversion = 9.9.9\nname = mikrotik\nlongname = MikroTik\nauthor = x\nhomepage = x\n");
+	$GLOBALS['config']['base_path'] = $base;
+
+	try {
+		mikrotik_check_upgrade();
+	} finally {
+		$GLOBALS['config']['base_path'] = $restore;
+		unset($GLOBALS['__test_current_page']);
+	}
+
+	$sql = implode("\n", array_column($GLOBALS['__test_db_calls'], 'sql'));
+
+	// Only rows whose address is not known yet are filled, so it can be repeated.
+	expect($sql)->toContain('ALTER TABLE plugin_mikrotik_credentials ADD COLUMN `hostname`')
+		->and($sql)->toContain('pmc.hostname IS NULL')
+		->and(str_contains($sql, 'UPDATE plugin_config'))->toBe($stored)
+		->and(str_contains(json_encode($GLOBALS['__test_cacti_log']), 'could not store the device addresses'))->toBe(!$stored);
+})->with([
+	'stored'     => array(true),
+	'not stored' => array(false),
+]);
+
 it('adds the API port column and makes the uncollected wireless fields default to NULL on upgrade', function () {
 	$GLOBALS['__test_current_page'] = 'plugins.php';
 	mikrotik_test_mock_db('db_fetch_cell', 'plugin_config', '0.0.0');

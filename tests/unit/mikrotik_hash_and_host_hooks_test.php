@@ -119,7 +119,7 @@ it('saves credentials without the API port before the 3.6 upgrade adds its colum
 });
 
 it('keeps the stored password when the password field is submitted blank', function () {
-	mikrotik_test_mock_db('db_fetch_cell_prepared', 'plugin_mikrotik_credentials', 'storedsecret');
+	mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', array('user' => 'admin', 'password' => 'storedsecret', 'ssl' => '', 'port' => '0'));
 
 	set_request_var('mikrotik_user', 'admin');
 	set_request_var('mikrotik_password', '');
@@ -131,8 +131,51 @@ it('keeps the stored password when the password field is submitted blank', funct
 	expect($GLOBALS['__test_db_calls'][0]['params'])->toBe(array(5, 'admin', 'storedsecret', '', 0));
 });
 
+it('asks for the password again when the API connection changed', function (array $stored, array $request, string $password, string $hostname) {
+	mikrotik_test_mock_db('db_column_exists', 'plugin_mikrotik_credentials.hostname', true);
+	mikrotik_test_mock_db('db_fetch_cell_prepared', 'SELECT hostname FROM host', 'router.example');
+	mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', $stored + array('user' => 'admin', 'password' => 'storedsecret', 'ssl' => '', 'port' => '0', 'hostname' => 'router.example'));
+
+	foreach ($request + array('mikrotik_user' => 'admin', 'mikrotik_password' => '', 'mikrotik_ssl' => '', 'mikrotik_port' => '0') as $name => $value) {
+		set_request_var($name, $value);
+	}
+
+	mikrotik_host_save(array('host_id' => 5));
+
+	$params = $GLOBALS['__test_db_calls'][0]['params'];
+
+	expect($params[2])->toBe($password)
+		->and($params[5])->toBe($hostname)
+		->and(array_column($GLOBALS['__test_messages'], 'id'))->toBe($hostname === '' ? array('mikrotik_password') : array());
+})->with([
+	'nothing changed'                    => array(array(), array(), 'storedsecret', 'router.example'),
+	'the default port is written out'    => array(array(), array('mikrotik_port' => '8728'), 'storedsecret', 'router.example'),
+	'the case of the address'            => array(array('hostname' => 'Router.Example'), array(), 'storedsecret', 'router.example'),
+	'another address'                    => array(array('hostname' => 'old.example'), array(), '', ''),
+	'another port'                       => array(array(), array('mikrotik_port' => '9000'), '', ''),
+	'another user'                       => array(array(), array('mikrotik_user' => 'other'), '', ''),
+	'SSL turned off'                     => array(array('ssl' => 'on'), array(), '', ''),
+	'still waiting for the password'     => array(array('password' => '', 'hostname' => ''), array(), '', ''),
+	'the password is entered'            => array(array('hostname' => 'old.example'), array('mikrotik_password' => 'new'), 'new', 'router.example'),
+	'the user has no password'           => array(array('password' => '', 'hostname' => 'old.example'), array(), '', 'router.example'),
+	'the address is not known yet'       => array(array('hostname' => null), array(), 'storedsecret', 'router.example'),
+	'the user is removed'                => array(array(), array('mikrotik_user' => ''), '', 'router.example'),
+]);
+
+it('adds no API fields to the form of a device of another type', function () {
+	global $fields_host_edit;
+
+	$fields_host_edit = array('hostname' => array('method' => 'textbox'));
+	set_request_var('id', 5);
+	mikrotik_test_mock_db('db_fetch_cell', 'host_template', '3');
+
+	mikrotik_host_top();
+
+	expect(array_keys($fields_host_edit))->toBe(array('hostname'));
+});
+
 it('updates the stored password when a new value is provided', function () {
-	mikrotik_test_mock_db('db_fetch_cell_prepared', 'plugin_mikrotik_credentials', 'storedsecret');
+	mikrotik_test_mock_db('db_fetch_row_prepared', 'plugin_mikrotik_credentials', array('user' => 'admin', 'password' => 'storedsecret', 'ssl' => '', 'port' => '0'));
 
 	set_request_var('mikrotik_user', 'admin');
 	set_request_var('mikrotik_password', 'newsecret');

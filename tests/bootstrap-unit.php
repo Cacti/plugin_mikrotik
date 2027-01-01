@@ -139,7 +139,7 @@ if (!function_exists('mikrotik_test_db_result')) {
 if (!function_exists('db_execute')) {
 	function db_execute($sql) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_execute', 'sql' => $sql, 'params' => array());
-		return true;
+		return mikrotik_test_db_result('db_execute', $sql, array(), true);
 	}
 }
 
